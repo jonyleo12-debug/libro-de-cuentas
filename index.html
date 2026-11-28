@@ -1407,6 +1407,12 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 .prop-fotos button { position: absolute; top: 4px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; cursor: pointer; display: grid; place-items: center; padding: 0; }
 .prop-fotos .f-quitar { right: 4px; }
 .prop-fotos .f-portada { left: 4px; }
+.prop-fotos li { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .2s; }
+.prop-fotos li.f-hueco { opacity: .25; outline: 2px dashed var(--accent); outline-offset: -2px; }
+.prop-fotos.f-ordenando li { cursor: grabbing; }
+.f-fantasma { position: fixed; left: 0; top: 0; z-index: 99999; margin: 0; list-style: none; border-radius: 10px; overflow: hidden; pointer-events: none; box-shadow: 0 18px 40px -10px rgba(0,0,0,.45); opacity: .95; }
+.f-fantasma img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.f-fantasma button, .f-fantasma .portada { display: none; }
 .dlg-prop label.prop-subir { display: inline-flex; justify-self: start; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--accent); border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 14px; cursor: pointer; }
 .prop-subir input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .prop-docs-box { display: grid; gap: 8px; }
@@ -4442,7 +4448,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       li.append(ic, nm, x); return li;
     }), ...Array.from({ length: subiendoDocs }, () => { const li = document.createElement('li'); li.className = 'subiendo'; li.textContent = 'Subiendo…'; return li; }));
     $('p-fotos').replaceChildren(...draft.fotos.map((f, i) => {
-      const li = document.createElement('li'); const img = document.createElement('img'); img.src = f.url; img.alt = ''; li.appendChild(img);
+      const li = document.createElement('li'); li.dataset.i = i; li.title = 'Arrastra para cambiar el orden'; const img = document.createElement('img'); img.src = f.url; img.alt = ''; img.draggable = false; li.appendChild(img);
       if (i === 0) { const t = document.createElement('span'); t.className = 'portada'; t.textContent = 'Portada'; li.appendChild(t); }
       else { const pt = document.createElement('button'); pt.type = 'button'; pt.className = 'f-portada'; pt.textContent = '★'; pt.title = 'Usar como portada'; pt.addEventListener('click', () => { draft.fotos.unshift(draft.fotos.splice(i, 1)[0]); pintarDraft(); }); li.appendChild(pt); }
       const x = document.createElement('button'); x.type = 'button'; x.className = 'f-quitar'; x.textContent = '✕'; x.setAttribute('aria-label', 'Quitar foto');
@@ -4536,6 +4542,32 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }
     fotosSubiendo[x.id]--; if (!fotosSubiendo[x.id]) delete fotosSubiendo[x.id]; pintarLista();
   }
+  // Reordenar fotos: arrastrar con el mouse, o mantener presionado y arrastrar en el celular
+  (() => {
+    const ul = $('p-fotos'); let arr = null;
+    const fin = () => { if (!arr) return; clearTimeout(arr.t); const a = arr; arr = null;
+      document.removeEventListener('pointermove', mover); document.removeEventListener('pointerup', soltar); document.removeEventListener('pointercancel', soltar); document.removeEventListener('touchmove', bloquear);
+      if (a.ghost) { a.ghost.remove(); a.li.classList.remove('f-hueco'); ul.classList.remove('f-ordenando'); }
+      return a; };
+    const empezar = () => { const r = arr.li.getBoundingClientRect(); const g = arr.li.cloneNode(true); g.className = 'f-fantasma'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; arr.dx = arr.x - r.left; arr.dy = arr.y - r.top; g.style.transform = `translate(${r.left}px,${r.top}px)`; (ul.closest('dialog') || document.body).appendChild(g); arr.ghost = g; arr.li.classList.add('f-hueco'); ul.classList.add('f-ordenando'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {} };
+    const bloquear = (e) => { if (arr && arr.ghost) e.preventDefault(); };
+    function mover(e) { if (!arr) return; const d = Math.hypot(e.clientX - arr.x, e.clientY - arr.y);
+      if (!arr.ghost) { if (arr.toque) { if (d > 10) fin(); return; } if (d < 6) return; empezar(); }
+      e.preventDefault(); arr.ghost.style.transform = `translate(${e.clientX - arr.dx}px,${e.clientY - arr.dy}px) scale(1.06)`;
+      const sobre = document.elementFromPoint(e.clientX, e.clientY); const li = sobre && sobre.closest('#p-fotos > li');
+      if (li && li !== arr.li && !li.classList.contains('subiendo')) { const r = li.getBoundingClientRect(); const antes = e.clientX < r.left + r.width / 2; ul.insertBefore(arr.li, antes ? li : li.nextSibling); }
+    }
+    function soltar() { const a = fin(); if (!a || !a.ghost) return; a.mov = true;
+      const orden = [...ul.children].filter((li) => li.dataset.i != null).map((li) => +li.dataset.i);
+      if (orden.some((v, k) => v !== k)) { const f = draft.fotos.slice(); draft.fotos = orden.map((k) => f[k]); }
+      pintarDraft(); }
+    ul.addEventListener('pointerdown', (e) => { const li = e.target.closest('li'); if (!li || li.dataset.i == null || e.target.closest('button') || e.button > 0) return;
+      fin(); arr = { li, x: e.clientX, y: e.clientY, toque: e.pointerType !== 'mouse' };
+      if (arr.toque) arr.t = setTimeout(() => { if (arr) empezar(); }, 350); else e.preventDefault();
+      document.addEventListener('pointermove', mover); document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar); document.addEventListener('touchmove', bloquear, { passive: false });
+    });
+    ul.addEventListener('contextmenu', (e) => { if (e.target.closest('li')) e.preventDefault(); });
+  })();
   $('p-file').addEventListener('change', async (e) => {
     const fs = [...e.target.files]; e.target.value = ''; if (!draft) return;
     const d = draft;
