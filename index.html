@@ -2734,6 +2734,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const leer = () => { try { return JSON.parse(localStorage.getItem('libro-redes') || '{}'); } catch (e) { return {}; } };
     const guardar = (o) => { try { localStorage.setItem('libro-redes', JSON.stringify(o)); } catch (e) {} };
+    const CONF_META = '1172000411974558'; // ID de configuración de "Inicio de sesión con Facebook para empresas"
     const APP_META = '1167587165690386'; // app "Beltrán Inmobiliaria" en Meta (identificador público)
     let cfg = leer(), sdk = null; if (!cfg.appId) cfg.appId = APP_META;
     const GV = 'v21.0', PERM = 'pages_show_list,pages_read_engagement,pages_manage_posts,business_management,instagram_basic,instagram_content_publish';
@@ -2746,7 +2747,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const token = async (forzar) => { const FB = await cargarSdk();
       const est = await new Promise((ok) => FB.getLoginStatus(ok));
       if (est.status === 'connected' && !forzar) return est.authResponse.accessToken;
-      const r = await new Promise((ok) => FB.login(ok, { scope: PERM, return_scopes: true, auth_type: forzar ? 'rerequest' : undefined }));
+      const conf = cfg.configId || CONF_META; const r = await new Promise((ok) => FB.login(ok, conf ? { config_id: conf } : { scope: PERM, return_scopes: true, auth_type: forzar ? 'rerequest' : undefined }));
       if (!r || !r.authResponse) throw new Error('No se completó el inicio de sesión con Facebook.'); return r.authResponse.accessToken; };
     const g = async (ruta, params, metodo) => { const u = new URL(`https://graph.facebook.com/${GV}/${ruta}`); const op = { method: metodo || 'GET' };
       if (op.method === 'GET') Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v)); else { const f = new URLSearchParams(); Object.entries(params || {}).forEach(([k, v]) => f.set(k, typeof v === 'object' ? JSON.stringify(v) : v)); op.body = f; }
