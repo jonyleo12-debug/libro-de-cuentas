@@ -1698,6 +1698,9 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 .redes-chk { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .redes-chk small { color: var(--muted); }
 .redes-que b { font-size: 13px; }
+.redes-port { display: grid; place-items: center; min-height: 60px; border-radius: 14px; background: rgba(0,0,0,.04); overflow: hidden; }
+.redes-port img { display: block; width: 100%; max-width: 220px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; margin: 8px auto; box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); }
+.redes-port-msg { font-size: 13px; color: var(--muted); padding: 10px; }
 </style>
 </head>
 <body>
@@ -2799,12 +2802,45 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         if (j.status_code === 'ERROR' || j.status_code === 'EXPIRED') throw new Error('Instagram no pudo procesar el video (usa MP4 vertical, máximo 15 min).');
         avance(`Instagram: procesando el video… ${Math.round(k * 2.5)} s`); await espera(2500); if (k === 119) throw new Error('Instagram tardó demasiado en procesar el video.'); }
       avance('Instagram: publicando el video…'); return (await g(ig + '/media_publish', { creation_id: crea, access_token: tk }, 'POST')).id; }
-    async function compartirTikTok(x, texto, avance) {
+    // Portada para redes: foto 1 con el nombre, el lugar y el precio, igual que la ficha de la web
+    let fuenteOk = null;
+    const cargarFuente = () => fuenteOk || (fuenteOk = (async () => {
+      if (!document.querySelector('link[data-montserrat]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.montserrat = '1'; l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap'; document.head.appendChild(l); await new Promise((ok) => { l.onload = ok; l.onerror = ok; setTimeout(ok, 4000); }); }
+      try { await Promise.all(['700 100px Montserrat', '600 30px Montserrat'].map((f) => document.fonts.load(f))); } catch (e) {} })());
+    async function portadaRedes(x) {
+      const url = ((x.fotos || []).find((f) => f && f.url) || {}).url; if (!url) return null;
+      await cargarFuente();
+      const b = await (await fetch(url)).blob(); const im = await createImageBitmap(b);
+      const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g2 = c.getContext('2d');
+      const k = Math.max(W / im.width, H / im.height), iw = im.width * k, ih = im.height * k; g2.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih);
+      const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(7,10,24,.62)'); gr.addColorStop(.35, 'rgba(7,10,24,0)'); gr.addColorStop(.55, 'rgba(7,10,24,0)'); gr.addColorStop(1, 'rgba(7,10,24,.88)'); g2.fillStyle = gr; g2.fillRect(0, 0, W, H);
+      const F = '"Montserrat", system-ui, sans-serif', M = 64; g2.fillStyle = '#fff'; g2.textBaseline = 'alphabetic';
+      const tit = String(x.nombre || x.tipo || 'Propiedad').toUpperCase(); let fs = 118, lineas;
+      const partir = (t, ancho) => { const ps = t.split(/\s+/), out = []; let l = ''; ps.forEach((w) => { const prueba = l ? l + ' ' + w : w; if (g2.measureText(prueba).width > ancho && l) { out.push(l); l = w; } else l = prueba; }); if (l) out.push(l); return out; };
+      if ('letterSpacing' in g2) g2.letterSpacing = '-2px';
+      for (; fs >= 56; fs -= 4) { g2.font = `700 ${fs}px ${F}`; lineas = partir(tit, W - M * 2); if (lineas.length <= 3 && lineas.every((l) => g2.measureText(l).width <= W - M * 2)) break; }
+      if (lineas.length > 4) { lineas = lineas.slice(0, 4); lineas[3] += '…'; }
+      g2.shadowColor = 'rgba(0,0,0,.35)'; g2.shadowBlur = 18; lineas.forEach((l, i) => g2.fillText(l, M, M + fs * .82 + i * fs * .92)); g2.shadowBlur = 0;
+      const tipo = x.nombre && x.tipo && x.nombre.trim().toLowerCase() !== String(x.tipo).toLowerCase() ? x.tipo : '';
+      const lug = [tipo, x.dir || 'Puyo, Pastaza'].filter(Boolean).join(' · ').toUpperCase();
+      const precio = Number(x.precio) ? new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(x.precio)) : '';
+      g2.font = `700 96px ${F}`; if ('letterSpacing' in g2) g2.letterSpacing = '0px'; const pw = precio ? g2.measureText(precio).width : 0;
+      if (precio) { g2.textAlign = 'right'; g2.fillText(precio, W - M, H - M); g2.textAlign = 'left'; }
+      g2.font = `600 26px ${F}`; if ('letterSpacing' in g2) g2.letterSpacing = '4px'; g2.fillStyle = '#e3e6f2';
+      const lugL = partir(lug, W - M * 2 - pw - 40).slice(0, 2); lugL.reverse().forEach((l, i) => g2.fillText(l, M, H - M - 6 - i * 38));
+      if ('letterSpacing' in g2) g2.letterSpacing = '0px';
+      return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .9));
+    }
+    async function subirPortada(x, blob) {
+      const ruta = `users/${(typeof invitado !== 'undefined' && invitado) ? invitado.owner : yoUid}/propiedades/redes-${x.id}-${Date.now()}.jpg`;
+      const t = uploadBytesResumable(sRef(storage, ruta), blob, { contentType: 'image/jpeg' });
+      await new Promise((ok, mal) => t.on('state_changed', () => {}, mal, ok)); return await getDownloadURL(t.snapshot.ref); }
+    async function compartirTikTok(x, texto, avance, portada) {
       try { await navigator.clipboard.writeText(texto); } catch (e) {}
       const vid = (x.videos || []).find((v) => v && v.url); const fotos = vid ? [] : (x.fotos || []).map((f) => f.url).filter(Boolean).slice(0, 10);
       if (navigator.canShare && (vid || fotos.length)) { try { const files = [];
         if (vid) { avance('Preparando el video para TikTok…'); const b = await (await fetch(vid.url)).blob(); files.push(new File([b], vid.nombre || 'video.mp4', { type: b.type || 'video/mp4' })); }
-        else { avance('Preparando fotos para TikTok…'); for (const [k, u] of fotos.entries()) { const b = await (await fetch(u)).blob(); files.push(new File([b], `foto-${k + 1}.jpg`, { type: b.type || 'image/jpeg' })); } }
+        else { avance('Preparando fotos para TikTok…'); for (const [k, u] of fotos.entries()) { const b = k === 0 && portada ? portada : await (await fetch(u)).blob(); files.push(new File([b], `foto-${k + 1}.jpg`, { type: b.type || 'image/jpeg' })); } }
         if (navigator.canShare({ files })) { await navigator.share({ files, text: texto }); return 'compartido'; } } catch (e) { if (e && e.name === 'AbortError') return ''; } }
       window.open('https://www.tiktok.com/tiktokstudio/upload', '_blank', 'noopener'); return 'abierto'; }
 
@@ -2843,8 +2879,10 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         <p class="sub" style="margin:0">Revisa el texto antes de publicar.</p>
         <div class="redes-chk redes-que"><b>Qué publicar:</b>
           <label class="check"><input type="checkbox" value="fotos" ${fotos.length ? 'checked' : 'disabled'}> ${fotos.length ? fotos.length + ' foto' + (fotos.length === 1 ? '' : 's') : 'Sin fotos'}</label>
+          ${fotos.length ? '<label class="check"><input type="checkbox" class="redes-port-chk" checked> Primera foto con nombre y precio</label>' : ''}
           <label class="check"><input type="checkbox" value="video" ${vid ? 'checked' : 'disabled'}> ${vid ? 'Video' : 'Sin video'}</label>
           ${vid ? '<small>El video sale como publicación aparte (Reel en Instagram).</small>' : ''}</div>
+        ${fotos.length ? '<div class="redes-port"><span class="redes-port-msg">Preparando la portada…</span></div>' : ''}
         <textarea class="redes-txt" rows="10" maxlength="2100"></textarea>
         <div class="redes-chk">
           <label class="check"><input type="checkbox" value="fb" ${cfg.pageId && algo ? 'checked' : 'disabled'}> Facebook${ya.fb || ya.fbv ? ' <small>(ya publicada)</small>' : ''}</label>
@@ -2856,18 +2894,24 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         <div class="det-acts"><button type="button" class="ghost redes-no">Ahora no</button><button type="submit" class="btn redes-si">Publicar</button></div></form>`;
       document.body.appendChild(d); const txt = d.querySelector('.redes-txt'); txt.value = textoRedes(x);
       const msg = (t, e) => { const m = d.querySelector('.redes-msg'); m.textContent = t; m.classList.toggle('err', !!e); };
-      const cerrar = () => { d.close(); d.remove(); };
+      let portBlob = null, portUrl = '', vistaUrl = '';
+      const cerrar = () => { d.close(); d.remove(); if (vistaUrl) URL.revokeObjectURL(vistaUrl); };
+      const pc = d.querySelector('.redes-port'), pchk = d.querySelector('.redes-port-chk');
+      if (pc) portadaRedes(x).then((bl) => { portBlob = bl; if (!bl) throw new Error(); vistaUrl = URL.createObjectURL(bl); pc.innerHTML = `<img src="${vistaUrl}" alt="Portada para redes">`; })
+        .catch(() => { portBlob = null; if (pchk) { pchk.checked = false; pchk.disabled = true; } pc.innerHTML = '<span class="redes-port-msg">No pude preparar la portada; se publicará la foto original.</span>'; });
+      if (pchk) pchk.addEventListener('change', () => { if (pc) pc.hidden = !pchk.checked; });
+      const fotosFinal = async () => { if (!(pchk && pchk.checked && portBlob)) return fotos; if (!portUrl) { msg('Subiendo la portada…'); portUrl = await subirPortada(x, portBlob); } return [portUrl, ...fotos.slice(1)]; };
       d.querySelector('.redes-no').addEventListener('click', cerrar); d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
-      d.querySelector('.redes-tt').addEventListener('click', async () => { const r = await compartirTikTok(x, txt.value, msg); if (r === 'abierto') msg('Copié el texto. Se abrió TikTok: sube ' + (vid ? 'el video' : 'las fotos') + ' y pega el texto.'); else if (r) msg('Listo, elige TikTok en el menú para compartir.'); });
+      d.querySelector('.redes-tt').addEventListener('click', async () => { const r = await compartirTikTok(x, txt.value, msg, pchk && pchk.checked ? portBlob : null); if (r === 'abierto') msg('Copié el texto. Se abrió TikTok: sube ' + (vid ? 'el video' : 'las fotos') + ' y pega el texto.'); else if (r) msg('Listo, elige TikTok en el menú para compartir.'); });
       d.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault();
         const sel = [...d.querySelectorAll('.redes-chk input:checked')].map((c) => c.value); const conF = sel.includes('fotos') && fotos.length, conV = sel.includes('video') && vid;
         if (!(sel.includes('fb') || sel.includes('ig')) || !(conF || conV)) { if (!(conF || conV) && (sel.includes('fb') || sel.includes('ig'))) { msg('Elige fotos o video.', true); return; } cerrar(); return; }
         const btn = d.querySelector('.redes-si'); btn.disabled = true; const res = {}; let error = '';
         try { const ps = await paginas(false); const pg = ps.find((p) => p.id === cfg.pageId); if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
-          const hoy = () => new Date().toISOString();
-          if (sel.includes('fb') && conF) { try { res.fb = { id: await publicarFB(pg, fotos, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Facebook fotos: ' + er.message + ' '; } }
+          const hoy = () => new Date().toISOString(); const fts = conF ? await fotosFinal() : fotos;
+          if (sel.includes('fb') && conF) { try { res.fb = { id: await publicarFB(pg, fts, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Facebook fotos: ' + er.message + ' '; } }
           if (sel.includes('fb') && conV) { try { res.fbv = { id: await publicarFBVideo(pg, vid.url, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Facebook video: ' + er.message + ' '; } }
-          if (sel.includes('ig') && conF) { try { res.ig = { id: await publicarIG(pg, fotos, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Instagram fotos: ' + er.message + ' '; } }
+          if (sel.includes('ig') && conF) { try { res.ig = { id: await publicarIG(pg, fts, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Instagram fotos: ' + er.message + ' '; } }
           if (sel.includes('ig') && conV) { try { res.igv = { id: await publicarIGReel(pg, vid.url, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Instagram video: ' + er.message; } }
         } catch (er) { error = er.message; }
         if (Object.keys(res).length) alTerminar(res);
