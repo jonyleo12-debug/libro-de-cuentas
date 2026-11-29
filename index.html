@@ -1407,8 +1407,11 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 .prop-fotos button { position: absolute; top: 4px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; cursor: pointer; display: grid; place-items: center; padding: 0; }
 .prop-fotos .f-quitar { right: 4px; }
 .prop-fotos .f-portada { left: 4px; }
-.prop-fotos-box, .prop-docs-box { border-radius: 14px; transition: background .15s, outline-color .15s; outline: 2px dashed transparent; outline-offset: 4px; }
-.prop-fotos-box.soltar-aqui, .prop-docs-box.soltar-aqui { background: var(--accent-soft); outline-color: var(--accent); }
+#p-vids:empty { display: none; }
+.arch-ic.t-vid { background: #7c3aed; color: #fff; }
+.prop-vids-box { display: grid; gap: 8px; }
+.prop-fotos-box, .prop-docs-box, .prop-vids-box { border-radius: 14px; transition: background .15s, outline-color .15s; outline: 2px dashed transparent; outline-offset: 4px; }
+.prop-fotos-box.soltar-aqui, .prop-docs-box.soltar-aqui, .prop-vids-box.soltar-aqui { background: var(--accent-soft); outline-color: var(--accent); }
 .prop-fotos-box .prop-l small::after { content: ' · arrastra fotos aquí'; }
 .prop-docs-box .prop-l small::after { content: ' · arrastra archivos aquí'; }
 @media (hover: none), (pointer: coarse) { .prop-fotos-box .prop-l small::after, .prop-docs-box .prop-l small::after { content: ''; } }
@@ -2703,7 +2706,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function datosWeb(x) {
     return { owner: yoUid, nombre: x.nombre || '', tipo: x.tipo || 'Casa', op: 'Venta', estado: x.estado || 'Disponible', precio: Number(x.precio) || 0, hab: Number(x.hab) || 0, banos: Number(x.banos) || 0, parq: Number(x.parq) || 0, area: Number(x.area) || 0,
       servicios: x.servicios || [], desc: x.desc || '', dir: x.dir || '', lat: tieneUbic(x) ? Number(x.lat) : null, lng: tieneUbic(x) ? Number(x.lng) : null,
-      fotos: (x.fotos || []).map((f) => f.url).filter(Boolean), poligono: (x.poligono || []).map(([lat, lng]) => ({ lat, lng })), orden: x.orden == null ? null : x.orden, promo: x.promo || '', creado: x.creado || '', ambientes: (x.ambientes || []).map((a) => ({ nombre: a.nombre, m2: Number(a.m2) || 0 })) };
+      fotos: (x.fotos || []).map((f) => f.url).filter(Boolean), videos: (x.videos || []).map((f) => f.url).filter(Boolean).slice(0, 1), poligono: (x.poligono || []).map(([lat, lng]) => ({ lat, lng })), orden: x.orden == null ? null : x.orden, promo: x.promo || '', creado: x.creado || '', ambientes: (x.ambientes || []).map((a) => ({ nombre: a.nombre, m2: Number(a.m2) || 0 })) };
   }
   function sincronizarWeb() {
     if (invitado || !yoUid || !db) return;
@@ -3309,7 +3312,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
-    dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [] }; };
+    dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
   const pzTipo = () => (mkTab === 'vid' ? 'vid' : 'img'); let pzTodas = [];
   const PLANOS_V = [["plano-general", "Plano general", "El sujeto con su entorno"], ["plano-medio", "Plano medio", "De la cintura hacia arriba"], ["primer-plano", "Primer plano", "El rostro y los hombros"], ["plano-americano", "Plano americano", "De las rodillas a la cabeza"], ["plano-medio-corto", "Plano medio corto", "Del pecho a la cabeza"], ["gran-plano-general", "Gran plano general", "Muestra el lugar y el entorno"], ["plano-detalle", "Plano detalle", "Una parte: ojo, mano, objeto"], ["sobre-el-hombro", "Sobre el hombro", "Desde atrás del hombro"], ["picado", "Picado", "Cámara arriba, sujeto pequeño"], ["contrapicado", "Contrapicado", "Cámara abajo, sujeto poderoso"], ["plano-entero", "Plano entero", "El cuerpo completo"], ["primerisimo-primer-plano", "Primerísimo primer plano", "Solo el rostro, mucha emoción"], ["cenital", "Cenital", "Desde arriba, totalmente vertical"], ["nadir", "Nadir", "Desde el suelo hacia arriba"], ["holandes", "Plano holandés", "Cámara inclinada, tensión"], ["normal", "Ángulo normal", "A la altura de los ojos"], ["perfil", "Perfil", "De lado, vista lateral"], ["tres-cuartos", "Tres cuartos", "Entre frente y perfil"], ["espaldas", "De espaldas", "El sujeto de espaldas"], ["ras-de-suelo", "A ras de suelo", "Cámara pegada al suelo"], ["altura-cadera", "A la altura de la cadera", "Cámara a la altura de la cadera"], ["sobre-la-cabeza", "Sobre la cabeza", "Desde atrás y arriba"]];
@@ -4432,7 +4435,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   });
 
   // ── Property form ──
-  let draft = null, draftNuevas = [], subiendoFotos = 0, subiendoDocs = 0;
+  let draft = null, draftNuevas = [], subiendoFotos = 0, subiendoDocs = 0, subiendoVids = [];
   // Room-by-room areas (lugares.ambientes [{nombre, m2}]) shown on the website
   function leerAmb() { return [...$('p-amb').querySelectorAll('.amb-fila')].map((f) => ({ nombre: f.children[0].value.trim().slice(0, 40), m2: Math.round((parseFloat(f.children[1].value.replace(',', '.')) || 0) * 10) / 10 })).filter((a) => a.nombre); }
   function filaAmb(a) { const f = document.createElement('div'); f.className = 'amb-fila'; f.innerHTML = '<input type="text" maxlength="40" placeholder="Sala, cocina, dormitorio…"><input type="text" inputmode="decimal" placeholder="m²"><button type="button" aria-label="Quitar">×</button>'; f.children[0].value = a.nombre || ''; f.children[1].value = a.m2 || ''; f.children[2].addEventListener('click', () => f.remove()); return f; }
@@ -4452,6 +4455,15 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       x.addEventListener('click', () => { draft.docs.splice(i, 1); pintarDraft(); });
       li.append(ic, nm, x); return li;
     }), ...Array.from({ length: subiendoDocs }, () => { const li = document.createElement('li'); li.className = 'subiendo'; li.textContent = 'Subiendo…'; return li; }));
+    $('p-vids').replaceChildren(...(draft.videos || []).map((v, i) => {
+      const li = document.createElement('li');
+      const ic = document.createElement('a'); ic.className = 'arch-ic t-vid'; ic.href = v.url; ic.target = '_blank'; ic.rel = 'noopener'; ic.tabIndex = -1; ic.textContent = 'VIDEO';
+      const nm = document.createElement('span'); nm.className = 'doc-nom'; const a = document.createElement('a'); a.href = v.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = v.nombre || 'Video'; a.title = v.nombre || '';
+      const sm = document.createElement('small'); sm.textContent = tamTexto(v.tam) + (i === 0 ? ' · se muestra en la web' : ''); nm.append(a, sm);
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'd-quitar'; x.textContent = '✕'; x.title = 'Quitar video'; x.setAttribute('aria-label', 'Quitar ' + (v.nombre || 'video'));
+      x.addEventListener('click', () => { draft.videos.splice(i, 1); pintarDraft(); });
+      li.append(ic, nm, x); return li;
+    }), ...subiendoVids.map((u) => { const li = document.createElement('li'); li.className = 'subiendo'; li.textContent = `Subiendo ${u.nombre}… ${u.pct}%`; return li; }));
     $('p-fotos').replaceChildren(...draft.fotos.map((f, i) => {
       const li = document.createElement('li'); li.dataset.i = i; li.title = 'Arrastra para cambiar el orden'; const img = document.createElement('img'); img.src = f.url; img.alt = ''; img.draggable = false; li.appendChild(img);
       if (i === 0) { const t = document.createElement('span'); t.className = 'portada'; t.textContent = 'Portada'; li.appendChild(t); }
@@ -4498,6 +4510,27 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   $('prop-cancelar').addEventListener('click', () => cerrarProp(true));
   dlgP.addEventListener('cancel', (e) => { e.preventDefault(); cerrarProp(true); });
   // Property documents (deeds, liens certificate, tax receipts, plans) stay private, next to the photos in Storage.
+  // Videos de la propiedad (hasta 200 MB); el primero aparece en la web con el botón de reproducir.
+  $('p-vidfile').addEventListener('change', async (e) => {
+    const fs = [...e.target.files]; e.target.value = ''; if (!draft) return;
+    const d = draft; if (!Array.isArray(d.videos)) d.videos = [];
+    for (const f of fs) {
+      const tipo = f.type || ({ mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/x-m4v', webm: 'video/webm' })[extDe(f.name)] || '';
+      if (!/^video\//.test(tipo)) { pMsg(`${f.name} no es un video.`, true); continue; }
+      if (f.size > 200 * 1024 * 1024) { pMsg(`${f.name} pesa ${tamTexto(f.size)}; el límite es 200 MB.`, true); continue; }
+      const u = { nombre: f.name, pct: 0 }; subiendoVids.push(u); pintarDraft();
+      const limpio = f.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '_').slice(-80) || 'video.mp4';
+      const ruta = `users/${invitado ? invitado.owner : yoUid}/propiedades/vid-${Date.now()}-${limpio}`;
+      await new Promise((ok) => {
+        const t = uploadBytesResumable(sRef(storage, ruta), f, { contentType: tipo });
+        t.on('state_changed', (sn) => { const p = sn && sn.totalBytes ? Math.round(sn.bytesTransferred / sn.totalBytes * 100) : 0; if (p !== u.pct) { u.pct = p; if (draft === d) pintarDraft(); } }, (er) => { pMsg(er && er.code === 'storage/unauthorized' ? 'Falta actualizar las reglas de Storage en Firebase para subir videos.' : `No se pudo subir ${f.name}.`, true); ok(); }, async () => {
+          try { const url = await getDownloadURL(t.snapshot.ref); const v = { nombre: f.name.slice(0, 120), url, ruta, tipo, tam: f.size, subido: new Date().toISOString() }; d.videos.push(v); draftNuevas.push(v); } catch (er) { pMsg(`No se pudo subir ${f.name}.`, true); }
+          ok();
+        });
+      });
+      subiendoVids = subiendoVids.filter((x) => x !== u); if (draft === d) pintarDraft();
+    }
+  });
   $('p-docfile').addEventListener('change', async (e) => {
     const fs = [...e.target.files]; e.target.value = ''; if (!draft) return;
     const d = draft; if (!Array.isArray(d.docs)) d.docs = [];
@@ -4575,7 +4608,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   })();
   // Arrastrar archivos desde la computadora a Fotos o Documentos
   (() => {
-    const zonas = [[document.querySelector('.prop-fotos-box'), $('p-file')], [document.querySelector('.prop-docs-box'), $('p-docfile')]];
+    const zonas = [[document.querySelector('.prop-fotos-box'), $('p-file')], [document.querySelector('.prop-docs-box'), $('p-docfile')], [document.querySelector('.prop-vids-box'), $('p-vidfile')]];
     const tieneArch = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
     zonas.forEach(([z, inp]) => { if (!z || !inp) return; let n = 0;
       z.addEventListener('dragenter', (e) => { if (!tieneArch(e)) return; e.preventDefault(); n++; z.classList.add('soltar-aqui'); });
@@ -4610,16 +4643,16 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   });
   $('prop-form').addEventListener('submit', (e) => {
     e.preventDefault(); if (!draft) return;
-    if (subiendoFotos || subiendoDocs) { pMsg('Espera a que terminen de subir los archivos.', true); return; }
+    if (subiendoFotos || subiendoDocs || subiendoVids.length) { pMsg('Espera a que terminen de subir los archivos.', true); return; }
     try { leerForm(); } catch (er) { console.error(er); }
     const { id, _m, _dirAuto, ...datos } = draft;
     // Photos removed from an existing property are deleted from Storage too.
     const xa = id ? (lugares.find((x) => x.id === id) || { fotos: [], docs: [] }) : { fotos: [], docs: [] };
-    datos.docs = Array.isArray(datos.docs) ? datos.docs : [];
-    const antes = xa.fotos.concat(xa.docs || []), ahora = datos.fotos.concat(datos.docs);
+    datos.docs = Array.isArray(datos.docs) ? datos.docs : []; datos.videos = Array.isArray(datos.videos) ? datos.videos : [];
+    const antes = xa.fotos.concat(xa.docs || [], xa.videos || []), ahora = datos.fotos.concat(datos.docs, datos.videos);
     antes.filter((f) => !ahora.some((g) => g.ruta === f.ruta)).forEach((f) => { try { deleteObject(sRef(storage, f.ruta)).catch(() => {}); } catch (er) {} });
     // Only the fields this dialog edits are sent, so nothing else on the property (requisitos, cierre, drawing) can block or overwrite the save.
-    const cambios = JSON.parse(JSON.stringify({ desc: datos.desc || '', dir: datos.dir || '', ambientes: datos.ambientes || [], fotos: datos.fotos || [], docs: datos.docs }));
+    const cambios = JSON.parse(JSON.stringify({ desc: datos.desc || '', dir: datos.dir || '', ambientes: datos.ambientes || [], fotos: datos.fotos || [], docs: datos.docs, videos: datos.videos }));
     let w;
     try { w = id ? col('lugares').doc(id).update(cambios) : col('lugares').add({ ...JSON.parse(JSON.stringify(datos)), creado: new Date().toISOString() }); }
     catch (er) { console.error(er); pMsg('No se pudo guardar: ' + ((er && er.message) || 'error desconocido'), true); return; }
@@ -4636,7 +4669,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   $('p-borrar').addEventListener('click', () => {
     const b = $('p-borrar'); if (!draft || !draft.id) return;
     if (!b.classList.contains('armado')) { b.classList.add('armado'); b.textContent = '¿Seguro? Toca otra vez'; return; }
-    const x = lugares.find((p) => p.id === draft.id); (x ? x.fotos.concat(x.docs || []) : draft.fotos.concat(draft.docs || [])).concat(draftNuevas).forEach((f) => { try { deleteObject(sRef(storage, f.ruta)).catch(() => {}); } catch (er) {} });
+    const x = lugares.find((p) => p.id === draft.id); (x ? x.fotos.concat(x.docs || [], x.videos || []) : draft.fotos.concat(draft.docs || [], draft.videos || [])).concat(draftNuevas).forEach((f) => { try { deleteObject(sRef(storage, f.ruta)).catch(() => {}); } catch (er) {} });
     col('lugares').doc(draft.id).delete(); draftNuevas = []; cerrarProp(false);
   });
 
@@ -7614,6 +7647,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       <span class="prop-l">Fotos <small>(la primera es la portada)</small></span>
       <ul class="prop-fotos" id="p-fotos"></ul>
       <label class="ghost prop-subir">+ Agregar fotos<input type="file" id="p-file" accept="image/*" multiple></label>
+    </div>
+    <div class="prop-wide prop-vids-box">
+      <span class="prop-l">Videos <small>(máximo 200 MB cada uno; el primero se reproduce en la web)</small></span>
+      <ul class="prop-docs" id="p-vids"></ul>
+      <label class="ghost prop-subir">+ Agregar videos<input type="file" id="p-vidfile" accept="video/*" multiple></label>
     </div>
     <div class="prop-wide prop-docs-box">
       <span class="prop-l">Documentos <small>(escrituras, gravámenes, predial, planos… privados)</small></span>
