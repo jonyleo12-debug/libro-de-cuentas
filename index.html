@@ -1321,6 +1321,7 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 .isel-menu.menu-tipo button:hover, .isel-menu.menu-tipo button:focus-visible { background: rgba(255,255,255,.62); box-shadow: 0 4px 12px -6px rgba(20,20,40,.25), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.6); }
 .isel-menu.menu-tipo button[aria-selected="true"] { background: rgba(255,255,255,.5); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.55); }
 .menu-tipo .pub-punto { width: 14px; height: 14px; margin-right: 6px; box-shadow: inset 0 -2px 3px rgba(0,0,0,.18), inset 0 2px 2px rgba(255,255,255,.55), 0 2px 5px -1px rgba(0,0,0,.25); background-image: radial-gradient(circle at 35% 30%, rgba(255,255,255,.75), rgba(255,255,255,0) 55%) !important; background-blend-mode: normal; }
+.menu-tipo li:has(.pub-redes) + li:has(.pub-redes) { margin-top: 0; padding-top: 0; border-top: 0; }
 .menu-tipo li:has(.pub-redes) { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(20,20,40,.1); }
 .menu-tipo .pub-redes { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 2px 0 -4px; border-radius: 50%; color: #fff; background: linear-gradient(150deg, #4c9bff, #1877f2); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 3px 8px -2px rgba(24,119,242,.55); }
 .menu-tipo .pub-redes svg { width: 13px; height: 13px; }
@@ -1696,6 +1697,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 .redes-txt { box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; padding: 12px; border-radius: 12px; border: 1px solid var(--line, #ddd); resize: vertical; }
 .redes-chk { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .redes-chk small { color: var(--muted); }
+.redes-que b { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -2786,10 +2788,23 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       else { const hijos = []; for (const [k, url] of fotos.entries()) { avance(`Instagram: preparando foto ${k + 1} de ${fotos.length}…`); const id = (await g(ig + '/media', { image_url: url, is_carousel_item: 'true', access_token: tk }, 'POST')).id; await listoIG(id, tk); hijos.push(id); }
         avance('Instagram: armando el carrusel…'); crea = (await g(ig + '/media', { media_type: 'CAROUSEL', children: hijos.join(','), caption: texto, access_token: tk }, 'POST')).id; await listoIG(crea, tk); }
       avance('Instagram: publicando…'); return (await g(ig + '/media_publish', { creation_id: crea, access_token: tk }, 'POST')).id; }
+    async function publicarFBVideo(pg, url, texto, avance) {
+      avance('Facebook: subiendo el video (puede tardar un poco)…');
+      const j = await g(pg.id + '/videos', { file_url: url, description: texto, published: 'true', access_token: pg.access_token }, 'POST'); return j.id; }
+    async function publicarIGReel(pg, url, texto, avance) {
+      const ig = pg.instagram_business_account && pg.instagram_business_account.id; if (!ig) throw new Error('Tu página no tiene una cuenta de Instagram profesional vinculada.');
+      const tk = pg.access_token; avance('Instagram: subiendo el video…');
+      const crea = (await g(ig + '/media', { media_type: 'REELS', video_url: url, caption: texto, share_to_feed: 'true', access_token: tk }, 'POST')).id;
+      for (let k = 0; k < 120; k++) { const j = await g(crea, { fields: 'status_code,status', access_token: tk }); if (j.status_code === 'FINISHED') break;
+        if (j.status_code === 'ERROR' || j.status_code === 'EXPIRED') throw new Error('Instagram no pudo procesar el video (usa MP4 vertical, máximo 15 min).');
+        avance(`Instagram: procesando el video… ${Math.round(k * 2.5)} s`); await espera(2500); if (k === 119) throw new Error('Instagram tardó demasiado en procesar el video.'); }
+      avance('Instagram: publicando el video…'); return (await g(ig + '/media_publish', { creation_id: crea, access_token: tk }, 'POST')).id; }
     async function compartirTikTok(x, texto, avance) {
       try { await navigator.clipboard.writeText(texto); } catch (e) {}
-      const fotos = (x.fotos || []).map((f) => f.url).filter(Boolean).slice(0, 10);
-      if (navigator.canShare && fotos.length) { try { avance('Preparando fotos para TikTok…'); const files = []; for (const [k, u] of fotos.entries()) { const b = await (await fetch(u)).blob(); files.push(new File([b], `foto-${k + 1}.jpg`, { type: b.type || 'image/jpeg' })); }
+      const vid = (x.videos || []).find((v) => v && v.url); const fotos = vid ? [] : (x.fotos || []).map((f) => f.url).filter(Boolean).slice(0, 10);
+      if (navigator.canShare && (vid || fotos.length)) { try { const files = [];
+        if (vid) { avance('Preparando el video para TikTok…'); const b = await (await fetch(vid.url)).blob(); files.push(new File([b], vid.nombre || 'video.mp4', { type: b.type || 'video/mp4' })); }
+        else { avance('Preparando fotos para TikTok…'); for (const [k, u] of fotos.entries()) { const b = await (await fetch(u)).blob(); files.push(new File([b], `foto-${k + 1}.jpg`, { type: b.type || 'image/jpeg' })); } }
         if (navigator.canShare({ files })) { await navigator.share({ files, text: texto }); return 'compartido'; } } catch (e) { if (e && e.name === 'AbortError') return ''; } }
       window.open('https://www.tiktok.com/tiktokstudio/upload', '_blank', 'noopener'); return 'abierto'; }
 
@@ -2822,13 +2837,18 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     // Diálogo al publicar
     function dialogo(x, alTerminar) {
       cfg = leer(); if (!cfg.appId) cfg.appId = APP_META; const fotos = (x.fotos || []).map((f) => f.url).filter(Boolean).slice(0, 10); const ya = x.redes || {};
+      const vid = (x.videos || []).find((v) => v && v.url); const algo = fotos.length || vid;
       const d = document.createElement('dialog'); d.className = 'dlg-usr dlg-redes';
       d.innerHTML = `<form method="dialog"><h3>Publicar también en redes</h3>
-        <p class="sub" style="margin:0">${fotos.length ? fotos.length + ' foto' + (fotos.length === 1 ? '' : 's') : 'Esta propiedad no tiene fotos'} · revisa el texto antes de publicar.</p>
+        <p class="sub" style="margin:0">Revisa el texto antes de publicar.</p>
+        <div class="redes-chk redes-que"><b>Qué publicar:</b>
+          <label class="check"><input type="checkbox" value="fotos" ${fotos.length ? 'checked' : 'disabled'}> ${fotos.length ? fotos.length + ' foto' + (fotos.length === 1 ? '' : 's') : 'Sin fotos'}</label>
+          <label class="check"><input type="checkbox" value="video" ${vid ? 'checked' : 'disabled'}> ${vid ? 'Video' : 'Sin video'}</label>
+          ${vid ? '<small>El video sale como publicación aparte (Reel en Instagram).</small>' : ''}</div>
         <textarea class="redes-txt" rows="10" maxlength="2100"></textarea>
         <div class="redes-chk">
-          <label class="check"><input type="checkbox" value="fb" ${cfg.pageId && fotos.length ? 'checked' : 'disabled'}> Facebook${ya.fb ? ' <small>(ya publicada)</small>' : ''}</label>
-          <label class="check"><input type="checkbox" value="ig" ${cfg.igId && fotos.length ? 'checked' : 'disabled'}> Instagram${ya.ig ? ' <small>(ya publicada)</small>' : ''}</label>
+          <label class="check"><input type="checkbox" value="fb" ${cfg.pageId && algo ? 'checked' : 'disabled'}> Facebook${ya.fb || ya.fbv ? ' <small>(ya publicada)</small>' : ''}</label>
+          <label class="check"><input type="checkbox" value="ig" ${cfg.igId && algo ? 'checked' : 'disabled'}> Instagram${ya.ig || ya.igv ? ' <small>(ya publicada)</small>' : ''}</label>
           <button type="button" class="ghost redes-tt">Compartir en TikTok</button>
         </div>
         ${cfg.pageId ? '' : '<p class="redes-sub">Para publicar automático en Facebook e Instagram, conéctalos en Usuario → Redes sociales.</p>'}
@@ -2838,13 +2858,17 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const msg = (t, e) => { const m = d.querySelector('.redes-msg'); m.textContent = t; m.classList.toggle('err', !!e); };
       const cerrar = () => { d.close(); d.remove(); };
       d.querySelector('.redes-no').addEventListener('click', cerrar); d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
-      d.querySelector('.redes-tt').addEventListener('click', async () => { const r = await compartirTikTok(x, txt.value, msg); if (r === 'abierto') msg('Copié el texto. Se abrió TikTok: sube las fotos y pega el texto.'); else if (r) msg('Listo, elige TikTok en el menú para compartir.'); });
+      d.querySelector('.redes-tt').addEventListener('click', async () => { const r = await compartirTikTok(x, txt.value, msg); if (r === 'abierto') msg('Copié el texto. Se abrió TikTok: sube ' + (vid ? 'el video' : 'las fotos') + ' y pega el texto.'); else if (r) msg('Listo, elige TikTok en el menú para compartir.'); });
       d.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault();
-        const sel = [...d.querySelectorAll('.redes-chk input:checked')].map((c) => c.value); if (!sel.length) { cerrar(); return; }
+        const sel = [...d.querySelectorAll('.redes-chk input:checked')].map((c) => c.value); const conF = sel.includes('fotos') && fotos.length, conV = sel.includes('video') && vid;
+        if (!(sel.includes('fb') || sel.includes('ig')) || !(conF || conV)) { if (!(conF || conV) && (sel.includes('fb') || sel.includes('ig'))) { msg('Elige fotos o video.', true); return; } cerrar(); return; }
         const btn = d.querySelector('.redes-si'); btn.disabled = true; const res = {}; let error = '';
         try { const ps = await paginas(false); const pg = ps.find((p) => p.id === cfg.pageId); if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
-          if (sel.includes('fb')) { try { res.fb = { id: await publicarFB(pg, fotos, txt.value, msg), fecha: new Date().toISOString() }; } catch (er) { error += 'Facebook: ' + er.message + ' '; } }
-          if (sel.includes('ig')) { try { res.ig = { id: await publicarIG(pg, fotos, txt.value, msg), fecha: new Date().toISOString() }; } catch (er) { error += 'Instagram: ' + er.message; } }
+          const hoy = () => new Date().toISOString();
+          if (sel.includes('fb') && conF) { try { res.fb = { id: await publicarFB(pg, fotos, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Facebook fotos: ' + er.message + ' '; } }
+          if (sel.includes('fb') && conV) { try { res.fbv = { id: await publicarFBVideo(pg, vid.url, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Facebook video: ' + er.message + ' '; } }
+          if (sel.includes('ig') && conF) { try { res.ig = { id: await publicarIG(pg, fotos, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Instagram fotos: ' + er.message + ' '; } }
+          if (sel.includes('ig') && conV) { try { res.igv = { id: await publicarIGReel(pg, vid.url, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Instagram video: ' + er.message; } }
         } catch (er) { error = er.message; }
         if (Object.keys(res).length) alTerminar(res);
         if (error) { msg(error, true); btn.disabled = false; return; }
@@ -2853,7 +2877,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }
     // Quitar de redes al despublicar: Facebook se borra; Instagram no lo permite por la API (se abre para borrarlo a mano)
     function quitar(x, alTerminar) {
-      const ya = x.redes || {}; if (!(ya.fb && ya.fb.id) && !(ya.ig && ya.ig.id)) return;
+      const r0 = x.redes || {}; const ya = { fb: r0.fb || r0.fbv, ig: r0.ig || r0.igv }; if (!(ya.fb && ya.fb.id) && !(ya.ig && ya.ig.id)) return;
       cfg = leer(); if (!cfg.appId) cfg.appId = APP_META;
       const d = document.createElement('dialog'); d.className = 'dlg-usr dlg-redes';
       d.innerHTML = `<form method="dialog"><h3>¿Quitar también de redes?</h3>
@@ -2869,8 +2893,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       d.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault();
         const btn = d.querySelector('.redes-si'); btn.disabled = true; const res = {}; let error = '', igLink = '';
         try { const ps = await paginas(false); const pg = ps.find((p) => p.id === cfg.pageId); if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
-          if (ya.fb && ya.fb.id) { msg('Facebook: borrando…'); try { await g(ya.fb.id, { access_token: pg.access_token }, 'DELETE'); res.fb = null; } catch (er) { if (/does not exist|no existe|Unsupported delete/i.test(er.message)) res.fb = null; else error += 'Facebook: ' + er.message + ' '; } }
-          if (ya.ig && ya.ig.id) { try { igLink = (await g(ya.ig.id, { fields: 'permalink', access_token: pg.access_token })).permalink || ''; } catch (er) {} res.ig = null; }
+          for (const k of ['fb', 'fbv']) if (r0[k] && r0[k].id) { msg('Facebook: borrando…'); try { await g(r0[k].id, { access_token: pg.access_token }, 'DELETE'); res[k] = null; } catch (er) { if (/does not exist|no existe|Unsupported delete/i.test(er.message)) res[k] = null; else error += 'Facebook: ' + er.message + ' '; } }
+          for (const k of ['ig', 'igv']) if (r0[k] && r0[k].id) { try { igLink = igLink || (await g(r0[k].id, { fields: 'permalink', access_token: pg.access_token })).permalink || ''; } catch (er) {} res[k] = null; }
         } catch (er) { error = er.message; }
         if (Object.keys(res).length) alTerminar(res);
         if (igLink) window.open(igLink, '_blank', 'noopener');
@@ -2881,7 +2905,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }
     // Actualizar texto: Facebook por la API; Instagram no lo permite (se copia el texto y se abre la publicación)
     function actualizar(x, alTerminar) {
-      const ya = x.redes || {}; cfg = leer(); if (!cfg.appId) cfg.appId = APP_META;
+      const r0 = x.redes || {}; const ya = { fb: r0.fb || r0.fbv, ig: r0.ig || r0.igv }; cfg = leer(); if (!cfg.appId) cfg.appId = APP_META;
       const d = document.createElement('dialog'); d.className = 'dlg-usr dlg-redes';
       d.innerHTML = `<form method="dialog"><h3>Actualizar en redes</h3>
         <p class="redes-sub">Revisa el texto con los datos nuevos. Las fotos no se pueden cambiar en una publicación ya hecha.</p>
@@ -2898,10 +2922,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         const btn = d.querySelector('.redes-si'); btn.disabled = true; let error = '', igLink = '', fbOk = false;
         if (ya.ig && ya.ig.id) { try { await navigator.clipboard.writeText(txt.value); } catch (er) {} }
         try { const ps = await paginas(false); const pg = ps.find((p) => p.id === cfg.pageId); if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
-          if (ya.fb && ya.fb.id) { msg('Facebook: actualizando…'); try { await g(ya.fb.id, { message: txt.value, access_token: pg.access_token }, 'POST'); fbOk = true; } catch (er) { error += 'Facebook: ' + er.message + ' '; } }
+          if (r0.fb && r0.fb.id) { msg('Facebook: actualizando…'); try { await g(r0.fb.id, { message: txt.value, access_token: pg.access_token }, 'POST'); fbOk = true; } catch (er) { error += 'Facebook: ' + er.message + ' '; } }
+          if (r0.fbv && r0.fbv.id) { msg('Facebook: actualizando el video…'); try { await g(r0.fbv.id, { description: txt.value, access_token: pg.access_token }, 'POST'); fbOk = true; } catch (er) { error += 'Facebook video: ' + er.message + ' '; } }
           if (ya.ig && ya.ig.id) { try { igLink = (await g(ya.ig.id, { fields: 'permalink', access_token: pg.access_token })).permalink || ''; } catch (er) {} }
         } catch (er) { error = er.message; }
-        if (fbOk && alTerminar) alTerminar({ fb: { ...ya.fb, editado: new Date().toISOString() } });
+        if (fbOk && alTerminar) { const o = {}; ['fb', 'fbv'].forEach((k) => { if (r0[k]) o[k] = { ...r0[k], editado: new Date().toISOString() }; }); alTerminar(o); }
         if (ya.ig && ya.ig.id) window.open(igLink || 'https://www.instagram.com/', '_blank', 'noopener');
         if (error) { msg(error, true); btn.disabled = false; return; }
         msg(ya.ig && ya.ig.id ? (fbOk ? 'Facebook actualizado. ' : '') + 'Texto copiado: en Instagram pulsa ⋯ → Editar y pega.' : '¡Facebook actualizado!'); setTimeout(cerrar, ya.ig && ya.ig.id ? 3000 : 1200); });
@@ -3154,10 +3179,12 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       wb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4z"/></svg>';
       const PUB_OP = [['no', 'No publicar', '#9aa0aa'], ['normal', 'Publicar normal', 'var(--accent)'], ['oferta', 'Oferta especial', PROMO.oferta.c], ['descuento', 'Descuento', PROMO.descuento.c]];
       wb.addEventListener('click', (e) => { e.stopPropagation(); if (x.estado === 'Captacion') { avisoMapa('Las propiedades en captación no se publican. Cámbiala a Disponible primero.'); setTimeout(() => avisoMapa(''), 3000); return; }
-        const enRedes = x.redes && ((x.redes.fb && x.redes.fb.id) || (x.redes.ig && x.redes.ig.id));
+        const enRedes = x.redes && ['fb', 'ig', 'fbv', 'igv'].some((k) => x.redes[k] && x.redes[k].id);
         const opsPub = PUB_OP.map(([v, t, c]) => [v, t, `<span class="pub-punto" style="background:${c}"></span>`]);
+        if (x.web) opsPub.push(['publicar', 'Publicar en redes', '<span class="pub-redes"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></svg></span>']);
         if (x.web && enRedes) opsPub.push(['redes', 'Actualizar en redes', '<span class="pub-redes"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M19 8a7.5 7.5 0 0 0-13.4 1M5 16a7.5 7.5 0 0 0 13.4-1M19 3.5V8h-4.5M5 20.5V16h4.5"/></svg></span>']);
         menuOpciones(wb, x, 'pub', opsPub, !x.web ? 'no' : (x.promo || 'normal'), (v) => {
+          if (v === 'publicar') { redes.dialogo(x, (r) => guardarCampo(x, { redes: { ...(x.redes || {}), ...r } })); return; }
           if (v === 'redes') { redes.actualizar(x, (r) => guardarCampo(x, { redes: { ...(x.redes || {}), ...r } })); return; }
           const cambio = v === 'no' ? { web: false, promo: '' } : { web: true, promo: v === 'normal' ? '' : v };
           const antes = !!x.web; guardarCampo(x, cambio); pintarLista(); pintarPins();
