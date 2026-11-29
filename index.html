@@ -1311,6 +1311,26 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 .isel-menu { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; min-width: 100%; margin: 0; padding: 6px; list-style: none; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -12px rgba(0,0,0,.35); max-height: 340px; overflow-y: auto; }
 .isel-menu[hidden] { display: none; }
 .isel-menu.menu-tipo { position: fixed; min-width: 190px; z-index: 1000; }
+/* Liquid glass para los menús flotantes (globo, tipo, estado…) */
+.isel-menu.menu-tipo { padding: 8px; border-radius: 22px; border: 0;
+  background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.38) 55%, rgba(255,255,255,.52));
+  -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%);
+  box-shadow: 0 22px 48px -16px rgba(20,20,40,.38), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.45);
+  animation: vidrio-in .16s ease-out; transform-origin: top left; }
+.isel-menu.menu-tipo button { padding: 10px 14px; border-radius: 14px; transition: background .15s, box-shadow .15s; }
+.isel-menu.menu-tipo button:hover, .isel-menu.menu-tipo button:focus-visible { background: rgba(255,255,255,.62); box-shadow: 0 4px 12px -6px rgba(20,20,40,.25), inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.6); }
+.isel-menu.menu-tipo button[aria-selected="true"] { background: rgba(255,255,255,.5); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.55); }
+.menu-tipo .pub-punto { width: 14px; height: 14px; margin-right: 6px; box-shadow: inset 0 -2px 3px rgba(0,0,0,.18), inset 0 2px 2px rgba(255,255,255,.55), 0 2px 5px -1px rgba(0,0,0,.25); background-image: radial-gradient(circle at 35% 30%, rgba(255,255,255,.75), rgba(255,255,255,0) 55%) !important; background-blend-mode: normal; }
+.menu-tipo li:has(.pub-redes) { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(20,20,40,.1); }
+.menu-tipo .pub-redes { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 2px 0 -4px; border-radius: 50%; color: #fff; background: linear-gradient(150deg, #4c9bff, #1877f2); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 3px 8px -2px rgba(24,119,242,.55); }
+.menu-tipo .pub-redes svg { width: 13px; height: 13px; }
+@keyframes vidrio-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+:root[data-theme="dark"] .isel-menu.menu-tipo { background: linear-gradient(160deg, rgba(70,72,80,.66), rgba(30,32,36,.5)); box-shadow: 0 22px 48px -16px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.08); }
+:root[data-theme="dark"] .isel-menu.menu-tipo button:hover, :root[data-theme="dark"] .isel-menu.menu-tipo button[aria-selected="true"] { background: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .isel-menu.menu-tipo { background: linear-gradient(160deg, rgba(70,72,80,.66), rgba(30,32,36,.5)); box-shadow: 0 22px 48px -16px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.08); }
+  :root:not([data-theme="light"]) .isel-menu.menu-tipo button:hover, :root:not([data-theme="light"]) .isel-menu.menu-tipo button[aria-selected="true"] { background: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .isel-menu.menu-tipo { background: var(--panel); } }
+@media (prefers-reduced-motion: reduce) { .isel-menu.menu-tipo { animation: none; } }
 .prop-tipo-b { display: inline-flex; align-items: center; gap: 0; border: 0; background: none; box-shadow: none; padding: 1px 4px 1px 0; margin: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 6px; vertical-align: middle; }
 .prop-tipo-b:hover:not(:disabled) { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .prop-tipo-b:disabled { cursor: default; }
@@ -3136,7 +3156,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       wb.addEventListener('click', (e) => { e.stopPropagation(); if (x.estado === 'Captacion') { avisoMapa('Las propiedades en captación no se publican. Cámbiala a Disponible primero.'); setTimeout(() => avisoMapa(''), 3000); return; }
         const enRedes = x.redes && ((x.redes.fb && x.redes.fb.id) || (x.redes.ig && x.redes.ig.id));
         const opsPub = PUB_OP.map(([v, t, c]) => [v, t, `<span class="pub-punto" style="background:${c}"></span>`]);
-        if (x.web && enRedes) opsPub.push(['redes', 'Actualizar en redes', '<span class="pub-punto" style="background:#1877f2"></span>']);
+        if (x.web && enRedes) opsPub.push(['redes', 'Actualizar en redes', '<span class="pub-redes"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M19 8a7.5 7.5 0 0 0-13.4 1M5 16a7.5 7.5 0 0 0 13.4-1M19 3.5V8h-4.5M5 20.5V16h4.5"/></svg></span>']);
         menuOpciones(wb, x, 'pub', opsPub, !x.web ? 'no' : (x.promo || 'normal'), (v) => {
           if (v === 'redes') { redes.actualizar(x, (r) => guardarCampo(x, { redes: { ...(x.redes || {}), ...r } })); return; }
           const cambio = v === 'no' ? { web: false, promo: '' } : { web: true, promo: v === 'normal' ? '' : v };
