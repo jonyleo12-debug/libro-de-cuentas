@@ -2859,7 +2859,35 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         msg(ya.ig && ya.ig.id ? 'Borrada de Facebook. En Instagram pulsa ⋯ → Eliminar.' : '¡Borrada de Facebook!'); setTimeout(cerrar, ya.ig && ya.ig.id ? 2500 : 1200); });
       d.showModal();
     }
-    return { tarjeta, dialogo, quitar };
+    // Actualizar texto: Facebook por la API; Instagram no lo permite (se copia el texto y se abre la publicación)
+    function actualizar(x, alTerminar) {
+      const ya = x.redes || {}; cfg = leer(); if (!cfg.appId) cfg.appId = APP_META;
+      const d = document.createElement('dialog'); d.className = 'dlg-usr dlg-redes';
+      d.innerHTML = `<form method="dialog"><h3>Actualizar en redes</h3>
+        <p class="redes-sub">Revisa el texto con los datos nuevos. Las fotos no se pueden cambiar en una publicación ya hecha.</p>
+        <textarea class="redes-txt" rows="10" maxlength="2100"></textarea>
+        ${ya.fb && ya.fb.id ? '<div class="redes-fila"><span class="redes-ic fb">f</span><div><b>Facebook</b><small>Se cambia el texto automáticamente.</small></div></div>' : ''}
+        ${ya.ig && ya.ig.id ? '<div class="redes-fila"><span class="redes-ic ig">◎</span><div><b>Instagram</b><small>No deja editar desde otras apps: copio el texto y te abro la publicación (⋯ → Editar → pegar).</small></div></div>' : ''}
+        <p class="msg redes-msg" role="status"></p>
+        <div class="det-acts"><button type="button" class="ghost redes-no">Cancelar</button><button type="submit" class="btn redes-si">Actualizar</button></div></form>`;
+      document.body.appendChild(d); const txt = d.querySelector('.redes-txt'); txt.value = textoRedes(x);
+      const msg = (t, e) => { const m = d.querySelector('.redes-msg'); m.textContent = t; m.classList.toggle('err', !!e); };
+      const cerrar = () => { d.close(); d.remove(); };
+      d.querySelector('.redes-no').addEventListener('click', cerrar); d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
+      d.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault();
+        const btn = d.querySelector('.redes-si'); btn.disabled = true; let error = '', igLink = '', fbOk = false;
+        if (ya.ig && ya.ig.id) { try { await navigator.clipboard.writeText(txt.value); } catch (er) {} }
+        try { const ps = await paginas(false); const pg = ps.find((p) => p.id === cfg.pageId); if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
+          if (ya.fb && ya.fb.id) { msg('Facebook: actualizando…'); try { await g(ya.fb.id, { message: txt.value, access_token: pg.access_token }, 'POST'); fbOk = true; } catch (er) { error += 'Facebook: ' + er.message + ' '; } }
+          if (ya.ig && ya.ig.id) { try { igLink = (await g(ya.ig.id, { fields: 'permalink', access_token: pg.access_token })).permalink || ''; } catch (er) {} }
+        } catch (er) { error = er.message; }
+        if (fbOk && alTerminar) alTerminar({ fb: { ...ya.fb, editado: new Date().toISOString() } });
+        if (ya.ig && ya.ig.id) window.open(igLink || 'https://www.instagram.com/', '_blank', 'noopener');
+        if (error) { msg(error, true); btn.disabled = false; return; }
+        msg(ya.ig && ya.ig.id ? (fbOk ? 'Facebook actualizado. ' : '') + 'Texto copiado: en Instagram pulsa ⋯ → Editar y pega.' : '¡Facebook actualizado!'); setTimeout(cerrar, ya.ig && ya.ig.id ? 3000 : 1200); });
+      d.showModal();
+    }
+    return { tarjeta, dialogo, quitar, actualizar };
   })();
   setTimeout(() => { const gr = document.getElementById('usu-grid'); if (gr) gr.appendChild(redes.tarjeta()); }, 0);
   // Website: properties marked "Publicar en la web" get a public, read-only copy (no owner data, paperwork, commission or documents).
@@ -3106,7 +3134,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       wb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3.6 12h16.8M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4z"/></svg>';
       const PUB_OP = [['no', 'No publicar', '#9aa0aa'], ['normal', 'Publicar normal', 'var(--accent)'], ['oferta', 'Oferta especial', PROMO.oferta.c], ['descuento', 'Descuento', PROMO.descuento.c]];
       wb.addEventListener('click', (e) => { e.stopPropagation(); if (x.estado === 'Captacion') { avisoMapa('Las propiedades en captación no se publican. Cámbiala a Disponible primero.'); setTimeout(() => avisoMapa(''), 3000); return; }
-        menuOpciones(wb, x, 'pub', PUB_OP.map(([v, t, c]) => [v, t, `<span class="pub-punto" style="background:${c}"></span>`]), !x.web ? 'no' : (x.promo || 'normal'), (v) => {
+        const enRedes = x.redes && ((x.redes.fb && x.redes.fb.id) || (x.redes.ig && x.redes.ig.id));
+        const opsPub = PUB_OP.map(([v, t, c]) => [v, t, `<span class="pub-punto" style="background:${c}"></span>`]);
+        if (x.web && enRedes) opsPub.push(['redes', 'Actualizar en redes', '<span class="pub-punto" style="background:#1877f2"></span>']);
+        menuOpciones(wb, x, 'pub', opsPub, !x.web ? 'no' : (x.promo || 'normal'), (v) => {
+          if (v === 'redes') { redes.actualizar(x, (r) => guardarCampo(x, { redes: { ...(x.redes || {}), ...r } })); return; }
           const cambio = v === 'no' ? { web: false, promo: '' } : { web: true, promo: v === 'normal' ? '' : v };
           const antes = !!x.web; guardarCampo(x, cambio); pintarLista(); pintarPins();
           if (v === 'no' && antes) redes.quitar(x, (r) => { const n = { ...(x.redes || {}) }; Object.keys(r).forEach((k) => { delete n[k]; }); guardarCampo(x, { redes: n }); });
