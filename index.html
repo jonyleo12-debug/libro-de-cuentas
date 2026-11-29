@@ -1699,7 +1699,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 .redes-chk small { color: var(--muted); }
 .redes-que b { font-size: 13px; }
 .redes-port { display: grid; place-items: center; min-height: 60px; border-radius: 14px; background: rgba(0,0,0,.04); overflow: hidden; }
-.redes-port img { display: block; width: 100%; max-width: 220px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; margin: 8px auto; box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); }
+.redes-port img { display: block; width: 100%; max-width: 300px; max-height: 300px; width: auto; object-fit: contain; border-radius: 12px; margin: 8px auto; box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); }
 .redes-port-msg { font-size: 13px; color: var(--muted); padding: 10px; }
 </style>
 </head>
@@ -2811,23 +2811,23 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const url = ((x.fotos || []).find((f) => f && f.url) || {}).url; if (!url) return null;
       await cargarFuente();
       const b = await (await fetch(url)).blob(); const im = await createImageBitmap(b);
-      const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g2 = c.getContext('2d');
+      const lim = Math.min(1, 2160 / Math.max(im.width, im.height)), W = Math.round(im.width * lim), H = Math.round(im.height * lim), S = Math.min(W, H) / 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const g2 = c.getContext('2d');
       const k = Math.max(W / im.width, H / im.height), iw = im.width * k, ih = im.height * k; g2.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih);
       const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(7,10,24,.62)'); gr.addColorStop(.35, 'rgba(7,10,24,0)'); gr.addColorStop(.55, 'rgba(7,10,24,0)'); gr.addColorStop(1, 'rgba(7,10,24,.88)'); g2.fillStyle = gr; g2.fillRect(0, 0, W, H);
-      const F = '"Montserrat", system-ui, sans-serif', M = 64; g2.fillStyle = '#fff'; g2.textBaseline = 'alphabetic';
-      const tit = String(x.nombre || x.tipo || 'Propiedad').toUpperCase(); let fs = 118, lineas;
+      const F = '"Montserrat", system-ui, sans-serif', M = Math.round(64 * S), px = (n) => Math.round(n * S); g2.fillStyle = '#fff'; g2.textBaseline = 'alphabetic';
+      const tit = String(x.nombre || x.tipo || 'Propiedad').toUpperCase(); let fs = px(118), lineas;
       const partir = (t, ancho) => { const ps = t.split(/\s+/), out = []; let l = ''; ps.forEach((w) => { const prueba = l ? l + ' ' + w : w; if (g2.measureText(prueba).width > ancho && l) { out.push(l); l = w; } else l = prueba; }); if (l) out.push(l); return out; };
-      if ('letterSpacing' in g2) g2.letterSpacing = '-2px';
-      for (; fs >= 56; fs -= 4) { g2.font = `700 ${fs}px ${F}`; lineas = partir(tit, W - M * 2); if (lineas.length <= 3 && lineas.every((l) => g2.measureText(l).width <= W - M * 2)) break; }
+      if ('letterSpacing' in g2) g2.letterSpacing = px(-2) + 'px';
+      for (; fs >= px(56); fs -= Math.max(1, px(4))) { g2.font = `700 ${fs}px ${F}`; lineas = partir(tit, W - M * 2); if (lineas.length <= 3 && lineas.every((l) => g2.measureText(l).width <= W - M * 2)) break; }
       if (lineas.length > 4) { lineas = lineas.slice(0, 4); lineas[3] += '…'; }
-      g2.shadowColor = 'rgba(0,0,0,.35)'; g2.shadowBlur = 18; lineas.forEach((l, i) => g2.fillText(l, M, M + fs * .82 + i * fs * .92)); g2.shadowBlur = 0;
+      g2.shadowColor = 'rgba(0,0,0,.35)'; g2.shadowBlur = px(18); lineas.forEach((l, i) => g2.fillText(l, M, M + fs * .82 + i * fs * .92)); g2.shadowBlur = 0;
       const tipo = x.nombre && x.tipo && x.nombre.trim().toLowerCase() !== String(x.tipo).toLowerCase() ? x.tipo : '';
       const lug = [tipo, x.dir || 'Puyo, Pastaza'].filter(Boolean).join(' · ').toUpperCase();
       const precio = Number(x.precio) ? new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(x.precio)) : '';
-      g2.font = `700 96px ${F}`; if ('letterSpacing' in g2) g2.letterSpacing = '0px'; const pw = precio ? g2.measureText(precio).width : 0;
+      g2.font = `700 ${px(96)}px ${F}`; if ('letterSpacing' in g2) g2.letterSpacing = '0px'; const pw = precio ? g2.measureText(precio).width : 0;
       if (precio) { g2.textAlign = 'right'; g2.fillText(precio, W - M, H - M); g2.textAlign = 'left'; }
-      g2.font = `600 26px ${F}`; if ('letterSpacing' in g2) g2.letterSpacing = '4px'; g2.fillStyle = '#e3e6f2';
-      const lugL = partir(lug, W - M * 2 - pw - 40).slice(0, 2); lugL.reverse().forEach((l, i) => g2.fillText(l, M, H - M - 6 - i * 38));
+      g2.font = `600 ${px(26)}px ${F}`; if ('letterSpacing' in g2) g2.letterSpacing = px(4) + 'px'; g2.fillStyle = '#e3e6f2';
+      const lugL = partir(lug, W - M * 2 - pw - px(40)).slice(0, 2); lugL.reverse().forEach((l, i) => g2.fillText(l, M, H - M - px(6) - i * px(38)));
       if ('letterSpacing' in g2) g2.letterSpacing = '0px';
       return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .9));
     }
