@@ -26,6 +26,11 @@ service firebase.storage {
       allow read, delete: if esDueno(uid) || esAsistente(uid);
       allow create: if (esDueno(uid) || esAsistente(uid)) && tipoValido();
     }
+    // Videos en varias calidades para la web (los crea la función videoCalidades; lectura pública)
+    match /publico-videos/{uid}/{resto=**} {
+      allow read: if true;
+      allow write: if false;
+    }
     // Fotos de las propiedades (inmobiliaria)
     match /users/{uid}/propiedades/{archivo} {
       allow read, delete: if esDueno(uid) || esAsistente(uid);
