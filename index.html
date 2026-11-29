@@ -1662,6 +1662,20 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 .barra-add:hover { border-color: var(--accent); color: var(--accent); } body.invitado .barra-add { display: none; }
 .area-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .area-cab h2 { margin: 0; }
 @media (max-width: 900px) { .barra-add { display: none; } }
+
+.redes-caja { display: grid; gap: 10px; align-content: start; }
+.redes-sub { margin: 0; font-size: 13px; color: var(--muted); }
+.redes-fila { display: flex; align-items: center; gap: 10px; }
+.redes-fila b { display: block; font-size: 14px; } .redes-fila small { display: block; font-size: 12px; color: var(--muted); }
+.redes-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 17px; }
+.redes-ic.fb { background: #1877f2; } .redes-ic.ig { background: linear-gradient(45deg, #f9a825, #e91e63, #7b1fa2); } .redes-ic.tt { background: #111; }
+.redes-app { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.redes-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+.dlg-usr.dlg-redes { width: min(580px, calc(100vw - 32px)); }
+.dlg-redes .redes-chk label.check { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); }
+.redes-txt { box-sizing: border-box; width: 100%; font: inherit; font-size: 14px; line-height: 1.5; padding: 12px; border-radius: 12px; border: 1px solid var(--line, #ddd); resize: vertical; }
+.redes-chk { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.redes-chk small { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -2699,6 +2713,125 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (tieneUbic(x)) L.push('', '\u261B Ubicación: https://maps.google.com/?q=' + Number(x.lat).toFixed(6) + ',' + Number(x.lng).toFixed(6));
     return L.join('\n');
   }
+  // ===== Redes sociales: publicar propiedades en Facebook e Instagram (Meta) y compartir en TikTok =====
+  // Todo queda en este navegador: el identificador de la app de Meta y la página elegida. Los permisos se piden con el inicio de sesión oficial de Facebook.
+  const RED_WEB = 'https://jonyleo12-debug.github.io/beltran-inmobiliaria/';
+  const RED_WA = '+593 97 926 9302';
+  function textoRedes(x) {
+    const L = [];
+    L.push('🏡 ' + (x.nombre || x.tipo || 'Propiedad'));
+    L.push((x.tipo || 'Propiedad') + ' en venta' + (x.promo === 'oferta' ? ' ⭐ OFERTA ESPECIAL' : x.promo === 'descuento' ? ' 🔻 CON DESCUENTO' : '') + (x.precio ? ' · ' + usd.format(x.precio).replace(/,00$/, '') : ''));
+    const d = [x.hab ? `${x.hab} hab.` : '', x.banos ? `${x.banos} baño${x.banos === 1 ? '' : 's'}` : '', x.parq ? `${x.parq} parq.` : '', x.area ? `${x.area} m²` : ''].filter(Boolean);
+    if (d.length) L.push('▪ ' + d.join(' · '));
+    const sv = SERVICIOS.filter(([k]) => (x.servicios || []).includes(k)).map(([, t]) => t);
+    if (sv.length) L.push('⚡ ' + sv.join(', '));
+    if (x.dir) L.push('📍 ' + x.dir);
+    if (x.desc) L.push('', x.desc);
+    L.push('', '👉 Más fotos y ubicación: ' + RED_WEB + '#p/' + x.id, '📲 WhatsApp: ' + RED_WA, '', '#BeltranInmobiliaria #Puyo #Pastaza #BienesRaices #' + String(x.tipo || 'Casa').replace(/\s+/g, '') + 'EnVenta');
+    return L.join('\n');
+  }
+  const redes = (() => {
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const leer = () => { try { return JSON.parse(localStorage.getItem('libro-redes') || '{}'); } catch (e) { return {}; } };
+    const guardar = (o) => { try { localStorage.setItem('libro-redes', JSON.stringify(o)); } catch (e) {} };
+    let cfg = leer(), sdk = null;
+    const GV = 'v21.0', PERM = 'pages_show_list,pages_read_engagement,pages_manage_posts,business_management,instagram_basic,instagram_content_publish';
+    const cargarSdk = () => sdk || (sdk = new Promise((ok, mal) => {
+      if (!cfg.appId) { mal(new Error('Falta el identificador de la app de Meta.')); sdk = null; return; }
+      window.fbAsyncInit = () => { FB.init({ appId: cfg.appId, cookie: true, xfbml: false, version: GV }); ok(window.FB); };
+      const s = document.createElement('script'); s.src = 'https://connect.facebook.net/es_LA/sdk.js'; s.async = true; s.crossOrigin = 'anonymous';
+      s.onerror = () => { sdk = null; mal(new Error('No se pudo cargar Facebook. Revisa tu internet o el bloqueador de anuncios.')); }; document.head.appendChild(s);
+    }));
+    const token = async (forzar) => { const FB = await cargarSdk();
+      const est = await new Promise((ok) => FB.getLoginStatus(ok));
+      if (est.status === 'connected' && !forzar) return est.authResponse.accessToken;
+      const r = await new Promise((ok) => FB.login(ok, { scope: PERM, return_scopes: true, auth_type: forzar ? 'rerequest' : undefined }));
+      if (!r || !r.authResponse) throw new Error('No se completó el inicio de sesión con Facebook.'); return r.authResponse.accessToken; };
+    const g = async (ruta, params, metodo) => { const u = new URL(`https://graph.facebook.com/${GV}/${ruta}`); const op = { method: metodo || 'GET' };
+      if (op.method === 'GET') Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v)); else { const f = new URLSearchParams(); Object.entries(params || {}).forEach(([k, v]) => f.set(k, typeof v === 'object' ? JSON.stringify(v) : v)); op.body = f; }
+      const r = await fetch(u, op); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error((j.error && j.error.message) || 'Error de Facebook (' + r.status + ')'); return j; };
+    const paginas = async (forzar) => { const t = await token(forzar); const j = await g('me/accounts', { access_token: t, fields: 'id,name,access_token,instagram_business_account{id,username}', limit: 50 }); return j.data || []; };
+    const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const listoIG = async (id, tk) => { for (let k = 0; k < 20; k++) { const j = await g(id, { fields: 'status_code', access_token: tk }); if (j.status_code === 'FINISHED') return; if (j.status_code === 'ERROR') throw new Error('Instagram no pudo procesar una foto.'); await espera(1500); } throw new Error('Instagram tardó demasiado en procesar las fotos.'); };
+    async function publicarFB(pg, fotos, texto, avance) {
+      const ids = []; for (const [k, url] of fotos.entries()) { avance(`Facebook: subiendo foto ${k + 1} de ${fotos.length}…`); const j = await g(pg.id + '/photos', { url, published: 'false', access_token: pg.access_token }, 'POST'); ids.push(j.id); }
+      const p = { message: texto, access_token: pg.access_token }; ids.forEach((id, k) => { p[`attached_media[${k}]`] = { media_fbid: id }; });
+      const j = await g(pg.id + '/feed', p, 'POST'); return j.id; }
+    async function publicarIG(pg, fotos, texto, avance) {
+      const ig = pg.instagram_business_account && pg.instagram_business_account.id; if (!ig) throw new Error('Tu página no tiene una cuenta de Instagram profesional vinculada.');
+      const tk = pg.access_token; let crea;
+      if (fotos.length === 1) { avance('Instagram: preparando la foto…'); crea = (await g(ig + '/media', { image_url: fotos[0], caption: texto, access_token: tk }, 'POST')).id; await listoIG(crea, tk); }
+      else { const hijos = []; for (const [k, url] of fotos.entries()) { avance(`Instagram: preparando foto ${k + 1} de ${fotos.length}…`); const id = (await g(ig + '/media', { image_url: url, is_carousel_item: 'true', access_token: tk }, 'POST')).id; await listoIG(id, tk); hijos.push(id); }
+        avance('Instagram: armando el carrusel…'); crea = (await g(ig + '/media', { media_type: 'CAROUSEL', children: hijos.join(','), caption: texto, access_token: tk }, 'POST')).id; await listoIG(crea, tk); }
+      avance('Instagram: publicando…'); return (await g(ig + '/media_publish', { creation_id: crea, access_token: tk }, 'POST')).id; }
+    async function compartirTikTok(x, texto, avance) {
+      try { await navigator.clipboard.writeText(texto); } catch (e) {}
+      const fotos = (x.fotos || []).map((f) => f.url).filter(Boolean).slice(0, 10);
+      if (navigator.canShare && fotos.length) { try { avance('Preparando fotos para TikTok…'); const files = []; for (const [k, u] of fotos.entries()) { const b = await (await fetch(u)).blob(); files.push(new File([b], `foto-${k + 1}.jpg`, { type: b.type || 'image/jpeg' })); }
+        if (navigator.canShare({ files })) { await navigator.share({ files, text: texto }); return 'compartido'; } } catch (e) { if (e && e.name === 'AbortError') return ''; } }
+      window.open('https://www.tiktok.com/tiktokstudio/upload', '_blank', 'noopener'); return 'abierto'; }
+
+    // Tarjeta en Usuario
+    function tarjeta() {
+      const caja = document.createElement('div'); caja.className = 'redes-caja';
+      const pintar = () => { cfg = leer();
+        caja.innerHTML = `<span class="usr-l">Redes sociales</span>
+          <p class="redes-sub">Publica tus propiedades en Facebook e Instagram desde el botón del globo.</p>
+          <div class="redes-fila"><span class="redes-ic fb">f</span><div><b>Facebook</b><small>${cfg.pageName ? 'Página: ' + esc(cfg.pageName) : 'Sin conectar'}</small></div></div>
+          <div class="redes-fila"><span class="redes-ic ig">◎</span><div><b>Instagram</b><small>${cfg.igUser ? '@' + esc(cfg.igUser) : cfg.pageName ? 'No hay Instagram profesional vinculado a la página' : 'Sin conectar'}</small></div></div>
+          <div class="redes-fila"><span class="redes-ic tt">♪</span><div><b>TikTok</b><small>Se comparte desde el celular (TikTok no permite publicar automático sin su aprobación)</small></div></div>
+          <label class="redes-app">ID de la app de Meta<input type="text" inputmode="numeric" maxlength="20" placeholder="Ej.: 123456789012345" value="${esc(cfg.appId || '')}"></label>
+          <div class="redes-acc"><button type="button" class="btn redes-con">${cfg.pageId ? 'Cambiar página' : 'Conectar Facebook e Instagram'}</button>${cfg.pageId ? '<button type="button" class="ghost redes-des">Desconectar</button>' : ''}</div>
+          <p class="msg redes-msg" role="status"></p>`;
+        const msg = (t, e) => { const m = caja.querySelector('.redes-msg'); m.textContent = t; m.classList.toggle('err', !!e); };
+        const inp = caja.querySelector('.redes-app input'); inp.addEventListener('change', () => { const v = inp.value.replace(/\D/g, ''); if (v !== (cfg.appId || '')) { cfg.appId = v; sdk = null; guardar(cfg); } });
+        caja.querySelector('.redes-con').addEventListener('click', async () => {
+          cfg.appId = inp.value.replace(/\D/g, ''); guardar(cfg); if (!cfg.appId) { msg('Primero pega el ID de tu app de Meta.', true); inp.focus(); return; }
+          msg('Conectando con Facebook…');
+          try { const ps = await paginas(true); if (!ps.length) { msg('No encontré páginas. Al conectar, marca tu página "Beltrán Inmobiliaria" y su Instagram.', true); return; }
+            let pg = ps[0]; if (ps.length > 1) { const n = prompt('¿Qué página usar?\n' + ps.map((p, k) => `${k + 1}. ${p.name}`).join('\n'), '1'); pg = ps[(parseInt(n, 10) || 1) - 1] || ps[0]; }
+            Object.assign(cfg, { pageId: pg.id, pageName: pg.name, igId: pg.instagram_business_account ? pg.instagram_business_account.id : '', igUser: pg.instagram_business_account ? pg.instagram_business_account.username : '' }); guardar(cfg); pintar();
+          } catch (e) { msg(e.message || 'No se pudo conectar.', true); } });
+        const des = caja.querySelector('.redes-des'); if (des) des.addEventListener('click', () => { cfg = { appId: cfg.appId }; guardar(cfg); pintar(); });
+      };
+      pintar(); return caja;
+    }
+
+    // Diálogo al publicar
+    function dialogo(x, alTerminar) {
+      cfg = leer(); const fotos = (x.fotos || []).map((f) => f.url).filter(Boolean).slice(0, 10); const ya = x.redes || {};
+      const d = document.createElement('dialog'); d.className = 'dlg-usr dlg-redes';
+      d.innerHTML = `<form method="dialog"><h3>Publicar también en redes</h3>
+        <p class="sub" style="margin:0">${fotos.length ? fotos.length + ' foto' + (fotos.length === 1 ? '' : 's') : 'Esta propiedad no tiene fotos'} · revisa el texto antes de publicar.</p>
+        <textarea class="redes-txt" rows="10" maxlength="2100"></textarea>
+        <div class="redes-chk">
+          <label class="check"><input type="checkbox" value="fb" ${cfg.pageId && fotos.length ? 'checked' : 'disabled'}> Facebook${ya.fb ? ' <small>(ya publicada)</small>' : ''}</label>
+          <label class="check"><input type="checkbox" value="ig" ${cfg.igId && fotos.length ? 'checked' : 'disabled'}> Instagram${ya.ig ? ' <small>(ya publicada)</small>' : ''}</label>
+          <button type="button" class="ghost redes-tt">Compartir en TikTok</button>
+        </div>
+        ${cfg.pageId ? '' : '<p class="redes-sub">Para publicar automático en Facebook e Instagram, conéctalos en Usuario → Redes sociales.</p>'}
+        <p class="msg redes-msg" role="status"></p>
+        <div class="det-acts"><button type="button" class="ghost redes-no">Ahora no</button><button type="submit" class="btn redes-si">Publicar</button></div></form>`;
+      document.body.appendChild(d); const txt = d.querySelector('.redes-txt'); txt.value = textoRedes(x);
+      const msg = (t, e) => { const m = d.querySelector('.redes-msg'); m.textContent = t; m.classList.toggle('err', !!e); };
+      const cerrar = () => { d.close(); d.remove(); };
+      d.querySelector('.redes-no').addEventListener('click', cerrar); d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
+      d.querySelector('.redes-tt').addEventListener('click', async () => { const r = await compartirTikTok(x, txt.value, msg); if (r === 'abierto') msg('Copié el texto. Se abrió TikTok: sube las fotos y pega el texto.'); else if (r) msg('Listo, elige TikTok en el menú para compartir.'); });
+      d.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault();
+        const sel = [...d.querySelectorAll('.redes-chk input:checked')].map((c) => c.value); if (!sel.length) { cerrar(); return; }
+        const btn = d.querySelector('.redes-si'); btn.disabled = true; const res = {}; let error = '';
+        try { const ps = await paginas(false); const pg = ps.find((p) => p.id === cfg.pageId); if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
+          if (sel.includes('fb')) { try { res.fb = { id: await publicarFB(pg, fotos, txt.value, msg), fecha: new Date().toISOString() }; } catch (er) { error += 'Facebook: ' + er.message + ' '; } }
+          if (sel.includes('ig')) { try { res.ig = { id: await publicarIG(pg, fotos, txt.value, msg), fecha: new Date().toISOString() }; } catch (er) { error += 'Instagram: ' + er.message; } }
+        } catch (er) { error = er.message; }
+        if (Object.keys(res).length) alTerminar(res);
+        if (error) { msg(error, true); btn.disabled = false; return; }
+        msg('¡Publicado!'); setTimeout(cerrar, 1200); });
+      d.showModal();
+    }
+    return { tarjeta, dialogo };
+  })();
+  setTimeout(() => { const gr = document.getElementById('usu-grid'); if (gr) gr.appendChild(redes.tarjeta()); }, 0);
   // Website: properties marked "Publicar en la web" get a public, read-only copy (no owner data, paperwork, commission or documents).
   const WEB_SITIO = 'beltran';
   const enWeb = (x) => x.web && !x.archivada && x.estado !== 'Captacion';
@@ -2945,7 +3078,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       wb.addEventListener('click', (e) => { e.stopPropagation(); if (x.estado === 'Captacion') { avisoMapa('Las propiedades en captación no se publican. Cámbiala a Disponible primero.'); setTimeout(() => avisoMapa(''), 3000); return; }
         menuOpciones(wb, x, 'pub', PUB_OP.map(([v, t, c]) => [v, t, `<span class="pub-punto" style="background:${c}"></span>`]), !x.web ? 'no' : (x.promo || 'normal'), (v) => {
           const cambio = v === 'no' ? { web: false, promo: '' } : { web: true, promo: v === 'normal' ? '' : v };
-          guardarCampo(x, cambio); pintarLista(); pintarPins();
+          const antes = !!x.web; guardarCampo(x, cambio); pintarLista(); pintarPins();
+          if (v !== 'no' && !antes) redes.dialogo({ ...x, ...cambio }, (r) => guardarCampo(x, { redes: { ...(x.redes || {}), ...r } }));
           avisoMapa(v === 'no' ? `"${nom}" ya no está en la web.` : `"${nom}" está en la web${v === 'normal' ? '' : ' como ' + PROMO[v].t}.`); setTimeout(() => avisoMapa(''), 2500); }); });
       acc.append(ed, ub, dib, wb, del);
       cara.append(info, acc);
@@ -3312,7 +3446,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
-    dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [] }; };
+    dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
   const pzTipo = () => (mkTab === 'vid' ? 'vid' : 'img'); let pzTodas = [];
   const PLANOS_V = [["plano-general", "Plano general", "El sujeto con su entorno"], ["plano-medio", "Plano medio", "De la cintura hacia arriba"], ["primer-plano", "Primer plano", "El rostro y los hombros"], ["plano-americano", "Plano americano", "De las rodillas a la cabeza"], ["plano-medio-corto", "Plano medio corto", "Del pecho a la cabeza"], ["gran-plano-general", "Gran plano general", "Muestra el lugar y el entorno"], ["plano-detalle", "Plano detalle", "Una parte: ojo, mano, objeto"], ["sobre-el-hombro", "Sobre el hombro", "Desde atrás del hombro"], ["picado", "Picado", "Cámara arriba, sujeto pequeño"], ["contrapicado", "Contrapicado", "Cámara abajo, sujeto poderoso"], ["plano-entero", "Plano entero", "El cuerpo completo"], ["primerisimo-primer-plano", "Primerísimo primer plano", "Solo el rostro, mucha emoción"], ["cenital", "Cenital", "Desde arriba, totalmente vertical"], ["nadir", "Nadir", "Desde el suelo hacia arriba"], ["holandes", "Plano holandés", "Cámara inclinada, tensión"], ["normal", "Ángulo normal", "A la altura de los ojos"], ["perfil", "Perfil", "De lado, vista lateral"], ["tres-cuartos", "Tres cuartos", "Entre frente y perfil"], ["espaldas", "De espaldas", "El sujeto de espaldas"], ["ras-de-suelo", "A ras de suelo", "Cámara pegada al suelo"], ["altura-cadera", "A la altura de la cadera", "Cámara a la altura de la cadera"], ["sobre-la-cabeza", "Sobre la cabeza", "Desde atrás y arriba"]];
