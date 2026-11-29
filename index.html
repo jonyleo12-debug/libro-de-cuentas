@@ -2750,7 +2750,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const conf = cfg.configId || CONF_META; const r = await new Promise((ok) => FB.login(ok, conf ? { config_id: conf } : { scope: PERM, return_scopes: true, auth_type: forzar ? 'rerequest' : undefined }));
       if (!r || !r.authResponse) throw new Error('No se completó el inicio de sesión con Facebook.'); return r.authResponse.accessToken; };
     const g = async (ruta, params, metodo) => { const u = new URL(`https://graph.facebook.com/${GV}/${ruta}`); const op = { method: metodo || 'GET' };
-      if (op.method === 'GET') Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v)); else { const f = new URLSearchParams(); Object.entries(params || {}).forEach(([k, v]) => f.set(k, typeof v === 'object' ? JSON.stringify(v) : v)); op.body = f; }
+      if (op.method !== 'POST') Object.entries(params || {}).forEach(([k, v]) => u.searchParams.set(k, v)); else { const f = new URLSearchParams(); Object.entries(params || {}).forEach(([k, v]) => f.set(k, typeof v === 'object' ? JSON.stringify(v) : v)); op.body = f; }
       const r = await fetch(u, op); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error((j.error && j.error.message) || 'Error de Facebook (' + r.status + ')'); return j; };
     const paginas = async (forzar) => { const t = await token(forzar); const j = await g('me/accounts', { access_token: t, fields: 'id,name,access_token,instagram_business_account{id,username}', limit: 50 }); return j.data || []; };
     const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -2831,7 +2831,35 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         msg('¡Publicado!'); setTimeout(cerrar, 1200); });
       d.showModal();
     }
-    return { tarjeta, dialogo };
+    // Quitar de redes al despublicar: Facebook se borra; Instagram no lo permite por la API (se abre para borrarlo a mano)
+    function quitar(x, alTerminar) {
+      const ya = x.redes || {}; if (!(ya.fb && ya.fb.id) && !(ya.ig && ya.ig.id)) return;
+      cfg = leer(); if (!cfg.appId) cfg.appId = APP_META;
+      const d = document.createElement('dialog'); d.className = 'dlg-usr dlg-redes';
+      d.innerHTML = `<form method="dialog"><h3>¿Quitar también de redes?</h3>
+        <p class="redes-sub">"${esc(x.nombre || 'La propiedad')}" ya no está en la web, pero sigue publicada en redes.</p>
+        ${ya.fb && ya.fb.id ? '<div class="redes-fila"><span class="redes-ic fb">f</span><div><b>Facebook</b><small>Se borra la publicación automáticamente.</small></div></div>' : ''}
+        ${ya.ig && ya.ig.id ? '<div class="redes-fila"><span class="redes-ic ig">◎</span><div><b>Instagram</b><small>Instagram no deja borrar desde otras apps: te la abro para que pulses ⋯ → Eliminar.</small></div></div>' : ''}
+        <p class="msg redes-msg" role="status"></p>
+        <div class="det-acts"><button type="button" class="ghost redes-no">Dejarla en redes</button><button type="submit" class="btn redes-si">Quitar</button></div></form>`;
+      document.body.appendChild(d);
+      const msg = (t, e) => { const m = d.querySelector('.redes-msg'); m.textContent = t; m.classList.toggle('err', !!e); };
+      const cerrar = () => { d.close(); d.remove(); };
+      d.querySelector('.redes-no').addEventListener('click', cerrar); d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
+      d.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault();
+        const btn = d.querySelector('.redes-si'); btn.disabled = true; const res = {}; let error = '', igLink = '';
+        try { const ps = await paginas(false); const pg = ps.find((p) => p.id === cfg.pageId); if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
+          if (ya.fb && ya.fb.id) { msg('Facebook: borrando…'); try { await g(ya.fb.id, { access_token: pg.access_token }, 'DELETE'); res.fb = null; } catch (er) { if (/does not exist|no existe|Unsupported delete/i.test(er.message)) res.fb = null; else error += 'Facebook: ' + er.message + ' '; } }
+          if (ya.ig && ya.ig.id) { try { igLink = (await g(ya.ig.id, { fields: 'permalink', access_token: pg.access_token })).permalink || ''; } catch (er) {} res.ig = null; }
+        } catch (er) { error = er.message; }
+        if (Object.keys(res).length) alTerminar(res);
+        if (igLink) window.open(igLink, '_blank', 'noopener');
+        else if (ya.ig && ya.ig.id && !error) window.open('https://www.instagram.com/', '_blank', 'noopener');
+        if (error) { msg(error, true); btn.disabled = false; return; }
+        msg(ya.ig && ya.ig.id ? 'Borrada de Facebook. En Instagram pulsa ⋯ → Eliminar.' : '¡Borrada de Facebook!'); setTimeout(cerrar, ya.ig && ya.ig.id ? 2500 : 1200); });
+      d.showModal();
+    }
+    return { tarjeta, dialogo, quitar };
   })();
   setTimeout(() => { const gr = document.getElementById('usu-grid'); if (gr) gr.appendChild(redes.tarjeta()); }, 0);
   // Website: properties marked "Publicar en la web" get a public, read-only copy (no owner data, paperwork, commission or documents).
@@ -3081,6 +3109,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         menuOpciones(wb, x, 'pub', PUB_OP.map(([v, t, c]) => [v, t, `<span class="pub-punto" style="background:${c}"></span>`]), !x.web ? 'no' : (x.promo || 'normal'), (v) => {
           const cambio = v === 'no' ? { web: false, promo: '' } : { web: true, promo: v === 'normal' ? '' : v };
           const antes = !!x.web; guardarCampo(x, cambio); pintarLista(); pintarPins();
+          if (v === 'no' && antes) redes.quitar(x, (r) => { const n = { ...(x.redes || {}) }; Object.keys(r).forEach((k) => { delete n[k]; }); guardarCampo(x, { redes: n }); });
           if (v !== 'no' && !antes) redes.dialogo({ ...x, ...cambio }, (r) => guardarCampo(x, { redes: { ...(x.redes || {}), ...r } }));
           avisoMapa(v === 'no' ? `"${nom}" ya no está en la web.` : `"${nom}" está en la web${v === 'normal' ? '' : ' como ' + PROMO[v].t}.`); setTimeout(() => avisoMapa(''), 2500); }); });
       acc.append(ed, ub, dib, wb, del);
