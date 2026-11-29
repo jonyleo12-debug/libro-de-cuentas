@@ -2734,7 +2734,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const leer = () => { try { return JSON.parse(localStorage.getItem('libro-redes') || '{}'); } catch (e) { return {}; } };
     const guardar = (o) => { try { localStorage.setItem('libro-redes', JSON.stringify(o)); } catch (e) {} };
-    let cfg = leer(), sdk = null;
+    const APP_META = '1167587165690386'; // app "Beltrán Inmobiliaria" en Meta (identificador público)
+    let cfg = leer(), sdk = null; if (!cfg.appId) cfg.appId = APP_META;
     const GV = 'v21.0', PERM = 'pages_show_list,pages_read_engagement,pages_manage_posts,business_management,instagram_basic,instagram_content_publish';
     const cargarSdk = () => sdk || (sdk = new Promise((ok, mal) => {
       if (!cfg.appId) { mal(new Error('Falta el identificador de la app de Meta.')); sdk = null; return; }
@@ -2774,7 +2775,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     // Tarjeta en Usuario
     function tarjeta() {
       const caja = document.createElement('div'); caja.className = 'redes-caja';
-      const pintar = () => { cfg = leer();
+      const pintar = () => { cfg = leer(); if (!cfg.appId) cfg.appId = APP_META;
         caja.innerHTML = `<span class="usr-l">Redes sociales</span>
           <p class="redes-sub">Publica tus propiedades en Facebook e Instagram desde el botón del globo.</p>
           <div class="redes-fila"><span class="redes-ic fb">f</span><div><b>Facebook</b><small>${cfg.pageName ? 'Página: ' + esc(cfg.pageName) : 'Sin conectar'}</small></div></div>
@@ -2799,7 +2800,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
 
     // Diálogo al publicar
     function dialogo(x, alTerminar) {
-      cfg = leer(); const fotos = (x.fotos || []).map((f) => f.url).filter(Boolean).slice(0, 10); const ya = x.redes || {};
+      cfg = leer(); if (!cfg.appId) cfg.appId = APP_META; const fotos = (x.fotos || []).map((f) => f.url).filter(Boolean).slice(0, 10); const ya = x.redes || {};
       const d = document.createElement('dialog'); d.className = 'dlg-usr dlg-redes';
       d.innerHTML = `<form method="dialog"><h3>Publicar también en redes</h3>
         <p class="sub" style="margin:0">${fotos.length ? fotos.length + ' foto' + (fotos.length === 1 ? '' : 's') : 'Esta propiedad no tiene fotos'} · revisa el texto antes de publicar.</p>
