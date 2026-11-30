@@ -2825,7 +2825,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const lug = [tipo, x.dir || 'Puyo, Pastaza'].filter(Boolean).join(' · ').toUpperCase();
       const precio = Number(x.precio) ? new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(x.precio)) : '';
       g2.font = `700 ${px(96)}px ${F}`; if ('letterSpacing' in g2) g2.letterSpacing = '0px'; const pw = precio ? g2.measureText(precio).width : 0;
-      if (precio) { g2.textAlign = 'right'; g2.fillText(precio, W - M, H - M); g2.textAlign = 'left'; }
+      if (precio) { g2.textAlign = 'right'; g2.fillStyle = '#ff8a3d'; g2.fillText(precio, W - M, H - M); g2.textAlign = 'left'; }
       g2.font = `600 ${px(26)}px ${F}`; if ('letterSpacing' in g2) g2.letterSpacing = px(4) + 'px'; g2.fillStyle = '#e3e6f2';
       const lugL = partir(lug, W - M * 2 - pw - px(40)).slice(0, 2); lugL.reverse().forEach((l, i) => g2.fillText(l, M, H - M - px(6) - i * px(38)));
       if ('letterSpacing' in g2) g2.letterSpacing = '0px';
