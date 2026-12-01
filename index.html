@@ -631,6 +631,8 @@ button.por-chip:hover { background: color-mix(in srgb, var(--pc) 26%, var(--pane
 .agenda .det-h { color: inherit; }
 .agenda .det-edit, .agenda label { color: var(--muted); }
 .c-pag .det-edit { grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto; }
+.c-pag.con-proc .det-edit { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) auto auto; }
+.c-pag .det-edit select { width: 100%; }
 .c-pag .det-edit > .btn { width: auto; align-self: end; padding: 10px 24px; white-space: nowrap; }
 @media (max-width: 760px) { .c-pag .det-edit { grid-template-columns: 1fr 1fr; } .c-pag .det-edit > span:empty { display: none; } }
 .ghost.elim-abonos { white-space: nowrap; justify-self: start; align-self: end; padding: 10px 16px; font-size: 13px; color: var(--out); }
@@ -5914,6 +5916,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         else if (k === 'abono' || k === 'fpago' || k === 'parte') gPag.appendChild(lb);
         else gCli.appendChild(lb);
       });
+      // With several processes in one case, choose which one the payment belongs to.
+      let selProc = null;
+      { const totsP = c.totales && c.totales.length > 1 ? c.totales : null;
+        if (totsP) { const causasP = causasDe(c); const lp = document.createElement('label'); lp.htmlFor = 'det-proc'; lp.textContent = '¿A qué proceso?';
+          selProc = document.createElement('select'); selProc.id = 'det-proc';
+          totsP.forEach((t, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = `${i + 1}. ${causasP[i] ? causasP[i] : 'Proceso ' + (i + 1)} · ${usd.format(t)}`; selProc.appendChild(o); });
+          if (drafts.proc !== undefined) selProc.value = drafts.proc; selProc.addEventListener('change', () => { drafts.proc = selProc.value; });
+          lp.appendChild(selProc); gPag.insertBefore(lp, gPag.firstChild); cPag.classList.add('con-proc'); } }
       { const lo = document.createElement('label'); lo.textContent = '¿Cómo nos conoció?'; lo.appendChild(selectOrigen(c.origen || '', (v) => { c.origen = v; col('casos').doc(c.id).update({ origen: v }).catch(() => {}); mkPintar(); })); gCli.appendChild(lo); }
       // Deletes one payment at a time, starting with the most recently entered one.
       const ultimoAbono = ps.slice().sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || '')) || b.fecha.localeCompare(a.fecha))[0];
@@ -5922,6 +5932,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         eb = ultimoAbono
           ? delBtn('abono:' + ultimoAbono.id, async () => {
               await col('movimientos').doc(ultimoAbono.id).delete();
+              if (ultimoAbono.proceso > 0) { const nP = (c.totales || []).length; const ex = Array.from({ length: Math.max(0, nP - 1) }, (_, i) => Number(c.pagadosExtra[i]) || 0); const k = ultimoAbono.proceso - 1; if (k < ex.length) { ex[k] = Math.max(0, Math.round((ex[k] - ultimoAbono.bruto) * 100) / 100); await col('casos').doc(c.id).update({ pagadosExtra: ex }); } }
               setMsg(`Se eliminó el abono de ${usd.format(ultimoAbono.bruto)} del ${ultimoAbono.fecha.slice(8, 10)} ${MESES[Number(ultimoAbono.fecha.slice(5, 7)) - 1]}.`);
             }, 'Eliminar abono', `¿Eliminar ${usd.format(ultimoAbono.bruto)}? Toca otra vez`)
           : delBtn('ajuste:' + c.id, async () => { await col('casos').doc(c.id).update({ ajuste: 0 }); setMsg('Se quitó el ajuste manual del pagado.'); }, 'Quitar ajuste', '¿Quitar ajuste? Toca otra vez');
@@ -5968,8 +5979,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         await guardarCliente();
         try {
           if (Object.keys(upd).length) await col('casos').doc(c.id).update(upd);
-          if (v > 0) await col('movimientos').add({ fecha: fp, tipo: 'Ingreso', categoria: 'Honorarios por casos', descripcion: 'Abono', monto: v, casoId: c.id, creado: new Date().toISOString() });
-          delete drafts.abono; delete drafts.fpago; delete drafts.parte; setMsg(v > 0 ? `Abono de ${usd.format(v)} registrado para ${c.nombre}.` : `Datos de ${c.nombre} guardados.`);
+          const pi = selProc ? Number(selProc.value) || 0 : 0;
+          if (v > 0) {
+            const mov = { fecha: fp, tipo: 'Ingreso', categoria: 'Honorarios por casos', descripcion: 'Abono', monto: v, casoId: c.id, creado: new Date().toISOString() };
+            if (pi > 0) { const cs = causasDe(c); mov.proceso = pi; mov.descripcion = 'Abono · ' + (cs[pi] ? cs[pi] : 'Proceso ' + (pi + 1)); }
+            await col('movimientos').add(mov);
+            if (pi > 0) { const nP = (c.totales || []).length; const ex = Array.from({ length: Math.max(0, nP - 1) }, (_, i) => Number(c.pagadosExtra[i]) || 0); ex[pi - 1] = Math.round((ex[pi - 1] + v) * 100) / 100; await col('casos').doc(c.id).update({ pagadosExtra: ex }); }
+          }
+          delete drafts.abono; delete drafts.fpago; delete drafts.parte; delete drafts.proc; setMsg(v > 0 ? `Abono de ${usd.format(v)} registrado para ${c.nombre}.` : `Datos de ${c.nombre} guardados.`);
         }
         catch (e) { setMsg('No se pudieron guardar los datos. Intenta de nuevo.', true); }
       });
@@ -7254,14 +7271,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       renderPronto();
     }, lost);
   }
-  const mapMov = (d) => { const x = d.data() || {}; return { id: d.id, fecha: String(x.fecha || ''), tipo: String(x.tipo || ''), categoria: String(x.categoria || ''), descripcion: String(x.descripcion || ''), monto: Number(x.monto) || 0, bruto: Number(x.monto) || 0, parte: 100, casoId: x.casoId ? String(x.casoId) : '', inversionId: x.inversionId ? String(x.inversionId) : '', registro: !!x.registro, accHecho: !!x.accHecho, por: leerPor(x) }; };
+  const mapMov = (d) => { const x = d.data() || {}; return { id: d.id, fecha: String(x.fecha || ''), tipo: String(x.tipo || ''), categoria: String(x.categoria || ''), descripcion: String(x.descripcion || ''), monto: Number(x.monto) || 0, bruto: Number(x.monto) || 0, parte: 100, proceso: Number(x.proceso) || 0, casoId: x.casoId ? String(x.casoId) : '', inversionId: x.inversionId ? String(x.inversionId) : '', registro: !!x.registro, accHecho: !!x.accHecho, por: leerPor(x) }; };
 
   function suscribirFin(lost, pickMonth) {
     col('movimientos').onSnapshot((snap) => {
       raw['movimientos'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
       rows = snap.docs.map((d) => {
         const x = d.data() || {};
-        return { id: d.id, fecha: String(x.fecha || ''), tipo: String(x.tipo || ''), categoria: String(x.categoria || ''), descripcion: String(x.descripcion || ''), monto: Number(x.monto) || 0, bruto: Number(x.monto) || 0, parte: 100, casoId: x.casoId ? String(x.casoId) : '', inversionId: x.inversionId ? String(x.inversionId) : '', registro: !!x.registro, accHecho: !!x.accHecho, por: leerPor(x) };
+        return { id: d.id, fecha: String(x.fecha || ''), tipo: String(x.tipo || ''), categoria: String(x.categoria || ''), descripcion: String(x.descripcion || ''), monto: Number(x.monto) || 0, bruto: Number(x.monto) || 0, parte: 100, proceso: Number(x.proceso) || 0, casoId: x.casoId ? String(x.casoId) : '', inversionId: x.inversionId ? String(x.inversionId) : '', registro: !!x.registro, accHecho: !!x.accHecho, por: leerPor(x) };
       }).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.fecha));
       pickMonth(); renderPronto();
     }, lost);
