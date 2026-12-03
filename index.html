@@ -1705,6 +1705,14 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 .redes-port { display: grid; place-items: center; min-height: 60px; border-radius: 14px; background: rgba(0,0,0,.04); overflow: hidden; }
 .redes-port img { display: block; width: 100%; max-width: 300px; max-height: 300px; width: auto; object-fit: contain; border-radius: 12px; margin: 8px auto; box-shadow: 0 10px 24px -10px rgba(0,0,0,.45); }
 .redes-port-msg { font-size: 13px; color: var(--muted); padding: 10px; }
+/* Notas card: left half writes notes, right half always shows "Acciones a revisar". */
+.nf-cara { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "cab acc" "form acc" "lista lista"; column-gap: 26px; }
+.nf-cara > .notas-cab { grid-area: cab; } .nf-cara > .nota-form { grid-area: form; } .nf-cara > .notas { grid-area: lista; }
+.nf-acc { grid-area: acc; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; height: 0; min-height: 100%; border-left: 1px solid var(--line); padding-left: 24px; min-width: 0; }
+.nf-acc h2 { margin: 0; line-height: 36px; }
+.nf-acc .acc-box { padding-right: 4px; }
+.nf-cara > .doblez[hidden] { display: none; }
+@media (max-width: 900px) { .nf-cara { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cab" "form" "acc" "lista"; } .nf-acc { height: auto; min-height: 0; max-height: 360px; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 16px; } }
 </style>
 </head>
 <body>
@@ -1837,12 +1845,11 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
       </div>
       <ul class="nota-adjs" id="nota-adjs"></ul>
     </form>
+    <div class="nf-acc"><h2>Acciones a revisar</h2><div class="acc-box" id="acciones"></div></div>
     <div class="notas" id="notas"></div>
-    <button type="button" class="doblez" aria-label="Ver acciones a revisar"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M24.5 6 A16.5 16.5 0 0 1 6 24.5"/></svg></button>
+    <button type="button" class="doblez" hidden aria-label="Ver acciones a revisar"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M24.5 6 A16.5 16.5 0 0 1 6 24.5"/></svg></button>
    </div>
-   <div class="nf-dorso" aria-hidden="true">
-    <h2>Acciones a revisar</h2>
-    <div class="acc-box" id="acciones"></div>
+   <div class="nf-dorso" aria-hidden="true" hidden>
     <button type="button" class="doblez" aria-label="Volver a notas"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M24.5 6 A16.5 16.5 0 0 1 6 24.5"/></svg></button>
    </div>
    <div class="nf-dorso nf-biblio" id="biblio" aria-hidden="true" hidden>
