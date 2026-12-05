@@ -3497,6 +3497,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const scenes = {};
     x.recorrido.forEach((e, i) => { scenes[e.id] = { type: 'equirectangular', panorama: e.url, title: e.nombre || 'Ambiente ' + (i + 1), hfov: recFov(100, $('rec-vista')), minHfov: 30, maxHfov: recFov(120, $('rec-vista')), yaw: e.id === recEscena ? yaw : 0, pitch: e.id === recEscena ? pitch : 0, hotSpots: hotspotsDe(x, e) }; });
     recVisor = P.viewer('rec-vista', { default: { firstScene: recEscena, sceneFadeDuration: 1100, autoLoad: true, showZoomCtrl: false, compass: false, strings: { loadingLabel: 'Cargando…' } }, scenes });
+    figEscala(recVisor, $('rec-vista'));
     recVisor.on('scenechange', (id) => { recEscena = id; const p = recProp(); if (p) pintarTira(p); });
     recVisor.on('error', () => recEst('No se pudo abrir esta foto. ¿Es una foto 360° (el doble de ancha que alta)?'));
   }
@@ -3505,9 +3506,17 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // Shapes on the 360 photo (circle, square, Beltrán logo to hide the tripod), scaled with zoom.
   var FIG_LOGO = 'https://jonyleo12-debug.github.io/beltran-inmobiliaria/assets/logo-tripode.png', recColor = '#161c35', recMover = null;
   function figHtml(f, id) { const s = Math.max(10, Math.min(1200, Number(f.s) || 120)), c = /^#[0-9a-f]{6}$/i.test(f.c || '') ? f.c : '#161c35';
-    return `<i class="rec-fig-f ${f.t === 'cuadrado' ? 'cuad' : 'redo'}" data-fid="${id}" style="width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;background:${c}">${f.t === 'logo' ? `<img src="${FIG_LOGO}" alt="">` : ''}</i>`; }
+    return `<i class="rec-fig-f ${f.t === 'cuadrado' ? 'cuad' : 'redo'}" data-fid="${id}" data-p="${Number(f.p) || 0}" data-y="${Number(f.y) || 0}" style="width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;background:${c}">${f.t === 'logo' ? `<img src="${FIG_LOGO}" alt="">` : ''}</i>`; }
+  // Figures grow and shrink exactly like the photo when zooming (Pannellum's own scale lags behind, uncovering the tripod).
+  function figEscala(visor, cont) {
+    const yo = {}; cont.figLoop = yo; const g = Math.PI / 180, paso = () => { if (!cont.isConnected || cont.figLoop !== yo) return; try {
+      const hf = visor.getHfov(), vp = visor.getPitch() * g, vy = visor.getYaw(), W = cont.clientWidth || 1000, base = (W / 1000) * Math.tan(50 * g) / Math.tan(hf * g / 2);
+      cont.querySelectorAll('.rec-fig-f').forEach((el) => { const p = Number(el.dataset.p) * g, dy = (Number(el.dataset.y) - vy) * g; const h = Math.sin(p) * Math.sin(vp) + Math.cos(p) * Math.cos(vp) * Math.cos(dy); el.style.transform = 'scale(' + (base / Math.max(h, .25)).toFixed(4) + ')'; });
+    } catch (e) {} requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  }
   function figurasDe(x, e) {
-    return (e.figuras || []).map((f, k) => ({ id: e.id + '-f' + k, pitch: Number(f.p) || 0, yaw: Number(f.y) || 0, cssClass: 'rec-fig', scale: true,
+    return (e.figuras || []).map((f, k) => ({ id: e.id + '-f' + k, pitch: Number(f.p) || 0, yaw: Number(f.y) || 0, cssClass: 'rec-fig',
       createTooltipFunc: (div) => { div.innerHTML = figHtml(f, e.id + '-f' + k); },
       clickHandlerFunc: (ev) => { if (!recEditar) return; ev && ev.stopPropagation && ev.stopPropagation(); editarFig(e.id, k); } }));
   }
