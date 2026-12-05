@@ -1215,6 +1215,10 @@ button.prop-op:hover { filter: brightness(1.08); }
 .rec-mini-nom::placeholder { color: #8a90a3; }
 .rec-mini-del { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
 .rec-mini-del.armado { background: #e5484d; }
+.rec-mini.arrastrando { opacity: .85; transform: scale(1.06); z-index: 3; }
+.rec-mini.arrastrando .rec-mini-img { border-color: var(--accent); box-shadow: 0 10px 24px rgba(0,0,0,.5); cursor: grabbing; }
+.rec-tira.ordenando .rec-mini:not(.arrastrando) { transition: transform .15s; }
+.rec-mini-img { -webkit-touch-callout: none; user-select: none; }
 .rec-mini-mov { position: absolute; top: 46px; width: 20px; height: 18px; border: 0; border-radius: 5px; background: rgba(0,0,0,.5); color: #fff; font-size: 13px; line-height: 1; cursor: pointer; padding: 0; opacity: 0; transition: opacity .2s; }
 .rec-mini-mov.izq { left: 4px; } .rec-mini-mov.der { right: 4px; }
 .rec-mini:hover .rec-mini-mov:not(:disabled) { opacity: 1; } .rec-mini-mov:disabled { display: none; }
@@ -3393,9 +3397,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function pintarTira(x) {
     const tira = $('rec-tira'); tira.innerHTML = '';
     x.recorrido.forEach((e, i) => {
-      const t = document.createElement('div'); t.className = 'rec-mini' + (e.id === recEscena ? ' sel' : '');
+      const t = document.createElement('div'); t.className = 'rec-mini' + (e.id === recEscena ? ' sel' : ''); t.dataset.id = e.id;
       const im = document.createElement('button'); im.type = 'button'; im.className = 'rec-mini-img'; im.style.backgroundImage = `url("${e.mini || e.url}")`; im.setAttribute('aria-label', 'Ver ' + (e.nombre || 'ambiente ' + (i + 1)));
-      im.addEventListener('click', () => { recEscena = e.id; if (recVisor) { try { recVisor.loadScene(e.id); } catch (er) { pintarRecorrido(true); } } pintarTira(x); });
+      im.addEventListener('click', () => { if (recArrastre) return; recEscena = e.id; if (recVisor) { try { recVisor.loadScene(e.id); } catch (er) { pintarRecorrido(true); } } pintarTira(x); });
       const n = document.createElement('input'); n.type = 'text'; n.className = 'rec-mini-nom'; n.value = e.nombre || ''; n.placeholder = 'Ambiente ' + (i + 1); n.maxLength = 40; n.setAttribute('aria-label', 'Nombre del ambiente');
       n.addEventListener('change', () => { const l = x.recorrido.map((q) => q.id === e.id ? { ...q, nombre: n.value.trim() } : q); guardarRec(x, l); pintarRecorrido(false); });
       n.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') n.blur(); ev.stopPropagation(); });
@@ -3410,8 +3414,42 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         b.addEventListener('click', () => { const l = x.recorrido.slice(); const [q] = l.splice(i, 1); l.splice(i + d, 0, q); guardarRec(x, l); pintarTira(x); }); return b; };
       if (i === 0) { const ini = document.createElement('span'); ini.className = 'rec-ini'; ini.textContent = 'Inicio'; t.appendChild(ini); }
       t.append(im, n, del, mov(-1), mov(1)); tira.appendChild(t);
+      arrastrarMini(x, t, im);
     });
     const mas = document.createElement('button'); mas.type = 'button'; mas.className = 'rec-mas'; mas.innerHTML = '<b>+</b><span>Agregar</span>'; mas.addEventListener('click', () => $('rec-file').click()); tira.appendChild(mas);
+  }
+  // Press and hold a thumbnail (~0.35s), then drag it to change the room order.
+  var recArrastre = false;
+  function arrastrarMini(x, t, im) {
+    let timer = null, x0 = 0, y0 = 0, activo = false, auto = null;
+    const tira = $('rec-tira');
+    const fin = () => { clearTimeout(timer); timer = null; clearInterval(auto); auto = null; };
+    const bloquear = (ev) => { if (activo) ev.preventDefault(); };
+    im.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0) return; x0 = ev.clientX; y0 = ev.clientY;
+      timer = setTimeout(() => { activo = true; recArrastre = true; t.classList.add('arrastrando'); tira.classList.add('ordenando'); window.addEventListener('pointermove', mover); window.addEventListener('pointerup', soltar); window.addEventListener('pointercancel', soltar); window.addEventListener('touchmove', bloquear, { passive: false }); if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) {} }, 350);
+    });
+    im.addEventListener('pointermove', (ev) => { if (!activo && timer && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) fin(); });
+    im.addEventListener('pointerup', () => { if (!activo) fin(); });
+    function mover(ev) {
+      if (!activo) return;
+      ev.preventDefault();
+      const r = tira.getBoundingClientRect(); clearInterval(auto); auto = null;
+      const v = ev.clientX < r.left + 50 ? -12 : ev.clientX > r.right - 50 ? 12 : 0; if (v) auto = setInterval(() => { tira.scrollLeft += v; }, 16);
+      const otros = [...tira.querySelectorAll('.rec-mini:not(.arrastrando)')];
+      const sig = otros.find((o) => { const b = o.getBoundingClientRect(); return ev.clientX < b.left + b.width / 2; });
+      if (sig) { if (t.nextElementSibling !== sig) tira.insertBefore(t, sig); }
+      else { const ult = otros[otros.length - 1]; if (ult && ult.nextElementSibling !== t) ult.after(t); }
+    }
+    function soltar() {
+      fin(); window.removeEventListener('pointermove', mover); window.removeEventListener('pointerup', soltar); window.removeEventListener('pointercancel', soltar); window.removeEventListener('touchmove', bloquear); if (!activo) return; activo = false; t.classList.remove('arrastrando'); tira.classList.remove('ordenando');
+      setTimeout(() => { recArrastre = false; }, 0);
+      const p = recProp() || x; const ids = [...tira.querySelectorAll('.rec-mini')].map((o) => o.dataset.id);
+      const l = ids.map((id) => p.recorrido.find((q) => q.id === id)).filter(Boolean);
+      if (l.length === p.recorrido.length && l.some((q, k) => q.id !== p.recorrido[k].id)) { guardarRec(p, l); recEst('Orden guardado.'); }
+      pintarTira(p);
+    }
+    im.addEventListener('contextmenu', (ev) => { if (activo || timer) ev.preventDefault(); });
   }
   async function pintarRecorrido(reconstruir) {
     const x = recProp(); if (!x) { cerrarRecorrido(); return; }
