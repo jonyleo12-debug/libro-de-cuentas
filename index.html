@@ -1190,6 +1190,46 @@ button.prop-op:hover { filter: brightness(1.08); }
 .pub-punto { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; flex: none; }
 .prop-del:hover, .prop-del.armado { color: #c62828; background: color-mix(in srgb, #c62828 12%, transparent); }
 .prop-ubi.activo, .prop-dib.activo { color: #fff; background: var(--accent); }
+.prop-rec.tiene { color: var(--accent); } .prop-acc .prop-rec.activo, .pc-cara .prop-acc .prop-rec.activo { color: #fff; background: var(--accent); }
+.rec-box { position: absolute; inset: 0; z-index: 900; display: flex; flex-direction: column; background: #12172b; color: #f6f7fb; }
+.rec-box[hidden] { display: none; }
+.rec-cab { display: flex; align-items: center; gap: 8px; padding: 10px 12px; flex-wrap: wrap; }
+.rec-cab b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.rec-est { flex: 1; font-size: 12px; color: #b7bbca; min-width: 0; }
+.rec-b { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; border-radius: 999px; padding: 6px 12px; font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.rec-b:hover { background: rgba(255,255,255,.16); } .rec-b.activo { background: var(--accent); border-color: var(--accent); }
+.rec-b[hidden] { display: none; }
+.rec-x { width: 30px; height: 30px; padding: 0; font-size: 18px; line-height: 1; }
+.rec-vista { position: relative; flex: 1; min-height: 0; background: #000; }
+.rec-vista[hidden], .rec-tira[hidden], .rec-vacio[hidden] { display: none; }
+.rec-box.editando .rec-vista { cursor: crosshair; box-shadow: inset 0 0 0 3px var(--accent); }
+.rec-vacio { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; padding: 24px; }
+.rec-vacio svg { width: 74px; height: 74px; color: var(--accent); }
+.rec-vacio b { font-size: 18px; } .rec-vacio span { max-width: 340px; font-size: 13.5px; color: #b7bbca; line-height: 1.5; }
+.rec-tira { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px 12px; scrollbar-width: thin; }
+.rec-mini { position: relative; flex: 0 0 132px; display: flex; flex-direction: column; gap: 4px; }
+.rec-mini-img { width: 132px; height: 66px; border-radius: 8px; border: 2px solid transparent; background: #222 center/cover; cursor: pointer; padding: 0; }
+.rec-mini.sel .rec-mini-img { border-color: var(--accent); }
+.rec-mini-nom { width: 100%; box-sizing: border-box; border: 0; border-radius: 6px; background: rgba(255,255,255,.08); color: #fff; font-family: inherit; font-size: 12px; padding: 4px 6px; }
+.rec-mini-nom::placeholder { color: #8a90a3; }
+.rec-mini-del { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; line-height: 1; cursor: pointer; padding: 0; }
+.rec-mini-del.armado { background: #e5484d; }
+.rec-mini-mov { position: absolute; top: 46px; width: 20px; height: 18px; border: 0; border-radius: 5px; background: rgba(0,0,0,.5); color: #fff; font-size: 13px; line-height: 1; cursor: pointer; padding: 0; opacity: 0; transition: opacity .2s; }
+.rec-mini-mov.izq { left: 4px; } .rec-mini-mov.der { right: 4px; }
+.rec-mini:hover .rec-mini-mov:not(:disabled) { opacity: 1; } .rec-mini-mov:disabled { display: none; }
+.rec-ini { position: absolute; top: 4px; left: 4px; z-index: 1; font-size: 10px; font-weight: 600; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 5px; }
+.rec-mas { flex: 0 0 90px; height: 66px; border: 1.5px dashed rgba(255,255,255,.3); border-radius: 8px; background: none; color: #fff; display: grid; place-content: center; gap: 0; cursor: pointer; }
+.rec-mas b { font-size: 20px; line-height: 1; } .rec-mas span { font-size: 11px; color: #b7bbca; }
+.rec-hs { width: 0; height: 0; }
+.rec-hs > svg { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 9px; box-sizing: border-box; border-radius: 50%; background: rgba(255,255,255,.88); color: #161c35; box-shadow: 0 4px 14px rgba(0,0,0,.4); transition: transform .2s; cursor: pointer; }
+.rec-hs:hover > svg { transform: scale(1.12); }
+.rec-hs > span { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); white-space: nowrap; font: 600 12px/1 var(--font, sans-serif); background: rgba(18,23,43,.82); color: #fff; padding: 5px 8px; border-radius: 6px; pointer-events: none; }
+.rec-box.editando .rec-hs > svg { background: #e5484d; color: #fff; }
+.rec-menu { position: absolute; z-index: 10; width: 180px; background: #fff; color: #161c35; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.4); padding: 6px; display: flex; flex-direction: column; }
+.rec-menu b { font-size: 12px; padding: 6px 8px; color: #5b6277; }
+.rec-menu button { border: 0; background: none; text-align: left; padding: 8px; border-radius: 6px; font-family: inherit; font-size: 13px; color: #161c35; cursor: pointer; }
+.rec-menu button:hover { background: #eef0f5; } .rec-menu .rec-menu-no { color: #8a90a3; }
+.mapa-box.con-rec .mapa-ctrl, .mapa-box.con-rec .mapa-dib { display: none; }
 .prop-dib.tiene { color: var(--accent); } .prop-dib.activo.tiene { color: #fff; }
 #mapa.dibujando .prop-pill, #mapa.marcando .prop-pill, #mapa.dibujando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona), #mapa.marcando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona) { pointer-events: none; }
 .mapa-dib input[type=text] { flex: 1 1 180px; min-width: 0; font: 13.5px var(--font-body); padding: 6px 12px; border-radius: 999px; text-transform: none; letter-spacing: 0; }
@@ -1562,6 +1602,7 @@ body[data-vista="usuario"] #nota-form textarea, body[data-vista="usuario"] .nota
 .mapa-tog { position: absolute; right: 18px; bottom: 14px; z-index: 5; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--panel); box-shadow: var(--raise-sm); color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; }
 .mapa-tog svg { width: 18px; height: 18px; }
 #sec-mapa.sin-mapa .mapa-box { display: none; }
+#sec-mapa.sin-mapa .mapa-box.con-rec { display: block; }
 #sec-mapa.sin-mapa .prop-cuerpo { grid-template-columns: minmax(0, 1fr); }
 #sec-mapa.sin-mapa .prop-lista { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); max-height: none; overflow: visible; } #casos-ayuda { display: none !important; } #sec-casos .cob-grupo { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; } .casos-pie { display: flex; justify-content: flex-end; padding: 4px 6px 0; font-size: 15px; } .casos-pie .cob-it { display: inline-flex; align-items: baseline; gap: 6px; } .casos-pie b { font-size: 26px; font-weight: 500; } @media (min-width: 901px) { #app.wrap { max-width: none; padding-left: 32px; padding-right: 32px; } } body[data-vista="inmo"] #sec-mapa:not([hidden]), body[data-vista="casos"] #sec-casos:not([hidden]), body[data-vista="mkt"] #sec-mkt:not([hidden]) { display: block !important; } body[data-vista="mkt"] #sec-mkt:not([hidden]), body[data-vista="crm"] #sec-crm:not([hidden]) { display: grid !important; } .neg-h1, #neg-pop { display: none !important; } @media (min-width: 901px) { header.top { display: none !important; } } .hero::after { content: none !important; }
 .barra-logo { flex-wrap: nowrap; gap: 8px; } .barra-logo .hero-fecha { display: flex; align-items: center; gap: 0; margin-left: auto; }
@@ -1999,7 +2040,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
     <p class="mapa-aviso" id="mapa-aviso" role="status" hidden></p>
     <div class="prop-cuerpo">
       <ul class="prop-lista" id="prop-lista" aria-label="Propiedades"></ul>
-      <div class="mapa-box"><div id="mapa" class="mapa-lf" aria-label="Mapa de Puyo, Pastaza"></div><div class="mapa-dib" id="mapa-dib" hidden><div class="dib-fila"><b id="dib-tit">Dibujar terreno</b><input type="text" id="dib-nom" maxlength="60" placeholder="Nombre (opcional), ej.: Barrio Obrero" aria-label="Nombre de la zona" hidden></div><div class="dib-fila dib-usr-f" id="dib-usr-f" hidden><label class="dib-usr-l">Usuario<select id="dib-usr" aria-label="Usuario encargado de la zona"></select></label><i class="dib-usr-c" id="dib-usr-c"></i></div><div class="dib-fila"><span id="dib-txt">Toca el mapa para marcar cada esquina del terreno.</span></div><div class="dib-fila"><label class="dib-giro">Girar<input type="range" id="dib-giro" min="-180" max="180" step="1" value="0"><span id="dib-grados">0°</span></label><button type="button" class="ghost" id="dib-undo">Deshacer</button><button type="button" class="ghost" id="dib-borrar">Borrar</button><button type="button" class="ghost" id="dib-cancel">Cancelar</button><button type="button" class="btn" id="dib-ok">Guardar</button></div></div><div class="mapa-ctrl" id="mapa-ctrl"><select id="mapa-estilo" aria-label="Estilo del mapa"></select><button type="button" class="ghost" id="mapa-gkey-quitar" title="Quitar la clave de Google Maps" hidden>Quitar clave</button></div></div>
+      <div class="mapa-box"><div id="mapa" class="mapa-lf" aria-label="Mapa de Puyo, Pastaza"></div><div class="rec-box" id="rec-box" hidden><div class="rec-cab"><b id="rec-tit">Recorrido 360°</b><span class="rec-est" id="rec-est"></span><button type="button" class="rec-b" id="rec-flecha" hidden>+ Flechas</button><button type="button" class="rec-b" id="rec-subir">+ Fotos 360°</button><button type="button" class="rec-b rec-x" id="rec-cerrar" aria-label="Cerrar recorrido">×</button></div><div class="rec-vista" id="rec-vista"></div><div class="rec-vacio" id="rec-vacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M12 4.5 6 8v7l6 3.5 6-3.5V8z M6 8l6 3.5L18 8 M12 11.5v7"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M20.5 9.5c1.6 1 2.3 2 2 3.2-.6 2.4-5.6 4.2-11 4.1M3.5 9.5c-1.6 1-2.3 2-2 3.2.4 1.5 2.7 2.8 6 3.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m9.5 15.2 2 1.6-1.8 1.8"/></svg><b>Crea el recorrido 360°</b><span>Sube una foto 360° de cada ambiente (sala, cocina, dormitorios…). Luego pon flechas para pasar de uno a otro.</span><button type="button" class="btn" id="rec-subir2">Subir fotos 360°</button></div><div class="rec-tira" id="rec-tira"></div><input type="file" id="rec-file" accept="image/jpeg,image/png,image/webp" multiple hidden></div><div class="mapa-dib" id="mapa-dib" hidden><div class="dib-fila"><b id="dib-tit">Dibujar terreno</b><input type="text" id="dib-nom" maxlength="60" placeholder="Nombre (opcional), ej.: Barrio Obrero" aria-label="Nombre de la zona" hidden></div><div class="dib-fila dib-usr-f" id="dib-usr-f" hidden><label class="dib-usr-l">Usuario<select id="dib-usr" aria-label="Usuario encargado de la zona"></select></label><i class="dib-usr-c" id="dib-usr-c"></i></div><div class="dib-fila"><span id="dib-txt">Toca el mapa para marcar cada esquina del terreno.</span></div><div class="dib-fila"><label class="dib-giro">Girar<input type="range" id="dib-giro" min="-180" max="180" step="1" value="0"><span id="dib-grados">0°</span></label><button type="button" class="ghost" id="dib-undo">Deshacer</button><button type="button" class="ghost" id="dib-borrar">Borrar</button><button type="button" class="ghost" id="dib-cancel">Cancelar</button><button type="button" class="btn" id="dib-ok">Guardar</button></div></div><div class="mapa-ctrl" id="mapa-ctrl"><select id="mapa-estilo" aria-label="Estilo del mapa"></select><button type="button" class="ghost" id="mapa-gkey-quitar" title="Quitar la clave de Google Maps" hidden>Quitar clave</button></div></div>
     </div>
   </section>
 
@@ -3303,7 +3344,10 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
           if (v === 'no' && antes) redes.quitar(x, (r) => { const n = { ...(x.redes || {}) }; Object.keys(r).forEach((k) => { delete n[k]; }); guardarCampo(x, { redes: n }); });
           if (v !== 'no' && !antes) redes.dialogo({ ...x, ...cambio }, (r) => guardarCampo(x, { redes: { ...(x.redes || {}), ...r } }));
           avisoMapa(v === 'no' ? `"${nom}" ya no está en la web.` : `"${nom}" está en la web${v === 'normal' ? '' : ' como ' + PROMO[v].t}.`); setTimeout(() => avisoMapa(''), 2500); }); });
-      acc.append(ed, ub, dib, wb, del);
+      const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'prop-ed prop-rec' + (recAbierto === x.id ? ' activo' : '') + (x.recorrido.length ? ' tiene' : ''); rb.title = x.recorrido.length ? `Recorrido 360° (${x.recorrido.length} ${x.recorrido.length === 1 ? 'ambiente' : 'ambientes'})` : 'Crear recorrido 360°'; rb.setAttribute('aria-label', rb.title + ': ' + nom);
+      rb.innerHTML = ICO_REC;
+      rb.addEventListener('click', (e) => { e.stopPropagation(); if (recAbierto === x.id) cerrarRecorrido(); else abrirRecorrido(x.id); });
+      acc.append(ed, rb, ub, dib, wb, del);
       cara.append(info, acc);
       const curl = (izq, txt) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'doblez izq'; b.setAttribute('aria-label', txt); b.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5.5 6 A16.5 16.5 0 0 0 24 24.5"/></svg>'; b.addEventListener('click', (e) => { e.stopPropagation(); const v = li.classList.toggle('vuelta'); if (v) volteadas.add(x.id); else { volteadas.delete(x.id); delete ppCard[x.id]; } }); return b; };
       cara.appendChild(curl(true, 'Ver datos del dueño'));
@@ -3316,6 +3360,149 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       li.addEventListener('mouseleave', () => { propHover = null; marcarPills(); });
       return li;
     }));
+  }
+  // ── Recorrido 360°: one equirectangular photo per room, arrows link rooms; shown in place of the map ──
+  var ICO_REC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 4.5 6.5 7.6v6.3l5.5 3.2 5.5-3.2V7.6z M6.5 7.6 12 10.8l5.5-3.2 M12 10.8v6.3"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M19.6 10.3c1.5.9 2.2 1.9 1.9 2.9-.6 2.2-5 3.9-10 3.9M4.4 10.3c-1.5.9-2.2 1.9-1.9 2.9.3 1.2 1.8 2.2 4.1 2.9"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m9.6 15.4 2 1.7-1.9 1.8"/></svg>';
+  var ICO_FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V6M6 11.5 12 5.5l6 6"/></svg>';
+  var recAbierto = null, recVisor = null, recEscena = null, recEditar = false, recSubiendo = 0, pannP = null;
+  const recProp = () => lugares.find((p) => p.id === recAbierto);
+  const cargarPannellum = () => pannP || (pannP = new Promise((ok, mal) => {
+    if (window.pannellum) { ok(window.pannellum); return; }
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.css'; document.head.appendChild(css);
+    const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.js'; sc.onload = () => ok(window.pannellum); sc.onerror = () => { pannP = null; mal(new Error('No se pudo cargar el visor 360°. Revisa tu internet.')); }; document.head.appendChild(sc);
+  }));
+  const recNid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  const recEst = (t) => { $('rec-est').textContent = t || ''; };
+  function abrirRecorrido(id) {
+    const x = lugares.find((p) => p.id === id); if (!x) return;
+    if (dibujo) terminarDibujo(true); ubicandoId = null; setMarcando(false);
+    recAbierto = id; recEscena = x.recorrido[0] ? x.recorrido[0].id : null; recEditar = false;
+    $('rec-box').hidden = false; $('rec-tit').textContent = 'Recorrido 360° · ' + (x.nombre || 'Sin título');
+    $('rec-box').closest('.mapa-box').classList.add('con-rec');
+    pintarLista(); pintarRecorrido(true);
+    if (matchMedia('(max-width: 900px)').matches) $('rec-box').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function cerrarRecorrido() {
+    if (recVisor) { try { recVisor.destroy(); } catch (e) {} recVisor = null; }
+    recAbierto = null; recEditar = false; $('rec-box').hidden = true; $('rec-vista').innerHTML = ''; $('rec-tira').innerHTML = '';
+    $('rec-box').closest('.mapa-box').classList.remove('con-rec'); pintarLista();
+  }
+  function guardarRec(x, lista) { x.recorrido = lista; guardarCampo(x, { recorrido: lista }); }
+  function pintarTira(x) {
+    const tira = $('rec-tira'); tira.innerHTML = '';
+    x.recorrido.forEach((e, i) => {
+      const t = document.createElement('div'); t.className = 'rec-mini' + (e.id === recEscena ? ' sel' : '');
+      const im = document.createElement('button'); im.type = 'button'; im.className = 'rec-mini-img'; im.style.backgroundImage = `url("${e.mini || e.url}")`; im.setAttribute('aria-label', 'Ver ' + (e.nombre || 'ambiente ' + (i + 1)));
+      im.addEventListener('click', () => { recEscena = e.id; if (recVisor) { try { recVisor.loadScene(e.id); } catch (er) { pintarRecorrido(true); } } pintarTira(x); });
+      const n = document.createElement('input'); n.type = 'text'; n.className = 'rec-mini-nom'; n.value = e.nombre || ''; n.placeholder = 'Ambiente ' + (i + 1); n.maxLength = 40; n.setAttribute('aria-label', 'Nombre del ambiente');
+      n.addEventListener('change', () => { const l = x.recorrido.map((q) => q.id === e.id ? { ...q, nombre: n.value.trim() } : q); guardarRec(x, l); pintarRecorrido(false); });
+      n.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') n.blur(); ev.stopPropagation(); });
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'rec-mini-del'; del.textContent = '×'; del.title = 'Quitar este ambiente';
+      del.addEventListener('click', () => {
+        if (!del.classList.contains('armado')) { del.classList.add('armado'); del.title = 'Toca otra vez para quitar'; recEst('Toca otra vez la × roja para quitar este ambiente.'); setTimeout(() => { del.classList.remove('armado'); recEst(''); }, 3500); return; }
+        [e.ruta, e.rutaMini].forEach((r) => { if (r) try { deleteObject(sRef(storage, r)).catch(() => {}); } catch (er) {} });
+        const l = x.recorrido.filter((q) => q.id !== e.id).map((q) => ({ ...q, flechas: (q.flechas || []).filter((f) => f.a !== e.id) }));
+        if (recEscena === e.id) recEscena = l[0] ? l[0].id : null; guardarRec(x, l); pintarRecorrido(true);
+      });
+      const mov = (d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rec-mini-mov ' + (d < 0 ? 'izq' : 'der'); b.textContent = d < 0 ? '‹' : '›'; b.title = d < 0 ? 'Mover antes' : 'Mover después'; b.disabled = d < 0 ? i === 0 : i === x.recorrido.length - 1;
+        b.addEventListener('click', () => { const l = x.recorrido.slice(); const [q] = l.splice(i, 1); l.splice(i + d, 0, q); guardarRec(x, l); pintarTira(x); }); return b; };
+      if (i === 0) { const ini = document.createElement('span'); ini.className = 'rec-ini'; ini.textContent = 'Inicio'; t.appendChild(ini); }
+      t.append(im, n, del, mov(-1), mov(1)); tira.appendChild(t);
+    });
+    const mas = document.createElement('button'); mas.type = 'button'; mas.className = 'rec-mas'; mas.innerHTML = '<b>+</b><span>Agregar</span>'; mas.addEventListener('click', () => $('rec-file').click()); tira.appendChild(mas);
+  }
+  async function pintarRecorrido(reconstruir) {
+    const x = recProp(); if (!x) { cerrarRecorrido(); return; }
+    const hay = x.recorrido.length > 0;
+    $('rec-vacio').hidden = hay; $('rec-vista').hidden = !hay; $('rec-tira').hidden = !hay; $('rec-subir').hidden = !hay;
+    $('rec-flecha').hidden = x.recorrido.length < 2; $('rec-flecha').classList.toggle('activo', recEditar); $('rec-flecha').textContent = recEditar ? 'Listo' : '+ Flechas';
+    $('rec-box').classList.toggle('editando', recEditar);
+    pintarTira(x);
+    if (!hay) { if (recVisor) { try { recVisor.destroy(); } catch (e) {} recVisor = null; } $('rec-vista').innerHTML = ''; return; }
+    if (!x.recorrido.some((e) => e.id === recEscena)) recEscena = x.recorrido[0].id;
+    if (!reconstruir && recVisor) {
+      // Refresh arrows/names without reloading the photos.
+      const cur = recVisor.getScene();
+      x.recorrido.forEach((e) => {
+        for (let k = 0; k < 60; k++) { try { recVisor.removeHotSpot(e.id + '-' + k, e.id); } catch (er) {} }
+        hotspotsDe(x, e).forEach((h) => { try { recVisor.addHotSpot(h, e.id); } catch (er) {} }); });
+      if (cur) recEscena = cur; return;
+    }
+    let P; try { P = await cargarPannellum(); } catch (er) { recEst(er.message); return; }
+    if (recAbierto !== x.id) return;
+    let yaw = 0, pitch = 0;
+    if (recVisor) { try { yaw = recVisor.getYaw(); pitch = recVisor.getPitch(); recVisor.destroy(); } catch (e) {} recVisor = null; }
+    $('rec-vista').innerHTML = '';
+    const scenes = {};
+    x.recorrido.forEach((e, i) => { scenes[e.id] = { type: 'equirectangular', panorama: e.url, title: e.nombre || 'Ambiente ' + (i + 1), hfov: 105, yaw: e.id === recEscena ? yaw : 0, pitch: e.id === recEscena ? pitch : 0, hotSpots: hotspotsDe(x, e) }; });
+    recVisor = P.viewer('rec-vista', { default: { firstScene: recEscena, sceneFadeDuration: 700, autoLoad: true, showZoomCtrl: false, compass: false, strings: { loadingLabel: 'Cargando…' } }, scenes });
+    recVisor.on('scenechange', (id) => { recEscena = id; const p = recProp(); if (p) pintarTira(p); });
+    recVisor.on('error', () => recEst('No se pudo abrir esta foto. ¿Es una foto 360° (el doble de ancha que alta)?'));
+  }
+  function hotspotsDe(x, e) {
+    return (e.flechas || []).map((f, k) => { const dest = x.recorrido.find((q) => q.id === f.a); if (!dest) return null;
+      return { id: e.id + '-' + k, pitch: f.p, yaw: f.y, cssClass: 'rec-hs', createTooltipFunc: (div, nom) => { div.innerHTML = ICO_FLECHA + `<span>${String(nom).replace(/[<>&]/g, '')}</span>`; }, createTooltipArgs: dest.nombre || 'Ambiente ' + (x.recorrido.indexOf(dest) + 1),
+        clickHandlerFunc: (ev) => { ev.stopPropagation && ev.stopPropagation(); if (recEditar) { const p = recProp(); if (!p) return; const l = p.recorrido.map((q) => q.id === e.id ? { ...q, flechas: (q.flechas || []).filter((_, j) => j !== k) } : q); guardarRec(p, l); pintarRecorrido(false); recEst('Flecha quitada.'); return; } recVisor.loadScene(f.a); } };
+    }).filter(Boolean);
+  }
+  // Placing an arrow: in edit mode, a tap (not a drag) on the photo asks which room it leads to.
+  (function iniciarRec() {
+    const vista = $('rec-vista'); if (!vista) return;
+    let d0 = null;
+    vista.addEventListener('pointerdown', (e) => { d0 = [e.clientX, e.clientY]; }, true);
+    vista.addEventListener('pointerup', (e) => {
+      if (!recEditar || !recVisor || !d0 || Math.hypot(e.clientX - d0[0], e.clientY - d0[1]) > 6) return;
+      if (e.target.closest('.pnlm-hotspot-base, .pnlm-controls-container, .rec-menu')) return;
+      const x = recProp(); if (!x) return; const aqui = recVisor.getScene();
+      const [p, y] = recVisor.mouseEventToCoords(e);
+      document.querySelectorAll('.rec-menu').forEach((m) => m.remove());
+      const m = document.createElement('div'); m.className = 'rec-menu'; const r = vista.getBoundingClientRect();
+      m.style.left = Math.min(e.clientX - r.left, r.width - 190) + 'px'; m.style.top = Math.min(e.clientY - r.top, r.height - 40 * x.recorrido.length) + 'px';
+      m.appendChild(Object.assign(document.createElement('b'), { textContent: '¿A qué ambiente lleva?' }));
+      x.recorrido.forEach((q, i) => { if (q.id === aqui) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = q.nombre || 'Ambiente ' + (i + 1);
+        b.addEventListener('click', (ev) => { ev.stopPropagation(); m.remove(); const l = x.recorrido.map((s) => s.id === aqui ? { ...s, flechas: [...(s.flechas || []), { p: Math.round(p * 10) / 10, y: Math.round(y * 10) / 10, a: q.id }] } : s); guardarRec(x, l); pintarRecorrido(false); recEst('Flecha puesta. Toca otro lugar para poner otra, o «Listo».'); });
+        m.appendChild(b); });
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'rec-menu-no'; no.textContent = 'Cancelar'; no.addEventListener('click', (ev) => { ev.stopPropagation(); m.remove(); }); m.appendChild(no);
+      vista.appendChild(m);
+    }, true);
+    $('rec-cerrar').addEventListener('click', cerrarRecorrido);
+    $('rec-subir').addEventListener('click', () => $('rec-file').click());
+    $('rec-subir2').addEventListener('click', () => $('rec-file').click());
+    $('rec-flecha').addEventListener('click', () => { recEditar = !recEditar; document.querySelectorAll('.rec-menu').forEach((m) => m.remove()); recEst(recEditar ? 'Toca la foto donde va la flecha (por ejemplo, una puerta). Toca una flecha para quitarla.' : ''); pintarRecorrido(false); $('rec-flecha').textContent = recEditar ? 'Listo' : '+ Flechas'; $('rec-flecha').classList.toggle('activo', recEditar); $('rec-box').classList.toggle('editando', recEditar); });
+    $('rec-file').addEventListener('change', async () => {
+      const files = [...$('rec-file').files]; $('rec-file').value = ''; const x = recProp(); if (!x || !files.length) return;
+      for (const f0 of files) {
+        recSubiendo++; recEst(`Subiendo ${files.length > 1 ? 'fotos' : 'foto'} 360°…`);
+        try {
+          const [grande, mini, ancho, alto] = await achicar360(f0);
+          if (Math.abs(ancho / alto - 2) > 0.15) recEst(`Ojo: "${f0.name}" no parece una foto 360° (debe ser el doble de ancha que alta).`);
+          const id = recNid(), base = `users/${yoUid}/propiedades/rec-${x.id}-${id}`;
+          const subir = (ruta, blob) => new Promise((ok, mal) => { const t = uploadBytesResumable(sRef(storage, ruta), blob, { contentType: 'image/jpeg' }); t.on('state_changed', () => {}, mal, async () => { try { ok(await getDownloadURL(t.snapshot.ref)); } catch (er) { mal(er); } }); });
+          const url = await subir(base + '.jpg', grande), urlMini = await subir(base + '-mini.jpg', mini);
+          const nombre = (f0.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/^(IMG|VID|PANO|PRO|LRV)\s*\d*\s*/i, '').trim().slice(0, 40);
+          const p = recProp() || x; const l = [...p.recorrido, { id, nombre: /\d{6,}/.test(nombre) ? '' : nombre, url, ruta: base + '.jpg', mini: urlMini, rutaMini: base + '-mini.jpg', flechas: [] }];
+          if (!recEscena) recEscena = id; guardarRec(p, l);
+        } catch (er) { setMsg(`No se pudo subir ${f0.name || 'la foto'}.`, true); }
+        recSubiendo--;
+      }
+      recEst(recSubiendo ? 'Subiendo…' : 'Listo. Escribe el nombre de cada ambiente debajo de su foto.'); setTimeout(() => { if (!recSubiendo) recEst(''); }, 5000);
+      if (recAbierto === x.id) pintarRecorrido(true); pintarLista();
+    });
+  })();
+  // 360° photos from the Insta360 can be 72 MP: shrink to 5760×2880 (fits phone canvases) plus a small thumbnail.
+  function achicar360(f) {
+    return new Promise((ok, mal) => {
+      const img = new Image(), u = URL.createObjectURL(f);
+      img.onload = () => {
+        const w0 = img.naturalWidth, h0 = img.naturalHeight, k = Math.min(1, 5760 / w0, 2880 / h0);
+        const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const m = document.createElement('canvas'); m.width = 320; m.height = 160; m.getContext('2d').drawImage(img, w0 * .25, 0, w0 * .5, h0, 0, 0, 320, 160);
+        URL.revokeObjectURL(u);
+        c.toBlob((b1) => m.toBlob((b2) => (b1 && b2 ? ok([b1, b2, w0, h0]) : mal(new Error('canvas'))), 'image/jpeg', .8), 'image/jpeg', .86);
+      };
+      img.onerror = () => { URL.revokeObjectURL(u); mal(new Error('img')); };
+      img.src = u;
+    });
   }
   function seleccionar(id, desdeLista) {
     propSel = id; const x = lugares.find((p) => p.id === id); if (!x) return;
@@ -3668,7 +3855,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
-    dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [] }; };
+    dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [], recorrido: Array.isArray(v.recorrido) ? v.recorrido.filter((e) => e && e.url && e.id) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
   const pzTipo = () => (mkTab === 'vid' ? 'vid' : 'img'); let pzTodas = [];
   const PLANOS_V = [["plano-general", "Plano general", "El sujeto con su entorno"], ["plano-medio", "Plano medio", "De la cintura hacia arriba"], ["primer-plano", "Primer plano", "El rostro y los hombros"], ["plano-americano", "Plano americano", "De las rodillas a la cabeza"], ["plano-medio-corto", "Plano medio corto", "Del pecho a la cabeza"], ["gran-plano-general", "Gran plano general", "Muestra el lugar y el entorno"], ["plano-detalle", "Plano detalle", "Una parte: ojo, mano, objeto"], ["sobre-el-hombro", "Sobre el hombro", "Desde atrás del hombro"], ["picado", "Picado", "Cámara arriba, sujeto pequeño"], ["contrapicado", "Contrapicado", "Cámara abajo, sujeto poderoso"], ["plano-entero", "Plano entero", "El cuerpo completo"], ["primerisimo-primer-plano", "Primerísimo primer plano", "Solo el rostro, mucha emoción"], ["cenital", "Cenital", "Desde arriba, totalmente vertical"], ["nadir", "Nadir", "Desde el suelo hacia arriba"], ["holandes", "Plano holandés", "Cámara inclinada, tensión"], ["normal", "Ángulo normal", "A la altura de los ojos"], ["perfil", "Perfil", "De lado, vista lateral"], ["tres-cuartos", "Tres cuartos", "Entre frente y perfil"], ["espaldas", "De espaldas", "El sujeto de espaldas"], ["ras-de-suelo", "A ras de suelo", "Cámara pegada al suelo"], ["altura-cadera", "A la altura de la cadera", "Cámara a la altura de la cadera"], ["sobre-la-cabeza", "Sobre la cabeza", "Desde atrás y arriba"]];
