@@ -1770,6 +1770,9 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 .nf-pane.dlg-calc .cats-cab { gap: 10px; align-items: center; }
 .notas-cab .libros-btn.on { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px color-mix(in srgb, var(--ink) 35%, transparent); }
 @media (max-width: 900px) { .nf-acc.abierto { max-height: none; } .nf-pane.dlg-calc { overflow: visible; } .nf-pane.nf-biblio { max-height: 520px; } }
+/* 360 tour: no loading box; the previous photo stays and fades out once the next one is ready. */
+.pnlm-load-box { display: none !important; }
+.pnlm-render-container > img { transition-timing-function: ease-in-out !important; }
 </style>
 </head>
 <body>
@@ -3475,7 +3478,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     $('rec-vista').innerHTML = '';
     const scenes = {};
     x.recorrido.forEach((e, i) => { scenes[e.id] = { type: 'equirectangular', panorama: e.url, title: e.nombre || 'Ambiente ' + (i + 1), hfov: recFov(100, $('rec-vista')), minHfov: 30, maxHfov: recFov(120, $('rec-vista')), yaw: e.id === recEscena ? yaw : 0, pitch: e.id === recEscena ? pitch : 0, hotSpots: hotspotsDe(x, e) }; });
-    recVisor = P.viewer('rec-vista', { default: { firstScene: recEscena, sceneFadeDuration: 700, autoLoad: true, showZoomCtrl: false, compass: false, strings: { loadingLabel: 'Cargando…' } }, scenes });
+    recVisor = P.viewer('rec-vista', { default: { firstScene: recEscena, sceneFadeDuration: 1100, autoLoad: true, showZoomCtrl: false, compass: false, strings: { loadingLabel: 'Cargando…' } }, scenes });
     recVisor.on('scenechange', (id) => { recEscena = id; const p = recProp(); if (p) pintarTira(p); });
     recVisor.on('error', () => recEst('No se pudo abrir esta foto. ¿Es una foto 360° (el doble de ancha que alta)?'));
   }
