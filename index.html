@@ -3474,7 +3474,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (recVisor) { try { yaw = recVisor.getYaw(); pitch = recVisor.getPitch(); recVisor.destroy(); } catch (e) {} recVisor = null; }
     $('rec-vista').innerHTML = '';
     const scenes = {};
-    x.recorrido.forEach((e, i) => { scenes[e.id] = { type: 'equirectangular', panorama: e.url, title: e.nombre || 'Ambiente ' + (i + 1), hfov: 105, yaw: e.id === recEscena ? yaw : 0, pitch: e.id === recEscena ? pitch : 0, hotSpots: hotspotsDe(x, e) }; });
+    x.recorrido.forEach((e, i) => { scenes[e.id] = { type: 'equirectangular', panorama: e.url, title: e.nombre || 'Ambiente ' + (i + 1), hfov: 120, minHfov: 50, maxHfov: 120, yaw: e.id === recEscena ? yaw : 0, pitch: e.id === recEscena ? pitch : 0, hotSpots: hotspotsDe(x, e) }; });
     recVisor = P.viewer('rec-vista', { default: { firstScene: recEscena, sceneFadeDuration: 700, autoLoad: true, showZoomCtrl: false, compass: false, strings: { loadingLabel: 'Cargando…' } }, scenes });
     recVisor.on('scenechange', (id) => { recEscena = id; const p = recProp(); if (p) pintarTira(p); });
     recVisor.on('error', () => recEst('No se pudo abrir esta foto. ¿Es una foto 360° (el doble de ancha que alta)?'));
