@@ -2867,7 +2867,10 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   const redes = (() => {
     const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const leer = () => { try { return JSON.parse(localStorage.getItem('libro-redes') || '{}'); } catch (e) { return {}; } };
-    const guardar = (o) => { try { localStorage.setItem('libro-redes', JSON.stringify(o)); } catch (e) {} };
+    // La conexión (qué página e Instagram) se guarda en el libro para que el celular y la computadora la compartan.
+    const CAMPOS = ['appId', 'configId', 'pageId', 'pageName', 'igId', 'igUser'];
+    const limpio = (o) => { const r = {}; CAMPOS.forEach((k) => { if (o && o[k]) r[k] = String(o[k]); }); return r; };
+    const guardar = (o) => { try { localStorage.setItem('libro-redes', JSON.stringify(o)); } catch (e) {} if (libroRef && !invitado) { const t = {}; CAMPOS.forEach((k) => { t[k] = o && o[k] ? String(o[k]) : ''; }); libroRef.set({ redes: t }).catch(() => {}); } };
     const CONF_META = '1172000411974558'; // ID de configuración de "Inicio de sesión con Facebook para empresas"
     const APP_META = '1167587165690386'; // app "Beltrán Inmobiliaria" en Meta (identificador público)
     let cfg = leer(), sdk = null; if (!cfg.appId) cfg.appId = APP_META;
@@ -2976,8 +2979,15 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
           } catch (e) { msg(e.message || 'No se pudo conectar.', true); } });
         const des = caja.querySelector('.redes-des'); if (des) des.addEventListener('click', () => { cfg = { appId: cfg.appId }; guardar(cfg); pintar(); });
       };
-      pintar(); return caja;
+      pintar(); window.__pintarRedes = pintar; return caja;
     }
+    // Llega del libro (otro dispositivo conectó la página)
+    function sincronizar(r) { const n = limpio(r); if (JSON.stringify(n) === JSON.stringify(limpio(leer()))) return; try { localStorage.setItem('libro-redes', JSON.stringify(n)); } catch (e) {} cfg = n; if (!cfg.appId) cfg.appId = APP_META; sdk = null; if (window.__pintarRedes) window.__pintarRedes(); }
+    // Elegir la página de Facebook (con su Instagram) y recordarla
+    async function conectar(msg) { msg('Conectando con Facebook…'); const ps = await paginas(true);
+      if (!ps.length) throw new Error('No encontré páginas. Al conectar, marca tu página "Beltrán Inmobiliaria" y su Instagram.');
+      let pg = ps[0]; if (ps.length > 1) { const n = prompt('¿Qué página usar?\n' + ps.map((p, k) => `${k + 1}. ${p.name}`).join('\n'), '1'); pg = ps[(parseInt(n, 10) || 1) - 1] || ps[0]; }
+      Object.assign(cfg, { pageId: pg.id, pageName: pg.name, igId: pg.instagram_business_account ? pg.instagram_business_account.id : '', igUser: pg.instagram_business_account ? pg.instagram_business_account.username : '' }); guardar(cfg); if (window.__pintarRedes) window.__pintarRedes(); return pg; }
 
     // Diálogo al publicar
     function dialogo(x, alTerminar) {
@@ -2994,11 +3004,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         ${fotos.length ? '<div class="redes-port"><span class="redes-port-msg">Preparando la portada…</span></div>' : ''}
         <textarea class="redes-txt" rows="10" maxlength="2100"></textarea>
         <div class="redes-chk">
-          <label class="check"><input type="checkbox" value="fb" ${cfg.pageId && algo ? 'checked' : 'disabled'}> Facebook${ya.fb || ya.fbv ? ' <small>(ya publicada)</small>' : ''}</label>
-          <label class="check"><input type="checkbox" value="ig" ${cfg.igId && algo ? 'checked' : 'disabled'}> Instagram${ya.ig || ya.igv ? ' <small>(ya publicada)</small>' : ''}</label>
+          <label class="check"><input type="checkbox" value="fb" ${!algo ? 'disabled' : cfg.pageId ? 'checked' : ''}> Facebook${ya.fb || ya.fbv ? ' <small>(ya publicada)</small>' : ''}</label>
+          <label class="check"><input type="checkbox" value="ig" ${!algo || (cfg.pageId && !cfg.igId) ? 'disabled' : cfg.igId ? 'checked' : ''}> Instagram${ya.ig || ya.igv ? ' <small>(ya publicada)</small>' : ''}</label>
           <button type="button" class="ghost redes-tt">Compartir en TikTok</button>
         </div>
-        ${cfg.pageId ? '' : '<p class="redes-sub">Para publicar automático en Facebook e Instagram, conéctalos en Usuario → Redes sociales.</p>'}
+        ${cfg.pageId ? '' : '<p class="redes-sub">Facebook e Instagram aún no están conectados en este dispositivo: márcalos y al publicar te pido entrar con Facebook una sola vez.</p>'}
         <p class="msg redes-msg" role="status"></p>
         <div class="det-acts"><button type="button" class="ghost redes-no">Ahora no</button><button type="submit" class="btn redes-si">Publicar</button></div></form>`;
       document.body.appendChild(d); const txt = d.querySelector('.redes-txt'); txt.value = textoRedes(x);
@@ -3016,7 +3026,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         const sel = [...d.querySelectorAll('.redes-chk input:checked')].map((c) => c.value); const conF = sel.includes('fotos') && fotos.length, conV = sel.includes('video') && vid;
         if (!(sel.includes('fb') || sel.includes('ig')) || !(conF || conV)) { if (!(conF || conV) && (sel.includes('fb') || sel.includes('ig'))) { msg('Elige fotos o video.', true); return; } cerrar(); return; }
         const btn = d.querySelector('.redes-si'); btn.disabled = true; const res = {}; let error = '';
-        try { const ps = await paginas(false); const pg = ps.find((p) => p.id === cfg.pageId); if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
+        try { let pg; if (!cfg.pageId) pg = await conectar(msg); else { const ps = await paginas(false); pg = ps.find((p) => p.id === cfg.pageId); } if (!pg) throw new Error('No tengo permiso sobre tu página. Vuelve a conectarla en Usuario → Redes sociales.');
           const hoy = () => new Date().toISOString(); const fts = conF ? await fotosFinal() : fotos;
           if (sel.includes('fb') && conF) { try { res.fb = { id: await publicarFB(pg, fts, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Facebook fotos: ' + er.message + ' '; } }
           if (sel.includes('fb') && conV) { try { res.fbv = { id: await publicarFBVideo(pg, vid.url, txt.value, msg), fecha: hoy() }; } catch (er) { error += 'Facebook video: ' + er.message + ' '; } }
@@ -3085,7 +3095,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         msg(ya.ig && ya.ig.id ? (fbOk ? 'Facebook actualizado. ' : '') + 'Texto copiado: en Instagram pulsa ⋯ → Editar y pega.' : '¡Facebook actualizado!'); setTimeout(cerrar, ya.ig && ya.ig.id ? 3000 : 1200); });
       d.showModal();
     }
-    return { tarjeta, dialogo, quitar, actualizar };
+    // Si esta computadora ya estaba conectada y el libro aún no lo sabe, la comparte con los demás dispositivos.
+    function subirLocal() { const l = leer(); if (l.pageId) guardar(l); }
+    return { tarjeta, dialogo, quitar, actualizar, sincronizar, subirLocal };
   })();
   setTimeout(() => { const gr = document.getElementById('usu-grid'); if (gr) gr.appendChild(redes.tarjeta()); }, 0);
   // Website: properties marked "Publicar en la web" get a public, read-only copy (no owner data, paperwork, commission or documents).
@@ -7600,6 +7612,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (COLORS[c]) { colorKey = c; applyColor(); }
       { const dv = snap.exists ? (snap.data() || {}) : {};
         if (typeof dv.gmapsKey === 'string') { try { ponerClaveGmaps(dv.gmapsKey); } catch (e) {} }
+        if (dv.redes && typeof dv.redes === 'object' && dv.redes.pageId) redes.sincronizar(dv.redes); else if (snap.exists) redes.subirLocal();
         if (Array.isArray(dv.negocios)) { const nv = limpiarNegs(dv.negocios); if (JSON.stringify(nv) !== JSON.stringify(negocios)) { negocios = nv; try { localStorage.setItem('libro-negocios', JSON.stringify(negocios)); } catch (e) {} if (editNeg == null) pintarNegocio(); } }
         else { try { if (localStorage.getItem('libro-negocios')) guardarNegs(); } catch (e) {} }
         if (Array.isArray(dv.barra) && window.__ordenBarra) window.__ordenBarra(dv.barra.map(String));
