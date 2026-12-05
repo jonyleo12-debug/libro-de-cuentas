@@ -1229,7 +1229,7 @@ button.prop-op:hover { filter: brightness(1.08); }
 .rec-hs > svg { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 9px; box-sizing: border-box; border-radius: 50%; background: rgba(255,255,255,.88); color: #161c35; box-shadow: 0 4px 14px rgba(0,0,0,.4); transition: transform .2s; cursor: pointer; }
 .rec-hs:hover > svg { transform: scale(1.12); }
 .rec-hs > span { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); white-space: nowrap; font: 600 12px/1 var(--font, sans-serif); background: rgba(18,23,43,.82); color: #fff; padding: 5px 8px; border-radius: 6px; pointer-events: none; }
-.rec-box.editando .rec-hs > svg { background: #e5484d; color: #fff; }
+.rec-box.m-flecha .rec-hs > svg { background: #e5484d; color: #fff; }
 .rec-menu { position: absolute; z-index: 10; width: 180px; background: #fff; color: #161c35; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.4); padding: 6px; display: flex; flex-direction: column; }
 .rec-menu b { font-size: 12px; padding: 6px 8px; color: #5b6277; }
 .rec-menu button { border: 0; background: none; text-align: left; padding: 8px; border-radius: 6px; font-family: inherit; font-size: 13px; color: #161c35; cursor: pointer; }
@@ -1250,8 +1250,11 @@ button.prop-op:hover { filter: brightness(1.08); }
 .rec-fig-f { position: absolute; left: 0; top: 0; display: block; overflow: hidden; }
 .rec-fig-f.redo { border-radius: 50%; } .rec-fig-f.cuad { border-radius: 3px; }
 .rec-fig-f img { width: 100%; height: 100%; display: block; pointer-events: none; }
-.rec-box:not(.editando) .rec-fig, .rec-box:not(.editando) .rec-fig-f { pointer-events: none; }
-.rec-box.editando .rec-fig-f { outline: 2px dashed #ff8a3d; outline-offset: 2px; cursor: pointer; }
+.rec-fig, .rec-fig-f { pointer-events: none; }
+.rec-box.m-figura .rec-fig-f:not(.t-img), .rec-box.m-imagen .rec-fig-f.t-img { pointer-events: auto; outline: 2px dashed #ff8a3d; outline-offset: 2px; cursor: pointer; }
+.rec-fig-f.t-img { overflow: visible; background: none; }
+.rec-colores[hidden] { display: none; }
+.rec-fig-f.t-img img { object-fit: contain; }
 .mapa-box.con-rec .mapa-ctrl, .mapa-box.con-rec .mapa-dib { display: none; }
 .prop-dib.tiene { color: var(--accent); } .prop-dib.activo.tiene { color: #fff; }
 #mapa.dibujando .prop-pill, #mapa.marcando .prop-pill, #mapa.dibujando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona), #mapa.marcando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona) { pointer-events: none; }
@@ -2066,7 +2069,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
     <p class="mapa-aviso" id="mapa-aviso" role="status" hidden></p>
     <div class="prop-cuerpo">
       <ul class="prop-lista" id="prop-lista" aria-label="Propiedades"></ul>
-      <div class="mapa-box"><div id="mapa" class="mapa-lf" aria-label="Mapa de Puyo, Pastaza"></div><div class="rec-box" id="rec-box" hidden><div class="rec-cab"><b id="rec-tit">Recorrido 360°</b><span class="rec-est" id="rec-est"></span><button type="button" class="rec-b" id="rec-flecha" hidden>+ Flechas</button><button type="button" class="rec-b" id="rec-subir">+ Fotos 360°</button><button type="button" class="rec-b rec-x" id="rec-cerrar" aria-label="Cerrar recorrido">×</button></div><div class="rec-vista" id="rec-vista"></div><div class="rec-vacio" id="rec-vacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M12 4.5 6 8v7l6 3.5 6-3.5V8z M6 8l6 3.5L18 8 M12 11.5v7"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M20.5 9.5c1.6 1 2.3 2 2 3.2-.6 2.4-5.6 4.2-11 4.1M3.5 9.5c-1.6 1-2.3 2-2 3.2.4 1.5 2.7 2.8 6 3.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m9.5 15.2 2 1.6-1.8 1.8"/></svg><b>Crea el recorrido 360°</b><span>Arrastra aquí o sube una foto 360° de cada ambiente (sala, cocina, dormitorios…). Luego pon flechas para pasar de uno a otro.</span><button type="button" class="btn" id="rec-subir2">Subir fotos 360°</button></div><div class="rec-tira" id="rec-tira"></div><input type="file" id="rec-file" accept="image/jpeg,image/png,image/webp" multiple hidden></div><div class="mapa-dib" id="mapa-dib" hidden><div class="dib-fila"><b id="dib-tit">Dibujar terreno</b><input type="text" id="dib-nom" maxlength="60" placeholder="Nombre (opcional), ej.: Barrio Obrero" aria-label="Nombre de la zona" hidden></div><div class="dib-fila dib-usr-f" id="dib-usr-f" hidden><label class="dib-usr-l">Usuario<select id="dib-usr" aria-label="Usuario encargado de la zona"></select></label><i class="dib-usr-c" id="dib-usr-c"></i></div><div class="dib-fila"><span id="dib-txt">Toca el mapa para marcar cada esquina del terreno.</span></div><div class="dib-fila"><label class="dib-giro">Girar<input type="range" id="dib-giro" min="-180" max="180" step="1" value="0"><span id="dib-grados">0°</span></label><button type="button" class="ghost" id="dib-undo">Deshacer</button><button type="button" class="ghost" id="dib-borrar">Borrar</button><button type="button" class="ghost" id="dib-cancel">Cancelar</button><button type="button" class="btn" id="dib-ok">Guardar</button></div></div><div class="mapa-ctrl" id="mapa-ctrl"><select id="mapa-estilo" aria-label="Estilo del mapa"></select><button type="button" class="ghost" id="mapa-gkey-quitar" title="Quitar la clave de Google Maps" hidden>Quitar clave</button></div></div>
+      <div class="mapa-box"><div id="mapa" class="mapa-lf" aria-label="Mapa de Puyo, Pastaza"></div><div class="rec-box" id="rec-box" hidden><div class="rec-cab"><b id="rec-tit">Recorrido 360°</b><span class="rec-est" id="rec-est"></span><button type="button" class="rec-b rec-modo" data-m="flecha" hidden>Flechas</button><button type="button" class="rec-b rec-modo" data-m="figura" hidden>Figuras</button><button type="button" class="rec-b rec-modo" data-m="imagen" hidden>Imágenes</button><input type="file" id="rec-img-file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="rec-b" id="rec-subir">+ Fotos 360°</button><button type="button" class="rec-b rec-x" id="rec-cerrar" aria-label="Cerrar recorrido">×</button></div><div class="rec-vista" id="rec-vista"></div><div class="rec-vacio" id="rec-vacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M12 4.5 6 8v7l6 3.5 6-3.5V8z M6 8l6 3.5L18 8 M12 11.5v7"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M20.5 9.5c1.6 1 2.3 2 2 3.2-.6 2.4-5.6 4.2-11 4.1M3.5 9.5c-1.6 1-2.3 2-2 3.2.4 1.5 2.7 2.8 6 3.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m9.5 15.2 2 1.6-1.8 1.8"/></svg><b>Crea el recorrido 360°</b><span>Arrastra aquí o sube una foto 360° de cada ambiente (sala, cocina, dormitorios…). Luego pon flechas para pasar de uno a otro.</span><button type="button" class="btn" id="rec-subir2">Subir fotos 360°</button></div><div class="rec-tira" id="rec-tira"></div><input type="file" id="rec-file" accept="image/jpeg,image/png,image/webp" multiple hidden></div><div class="mapa-dib" id="mapa-dib" hidden><div class="dib-fila"><b id="dib-tit">Dibujar terreno</b><input type="text" id="dib-nom" maxlength="60" placeholder="Nombre (opcional), ej.: Barrio Obrero" aria-label="Nombre de la zona" hidden></div><div class="dib-fila dib-usr-f" id="dib-usr-f" hidden><label class="dib-usr-l">Usuario<select id="dib-usr" aria-label="Usuario encargado de la zona"></select></label><i class="dib-usr-c" id="dib-usr-c"></i></div><div class="dib-fila"><span id="dib-txt">Toca el mapa para marcar cada esquina del terreno.</span></div><div class="dib-fila"><label class="dib-giro">Girar<input type="range" id="dib-giro" min="-180" max="180" step="1" value="0"><span id="dib-grados">0°</span></label><button type="button" class="ghost" id="dib-undo">Deshacer</button><button type="button" class="ghost" id="dib-borrar">Borrar</button><button type="button" class="ghost" id="dib-cancel">Cancelar</button><button type="button" class="btn" id="dib-ok">Guardar</button></div></div><div class="mapa-ctrl" id="mapa-ctrl"><select id="mapa-estilo" aria-label="Estilo del mapa"></select><button type="button" class="ghost" id="mapa-gkey-quitar" title="Quitar la clave de Google Maps" hidden>Quitar clave</button></div></div>
     </div>
   </section>
 
@@ -3122,7 +3125,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     return { owner: yoUid, nombre: x.nombre || '', tipo: x.tipo || 'Casa', op: 'Venta', estado: x.estado || 'Disponible', precio: Number(x.precio) || 0, hab: Number(x.hab) || 0, banos: Number(x.banos) || 0, parq: Number(x.parq) || 0, area: Number(x.area) || 0,
       servicios: x.servicios || [], desc: x.desc || '', dir: x.dir || '', lat: tieneUbic(x) ? Number(x.lat) : null, lng: tieneUbic(x) ? Number(x.lng) : null,
       fotos: (x.fotos || []).map((f) => f.url).filter(Boolean), videos: (x.videos || []).map((f) => f.url).filter(Boolean).slice(0, 1), videosHls: (x.videos || []).filter((f) => f.url && /^users\/[^/]+\/propiedades\/vid-/.test(f.ruta || '')).slice(0, 1).map((f) => { const [, uid, , nom] = f.ruta.split('/'); return `https://firebasestorage.googleapis.com/v0/b/${firebaseConfig.storageBucket}/o/${encodeURIComponent(`publico-videos/${uid}/${nom.replace(/\.[^.]+$/, '')}/master.m3u8`)}?alt=media`; }), poligono: (x.poligono || []).map(([lat, lng]) => ({ lat, lng })), orden: x.orden == null ? null : x.orden, promo: x.promo || '', creado: x.creado || '', ambientes: (x.ambientes || []).map((a) => ({ nombre: a.nombre, m2: Number(a.m2) || 0 })),
-      recorrido: (x.recorrido || []).filter((e) => e && e.url && e.id).map((e) => ({ id: e.id, nombre: e.nombre || '', url: e.url, mini: e.mini || '', flechas: (e.flechas || []).map((f) => ({ p: Number(f.p) || 0, y: Number(f.y) || 0, a: f.a || '' })), figuras: (e.figuras || []).map((f) => ({ t: f.t || 'circulo', p: Number(f.p) || 0, y: Number(f.y) || 0, c: f.c || '#161c35', s: Number(f.s) || 120, r: Number(f.r) || 0 })) })) };
+      recorrido: (x.recorrido || []).filter((e) => e && e.url && e.id).map((e) => ({ id: e.id, nombre: e.nombre || '', url: e.url, mini: e.mini || '', flechas: (e.flechas || []).map((f) => ({ p: Number(f.p) || 0, y: Number(f.y) || 0, a: f.a || '' })), figuras: (e.figuras || []).map((f) => ({ t: f.t || 'circulo', p: Number(f.p) || 0, y: Number(f.y) || 0, c: f.c || '#161c35', s: Number(f.s) || 120, r: Number(f.r) || 0, ...(f.t === 'img' ? { url: f.url || '', ar: Number(f.ar) || 1 } : {}) })) })) };
   }
   function sincronizarWeb() {
     if (invitado || !yoUid || !db) return;
@@ -3476,8 +3479,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const x = recProp(); if (!x) { cerrarRecorrido(); return; }
     const hay = x.recorrido.length > 0;
     $('rec-vacio').hidden = hay; $('rec-vista').hidden = !hay; $('rec-tira').hidden = !hay; $('rec-subir').hidden = !hay;
-    $('rec-flecha').hidden = x.recorrido.length < 1; $('rec-flecha').classList.toggle('activo', recEditar); $('rec-flecha').textContent = recEditar ? 'Listo' : '+ Flechas y figuras';
-    $('rec-box').classList.toggle('editando', recEditar);
+    pintarModos(x);
     pintarTira(x);
     if (!hay) { if (recVisor) { try { recVisor.destroy(); } catch (e) {} recVisor = null; } $('rec-vista').innerHTML = ''; return; }
     if (!x.recorrido.some((e) => e.id === recEscena)) recEscena = x.recorrido[0].id;
@@ -3505,7 +3507,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function recFov(base, el) { const r = el && el.clientWidth ? el.clientWidth / el.clientHeight : innerWidth / innerHeight; if (r >= 1) return base; const g = Math.PI / 180; return Math.round(2 * Math.atan(Math.tan(base * g / 2) * Math.max(r, .35)) / g); }
   // Shapes on the 360 photo (circle, square, Beltrán logo to hide the tripod), scaled with zoom.
   var FIG_LOGO = 'https://jonyleo12-debug.github.io/beltran-inmobiliaria/assets/logo-tripode.png', recColor = '#161c35', recMover = null;
+  var MODO_TXT = { flecha: 'Flechas', figura: 'Figuras', imagen: 'Imágenes' }, recPendImg = null;
+  function pintarModos(x) {
+    document.querySelectorAll('.rec-modo').forEach((b) => { const m = b.dataset.m, on = recEditar === m; b.hidden = !x || x.recorrido.length < (m === 'flecha' ? 2 : 1); b.classList.toggle('activo', on); b.textContent = on ? 'Listo' : MODO_TXT[m]; });
+    const caja = $('rec-box'); caja.classList.toggle('editando', !!recEditar); ['flecha', 'figura', 'imagen'].forEach((m) => caja.classList.toggle('m-' + m, recEditar === m));
+  }
   function figHtml(f, id) { const s = Math.max(10, Math.min(1200, Number(f.s) || 120)), c = /^#[0-9a-f]{6}$/i.test(f.c || '') ? f.c : '#161c35';
+    if (f.t === 'img') { const h = Math.round(s * (Number(f.ar) || 1)); return `<i class="rec-fig-f t-img" data-fid="${id}" data-p="${Number(f.p) || 0}" data-y="${Number(f.y) || 0}" data-r="${Number(f.r) || 0}" style="width:${s}px;height:${h}px;margin:${-h / 2}px 0 0 ${-s / 2}px"><img src="${String(f.url || '').replace(/"/g, '%22')}" alt=""></i>`; }
     return `<i class="rec-fig-f ${f.t === 'cuadrado' ? 'cuad' : 'redo'}" data-fid="${id}" data-p="${Number(f.p) || 0}" data-y="${Number(f.y) || 0}" data-r="${Number(f.r) || 0}" style="width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;background:${c}">${f.t === 'logo' ? `<img src="${FIG_LOGO}" alt="">` : ''}</i>`; }
   // Figures grow and shrink exactly like the photo when zooming (Pannellum's own scale lags behind, uncovering the tripod).
   function figEscala(visor, cont) {
@@ -3523,7 +3531,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function figurasDe(x, e) {
     return (e.figuras || []).map((f, k) => ({ id: e.id + '-f' + k, pitch: Number(f.p) || 0, yaw: Number(f.y) || 0, cssClass: 'rec-fig',
       createTooltipFunc: (div) => { div.innerHTML = figHtml(f, e.id + '-f' + k); },
-      clickHandlerFunc: (ev) => { if (!recEditar) return; ev && ev.stopPropagation && ev.stopPropagation(); editarFig(e.id, k); } }));
+      clickHandlerFunc: (ev) => { if (recEditar !== (f.t === 'img' ? 'imagen' : 'figura')) return; ev && ev.stopPropagation && ev.stopPropagation(); editarFig(e.id, k); } }));
   }
   function editarFig(sid, k) {
     const x = recProp(); if (!x) return; const esc0 = x.recorrido.find((q) => q.id === sid); const f = esc0 && (esc0.figuras || [])[k]; if (!f) return;
@@ -3531,9 +3539,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const m = document.createElement('div'); m.className = 'rec-menu rec-fig-ed';
     const el = () => document.querySelector(`.rec-fig-f[data-fid="${sid}-f${k}"]`);
     const vivo = { ...f };
-    const pintar = () => { const i = el(); if (!i) return; const s = vivo.s; Object.assign(i.style, { width: s + 'px', height: s + 'px', margin: `${-s / 2}px 0 0 ${-s / 2}px`, background: vivo.c }); };
+    const pintar = () => { const i = el(); if (!i) return; const s = vivo.s, h = f.t === 'img' ? Math.round(s * (Number(f.ar) || 1)) : s; Object.assign(i.style, { width: s + 'px', height: h + 'px', margin: `${-h / 2}px 0 0 ${-s / 2}px` }); if (f.t !== 'img') i.style.background = vivo.c; };
     const guardar = () => { const p = recProp(); if (!p) return; guardarRec(p, p.recorrido.map((q) => q.id === sid ? { ...q, figuras: (q.figuras || []).map((g, j) => j === k ? { ...vivo } : g) } : q)); };
-    m.innerHTML = `<b>${f.t === 'logo' ? 'Logo Beltrán' : f.t === 'cuadrado' ? 'Cuadrado' : 'Círculo'}</b><div class="rec-colores"></div><label class="rec-tam">Tamaño<input type="range" min="20" max="900" step="5" value="${vivo.s}"></label><label class="rec-tam">Girar<input type="range" class="rec-giro" min="0" max="359" step="1" value="${Number(vivo.r) || 0}"></label><div class="rec-fig-acc"><button type="button" data-a="mover">Mover</button><button type="button" data-a="quitar" class="rojo">Quitar</button><button type="button" data-a="listo" class="ok">Listo</button></div>`;
+    m.innerHTML = `<b>${f.t === 'img' ? 'Imagen' : f.t === 'logo' ? 'Logo Beltrán' : f.t === 'cuadrado' ? 'Cuadrado' : 'Círculo'}</b><div class="rec-colores"${f.t === 'img' ? ' hidden' : ''}></div><label class="rec-tam">Tamaño<input type="range" min="20" max="900" step="5" value="${vivo.s}"></label><label class="rec-tam">Girar<input type="range" class="rec-giro" min="0" max="359" step="1" value="${Number(vivo.r) || 0}"></label><div class="rec-fig-acc"><button type="button" data-a="mover">Mover</button><button type="button" data-a="quitar" class="rojo">Quitar</button><button type="button" data-a="listo" class="ok">Listo</button></div>`;
     const cols = m.querySelector('.rec-colores');
     ['#161c35', '#ffffff', '#000000', '#ff8a3d', '#8a8f99', '#d8cbb3'].forEach((c) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rec-col' + (c === vivo.c ? ' act' : ''); b.style.background = c; b.title = c;
       b.addEventListener('click', (ev) => { ev.stopPropagation(); vivo.c = c; recColor = c; cols.querySelectorAll('.rec-col').forEach((o) => o.classList.toggle('act', o === b)); pintar(); guardar(); }); cols.appendChild(b); });
@@ -3543,14 +3551,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const rg = m.querySelector('input[type=range]'); rg.addEventListener('input', () => { vivo.s = Number(rg.value); pintar(); }); rg.addEventListener('change', guardar);
     m.addEventListener('pointerdown', (ev) => ev.stopPropagation()); m.addEventListener('pointerup', (ev) => ev.stopPropagation());
     m.querySelector('.rec-fig-acc').addEventListener('click', (ev) => { const a = ev.target.closest('button'); if (!a) return; ev.stopPropagation(); m.remove();
-      if (a.dataset.a === 'quitar') { const p = recProp(); if (!p) return; guardarRec(p, p.recorrido.map((q) => q.id === sid ? { ...q, figuras: (q.figuras || []).filter((_, j) => j !== k) } : q)); pintarRecorrido(false); recEst('Figura quitada.'); }
+      if (a.dataset.a === 'quitar') { const p = recProp(); if (!p) return; if (f.ruta) { try { deleteObject(sRef(storage, f.ruta)).catch(() => {}); } catch (er) {} } guardarRec(p, p.recorrido.map((q) => q.id === sid ? { ...q, figuras: (q.figuras || []).filter((_, j) => j !== k) } : q)); pintarRecorrido(false); recEst('Figura quitada.'); }
       if (a.dataset.a === 'mover') { recMover = { sid, k }; recEst('Toca el nuevo lugar de la figura.'); } });
     $('rec-vista').appendChild(m);
   }
   function hotspotsDe(x, e) {
     return figurasDe(x, e).concat((e.flechas || []).map((f, k) => { const dest = x.recorrido.find((q) => q.id === f.a); if (!dest) return null;
       return { id: e.id + '-' + k, pitch: f.p, yaw: f.y, cssClass: 'rec-hs', createTooltipFunc: (div, nom) => { div.innerHTML = ICO_FLECHA + `<span>${String(nom).replace(/[<>&]/g, '')}</span>`; }, createTooltipArgs: dest.nombre || 'Ambiente ' + (x.recorrido.indexOf(dest) + 1),
-        clickHandlerFunc: (ev) => { ev.stopPropagation && ev.stopPropagation(); if (recEditar) { const p = recProp(); if (!p) return; const l = p.recorrido.map((q) => q.id === e.id ? { ...q, flechas: (q.flechas || []).filter((_, j) => j !== k) } : q); guardarRec(p, l); pintarRecorrido(false); recEst('Flecha quitada.'); return; } recVisor.loadScene(f.a); } };
+        clickHandlerFunc: (ev) => { ev.stopPropagation && ev.stopPropagation(); if (recEditar === 'flecha') { const p = recProp(); if (!p) return; const l = p.recorrido.map((q) => q.id === e.id ? { ...q, flechas: (q.flechas || []).filter((_, j) => j !== k) } : q); guardarRec(p, l); pintarRecorrido(false); recEst('Flecha quitada.'); return; } recVisor.loadScene(f.a); } };
     }).filter(Boolean));
   }
   // Placing an arrow: in edit mode, a tap (not a drag) on the photo asks which room it leads to.
@@ -3566,28 +3574,46 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       document.querySelectorAll('.rec-menu').forEach((m) => m.remove());
       const r1 = (v) => Math.round(v * 10) / 10;
       if (recMover) { const mv = recMover; recMover = null; if (mv.sid === aqui) { guardarRec(x, x.recorrido.map((s) => s.id === aqui ? { ...s, figuras: (s.figuras || []).map((g, j) => j === mv.k ? { ...g, p: r1(p), y: r1(y) } : g) } : s)); pintarRecorrido(false); recEst('Figura movida.'); return; } }
+      if (recEditar === 'imagen') { recPendImg = { sid: aqui, p: r1(p), y: r1(y) }; $('rec-img-file').click(); return; }
       const m = document.createElement('div'); m.className = 'rec-menu'; const r = vista.getBoundingClientRect();
       m.style.left = Math.min(e.clientX - r.left, r.width - 190) + 'px'; m.style.top = Math.max(0, Math.min(e.clientY - r.top, r.height - 40 * x.recorrido.length - 150)) + 'px';
       const ponerFig = (t) => { m.remove(); const f = t === 'logo' ? { t, p: -90, y: 0, c: '#ffffff', s: 260 } : { t, p: r1(p), y: r1(y), c: recColor, s: 120 };
         const l = x.recorrido.map((s) => s.id === aqui ? { ...s, figuras: [...(s.figuras || []), f] } : s); guardarRec(x, l); pintarRecorrido(false);
         const k = l.find((s) => s.id === aqui).figuras.length - 1; if (t === 'logo') { try { recVisor.lookAt(-90, undefined, undefined, 700); } catch (er) {} }
         setTimeout(() => editarFig(aqui, k), t === 'logo' ? 800 : 60); };
+      if (recEditar === 'figura') {
       m.appendChild(Object.assign(document.createElement('b'), { textContent: 'Poner una figura' }));
       const fr = document.createElement('div'); fr.className = 'rec-fig-tipos';
       [['circulo', '●', 'Círculo'], ['cuadrado', '■', 'Cuadrado'], ['logo', '', 'Logo (tapar trípode)']].forEach(([t, ic, tx]) => { const b = document.createElement('button'); b.type = 'button';
         b.innerHTML = t === 'logo' ? `<img src="${FIG_LOGO}" alt="">${tx}` : `<i style="color:${recColor}">${ic}</i>${tx}`; b.addEventListener('click', (ev) => { ev.stopPropagation(); ponerFig(t); }); fr.appendChild(b); });
       m.appendChild(fr);
-      if (x.recorrido.length > 1) m.appendChild(Object.assign(document.createElement('b'), { textContent: 'O una flecha hacia:' }));
+      } else {
+      m.appendChild(Object.assign(document.createElement('b'), { textContent: '¿A qué ambiente lleva?' }));
       x.recorrido.forEach((q, i) => { if (q.id === aqui) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = q.nombre || 'Ambiente ' + (i + 1);
         b.addEventListener('click', (ev) => { ev.stopPropagation(); m.remove(); const l = x.recorrido.map((s) => s.id === aqui ? { ...s, flechas: [...(s.flechas || []), { p: Math.round(p * 10) / 10, y: Math.round(y * 10) / 10, a: q.id }] } : s); guardarRec(x, l); pintarRecorrido(false); recEst('Flecha puesta. Toca otro lugar para poner otra, o «Listo».'); });
         m.appendChild(b); });
+      }
       const no = document.createElement('button'); no.type = 'button'; no.className = 'rec-menu-no'; no.textContent = 'Cancelar'; no.addEventListener('click', (ev) => { ev.stopPropagation(); m.remove(); }); m.appendChild(no);
       vista.appendChild(m);
     }, true);
     $('rec-cerrar').addEventListener('click', cerrarRecorrido);
     $('rec-subir').addEventListener('click', () => $('rec-file').click());
     $('rec-subir2').addEventListener('click', () => $('rec-file').click());
-    $('rec-flecha').addEventListener('click', () => { recEditar = !recEditar; recMover = null; document.querySelectorAll('.rec-menu').forEach((m) => m.remove()); recEst(recEditar ? 'Toca la foto para poner una flecha o una figura. Toca una flecha para quitarla, o una figura para cambiar color y tamaño.' : ''); pintarRecorrido(false); $('rec-flecha').textContent = recEditar ? 'Listo' : '+ Flechas y figuras'; $('rec-flecha').classList.toggle('activo', recEditar); $('rec-box').classList.toggle('editando', recEditar); });
+    const AYUDA = { flecha: 'Toca la foto donde va la flecha (por ejemplo, una puerta). Toca una flecha para quitarla.', figura: 'Toca la foto para poner una figura. Toca una figura para cambiar color, tamaño o giro.', imagen: 'Toca la foto donde va la imagen y elígela. Toca una imagen para cambiar tamaño o giro.' };
+    document.querySelectorAll('.rec-modo').forEach((b) => b.addEventListener('click', () => { const m = b.dataset.m; recEditar = recEditar === m ? false : m; recMover = null; document.querySelectorAll('.rec-menu').forEach((q) => q.remove()); recEst(recEditar ? AYUDA[m] : ''); pintarModos(recProp()); pintarRecorrido(false); }));
+    $('rec-img-file').addEventListener('change', async () => {
+      const f0 = $('rec-img-file').files[0]; $('rec-img-file').value = ''; const pend = recPendImg; recPendImg = null; const x = recProp(); if (!f0 || !pend || !x) return;
+      recEst('Subiendo imagen…');
+      try {
+        const png = f0.type === 'image/png' || f0.type === 'image/webp';
+        const [blob, w, h] = await new Promise((ok, mal) => { const img = new Image(), u = URL.createObjectURL(f0); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b2) => (b2 ? ok([b2, c.width, c.height]) : mal(new Error('canvas'))), png ? 'image/png' : 'image/jpeg', .88); }; img.onerror = () => mal(new Error('img')); img.src = u; });
+        const ruta = `users/${yoUid}/propiedades/rec-img-${x.id}-${recNid()}.${png ? 'png' : 'jpg'}`;
+        const url = await new Promise((ok, mal) => { const t = uploadBytesResumable(sRef(storage, ruta), blob, { contentType: png ? 'image/png' : 'image/jpeg' }); t.on('state_changed', () => {}, mal, async () => { try { ok(await getDownloadURL(t.snapshot.ref)); } catch (er) { mal(er); } }); });
+        const p = recProp() || x; const l = p.recorrido.map((q) => q.id === pend.sid ? { ...q, figuras: [...(q.figuras || []), { t: 'img', url, ruta, ar: Math.round(h / w * 1000) / 1000, p: pend.p, y: pend.y, s: 200, r: 0 }] } : q);
+        guardarRec(p, l); pintarRecorrido(false); recEst('Imagen puesta. Ajusta su tamaño y giro.');
+        const k = l.find((q) => q.id === pend.sid).figuras.length - 1; setTimeout(() => editarFig(pend.sid, k), 80);
+      } catch (er) { recEst(''); setMsg('No se pudo subir la imagen.', true); }
+    });
     $('rec-file').addEventListener('change', () => { const files = [...$('rec-file').files]; $('rec-file').value = ''; subirRec(files); });
     const caja = $('rec-box'); let hondo = 0;
     const conArchivos = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
