@@ -1234,6 +1234,24 @@ button.prop-op:hover { filter: brightness(1.08); }
 .rec-menu b { font-size: 12px; padding: 6px 8px; color: #5b6277; }
 .rec-menu button { border: 0; background: none; text-align: left; padding: 8px; border-radius: 6px; font-family: inherit; font-size: 13px; color: #161c35; cursor: pointer; }
 .rec-menu button:hover { background: #eef0f5; } .rec-menu .rec-menu-no { color: #8a90a3; }
+.rec-menu { max-height: calc(100% - 12px); overflow-y: auto; }
+.rec-fig-tipos button { display: flex; align-items: center; gap: 8px; width: 100%; }
+.rec-fig-tipos i { font-style: normal; font-size: 16px; width: 22px; text-align: center; text-shadow: 0 0 1px #8a90a3; }
+.rec-fig-tipos img { width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #d5d9e2; object-fit: contain; }
+.rec-fig-ed { left: auto !important; right: 10px; top: 10px; width: 220px; gap: 6px; }
+.rec-colores { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 8px; align-items: center; }
+.rec-menu .rec-col { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid #d5d9e2; }
+.rec-menu .rec-col.act { border-color: #ff8a3d; box-shadow: 0 0 0 2px rgba(255,138,61,.35); }
+.rec-colores input[type=color] { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.rec-tam { display: grid; gap: 4px; padding: 4px 8px; font-size: 12px; color: #5b6277; }
+.rec-fig-acc { display: flex; gap: 4px; } .rec-fig-acc button { flex: 1; text-align: center; background: #eef0f5; }
+.rec-fig-acc .rojo { color: #c4373b; } .rec-menu .rec-fig-acc .ok { background: #161c35; color: #fff; }
+.rec-fig { width: 0; height: 0; }
+.rec-fig-f { position: absolute; left: 0; top: 0; display: block; overflow: hidden; }
+.rec-fig-f.redo { border-radius: 50%; } .rec-fig-f.cuad { border-radius: 3px; }
+.rec-fig-f img { width: 100%; height: 100%; display: block; pointer-events: none; }
+.rec-box:not(.editando) .rec-fig, .rec-box:not(.editando) .rec-fig-f { pointer-events: none; }
+.rec-box.editando .rec-fig-f { outline: 2px dashed #ff8a3d; outline-offset: 2px; cursor: pointer; }
 .mapa-box.con-rec .mapa-ctrl, .mapa-box.con-rec .mapa-dib { display: none; }
 .prop-dib.tiene { color: var(--accent); } .prop-dib.activo.tiene { color: #fff; }
 #mapa.dibujando .prop-pill, #mapa.marcando .prop-pill, #mapa.dibujando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona), #mapa.marcando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona) { pointer-events: none; }
@@ -3104,7 +3122,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     return { owner: yoUid, nombre: x.nombre || '', tipo: x.tipo || 'Casa', op: 'Venta', estado: x.estado || 'Disponible', precio: Number(x.precio) || 0, hab: Number(x.hab) || 0, banos: Number(x.banos) || 0, parq: Number(x.parq) || 0, area: Number(x.area) || 0,
       servicios: x.servicios || [], desc: x.desc || '', dir: x.dir || '', lat: tieneUbic(x) ? Number(x.lat) : null, lng: tieneUbic(x) ? Number(x.lng) : null,
       fotos: (x.fotos || []).map((f) => f.url).filter(Boolean), videos: (x.videos || []).map((f) => f.url).filter(Boolean).slice(0, 1), videosHls: (x.videos || []).filter((f) => f.url && /^users\/[^/]+\/propiedades\/vid-/.test(f.ruta || '')).slice(0, 1).map((f) => { const [, uid, , nom] = f.ruta.split('/'); return `https://firebasestorage.googleapis.com/v0/b/${firebaseConfig.storageBucket}/o/${encodeURIComponent(`publico-videos/${uid}/${nom.replace(/\.[^.]+$/, '')}/master.m3u8`)}?alt=media`; }), poligono: (x.poligono || []).map(([lat, lng]) => ({ lat, lng })), orden: x.orden == null ? null : x.orden, promo: x.promo || '', creado: x.creado || '', ambientes: (x.ambientes || []).map((a) => ({ nombre: a.nombre, m2: Number(a.m2) || 0 })),
-      recorrido: (x.recorrido || []).filter((e) => e && e.url && e.id).map((e) => ({ id: e.id, nombre: e.nombre || '', url: e.url, mini: e.mini || '', flechas: (e.flechas || []).map((f) => ({ p: Number(f.p) || 0, y: Number(f.y) || 0, a: f.a || '' })) })) };
+      recorrido: (x.recorrido || []).filter((e) => e && e.url && e.id).map((e) => ({ id: e.id, nombre: e.nombre || '', url: e.url, mini: e.mini || '', flechas: (e.flechas || []).map((f) => ({ p: Number(f.p) || 0, y: Number(f.y) || 0, a: f.a || '' })), figuras: (e.figuras || []).map((f) => ({ t: f.t || 'circulo', p: Number(f.p) || 0, y: Number(f.y) || 0, c: f.c || '#161c35', s: Number(f.s) || 120 })) })) };
   }
   function sincronizarWeb() {
     if (invitado || !yoUid || !db) return;
@@ -3458,7 +3476,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const x = recProp(); if (!x) { cerrarRecorrido(); return; }
     const hay = x.recorrido.length > 0;
     $('rec-vacio').hidden = hay; $('rec-vista').hidden = !hay; $('rec-tira').hidden = !hay; $('rec-subir').hidden = !hay;
-    $('rec-flecha').hidden = x.recorrido.length < 2; $('rec-flecha').classList.toggle('activo', recEditar); $('rec-flecha').textContent = recEditar ? 'Listo' : '+ Flechas';
+    $('rec-flecha').hidden = x.recorrido.length < 1; $('rec-flecha').classList.toggle('activo', recEditar); $('rec-flecha').textContent = recEditar ? 'Listo' : '+ Flechas y figuras';
     $('rec-box').classList.toggle('editando', recEditar);
     pintarTira(x);
     if (!hay) { if (recVisor) { try { recVisor.destroy(); } catch (e) {} recVisor = null; } $('rec-vista').innerHTML = ''; return; }
@@ -3467,7 +3485,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       // Refresh arrows/names without reloading the photos.
       const cur = recVisor.getScene();
       x.recorrido.forEach((e) => {
-        for (let k = 0; k < 60; k++) { try { recVisor.removeHotSpot(e.id + '-' + k, e.id); } catch (er) {} }
+        for (let k = 0; k < 60; k++) { try { recVisor.removeHotSpot(e.id + '-' + k, e.id); } catch (er) {} try { recVisor.removeHotSpot(e.id + '-f' + k, e.id); } catch (er) {} }
         hotspotsDe(x, e).forEach((h) => { try { recVisor.addHotSpot(h, e.id); } catch (er) {} }); });
       if (cur) recEscena = cur; return;
     }
@@ -3484,11 +3502,41 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   // Field of view that keeps the 360° photo undistorted: on tall (phone) screens the horizontal angle shrinks so the vertical one stays like on a computer.
   function recFov(base, el) { const r = el && el.clientWidth ? el.clientWidth / el.clientHeight : innerWidth / innerHeight; if (r >= 1) return base; const g = Math.PI / 180; return Math.round(2 * Math.atan(Math.tan(base * g / 2) * Math.max(r, .35)) / g); }
+  // Shapes on the 360 photo (circle, square, Beltrán logo to hide the tripod), scaled with zoom.
+  var FIG_LOGO = 'https://jonyleo12-debug.github.io/beltran-inmobiliaria/assets/logo-tripode.png', recColor = '#161c35', recMover = null;
+  function figHtml(f, id) { const s = Math.max(10, Math.min(1200, Number(f.s) || 120)), c = /^#[0-9a-f]{6}$/i.test(f.c || '') ? f.c : '#161c35';
+    return `<i class="rec-fig-f ${f.t === 'cuadrado' ? 'cuad' : 'redo'}" data-fid="${id}" style="width:${s}px;height:${s}px;margin:${-s / 2}px 0 0 ${-s / 2}px;background:${c}">${f.t === 'logo' ? `<img src="${FIG_LOGO}" alt="">` : ''}</i>`; }
+  function figurasDe(x, e) {
+    return (e.figuras || []).map((f, k) => ({ id: e.id + '-f' + k, pitch: Number(f.p) || 0, yaw: Number(f.y) || 0, cssClass: 'rec-fig', scale: true,
+      createTooltipFunc: (div) => { div.innerHTML = figHtml(f, e.id + '-f' + k); },
+      clickHandlerFunc: (ev) => { if (!recEditar) return; ev && ev.stopPropagation && ev.stopPropagation(); editarFig(e.id, k); } }));
+  }
+  function editarFig(sid, k) {
+    const x = recProp(); if (!x) return; const esc0 = x.recorrido.find((q) => q.id === sid); const f = esc0 && (esc0.figuras || [])[k]; if (!f) return;
+    document.querySelectorAll('.rec-menu').forEach((m) => m.remove());
+    const m = document.createElement('div'); m.className = 'rec-menu rec-fig-ed';
+    const el = () => document.querySelector(`.rec-fig-f[data-fid="${sid}-f${k}"]`);
+    const vivo = { ...f };
+    const pintar = () => { const i = el(); if (!i) return; const s = vivo.s; Object.assign(i.style, { width: s + 'px', height: s + 'px', margin: `${-s / 2}px 0 0 ${-s / 2}px`, background: vivo.c }); };
+    const guardar = () => { const p = recProp(); if (!p) return; guardarRec(p, p.recorrido.map((q) => q.id === sid ? { ...q, figuras: (q.figuras || []).map((g, j) => j === k ? { ...vivo } : g) } : q)); };
+    m.innerHTML = `<b>${f.t === 'logo' ? 'Logo Beltrán' : f.t === 'cuadrado' ? 'Cuadrado' : 'Círculo'}</b><div class="rec-colores"></div><label class="rec-tam">Tamaño<input type="range" min="20" max="900" step="5" value="${vivo.s}"></label><div class="rec-fig-acc"><button type="button" data-a="mover">Mover</button><button type="button" data-a="quitar" class="rojo">Quitar</button><button type="button" data-a="listo" class="ok">Listo</button></div>`;
+    const cols = m.querySelector('.rec-colores');
+    ['#161c35', '#ffffff', '#000000', '#ff8a3d', '#8a8f99', '#d8cbb3'].forEach((c) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rec-col' + (c === vivo.c ? ' act' : ''); b.style.background = c; b.title = c;
+      b.addEventListener('click', (ev) => { ev.stopPropagation(); vivo.c = c; recColor = c; cols.querySelectorAll('.rec-col').forEach((o) => o.classList.toggle('act', o === b)); pintar(); guardar(); }); cols.appendChild(b); });
+    const ci = document.createElement('input'); ci.type = 'color'; ci.value = vivo.c || '#161c35'; ci.title = 'Otro color';
+    ci.addEventListener('input', () => { vivo.c = ci.value; recColor = ci.value; pintar(); }); ci.addEventListener('change', guardar); cols.appendChild(ci);
+    const rg = m.querySelector('input[type=range]'); rg.addEventListener('input', () => { vivo.s = Number(rg.value); pintar(); }); rg.addEventListener('change', guardar);
+    m.addEventListener('pointerdown', (ev) => ev.stopPropagation()); m.addEventListener('pointerup', (ev) => ev.stopPropagation());
+    m.querySelector('.rec-fig-acc').addEventListener('click', (ev) => { const a = ev.target.closest('button'); if (!a) return; ev.stopPropagation(); m.remove();
+      if (a.dataset.a === 'quitar') { const p = recProp(); if (!p) return; guardarRec(p, p.recorrido.map((q) => q.id === sid ? { ...q, figuras: (q.figuras || []).filter((_, j) => j !== k) } : q)); pintarRecorrido(false); recEst('Figura quitada.'); }
+      if (a.dataset.a === 'mover') { recMover = { sid, k }; recEst('Toca el nuevo lugar de la figura.'); } });
+    $('rec-vista').appendChild(m);
+  }
   function hotspotsDe(x, e) {
-    return (e.flechas || []).map((f, k) => { const dest = x.recorrido.find((q) => q.id === f.a); if (!dest) return null;
+    return figurasDe(x, e).concat((e.flechas || []).map((f, k) => { const dest = x.recorrido.find((q) => q.id === f.a); if (!dest) return null;
       return { id: e.id + '-' + k, pitch: f.p, yaw: f.y, cssClass: 'rec-hs', createTooltipFunc: (div, nom) => { div.innerHTML = ICO_FLECHA + `<span>${String(nom).replace(/[<>&]/g, '')}</span>`; }, createTooltipArgs: dest.nombre || 'Ambiente ' + (x.recorrido.indexOf(dest) + 1),
         clickHandlerFunc: (ev) => { ev.stopPropagation && ev.stopPropagation(); if (recEditar) { const p = recProp(); if (!p) return; const l = p.recorrido.map((q) => q.id === e.id ? { ...q, flechas: (q.flechas || []).filter((_, j) => j !== k) } : q); guardarRec(p, l); pintarRecorrido(false); recEst('Flecha quitada.'); return; } recVisor.loadScene(f.a); } };
-    }).filter(Boolean);
+    }).filter(Boolean));
   }
   // Placing an arrow: in edit mode, a tap (not a drag) on the photo asks which room it leads to.
   (function iniciarRec() {
@@ -3501,9 +3549,20 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const x = recProp(); if (!x) return; const aqui = recVisor.getScene();
       const [p, y] = recVisor.mouseEventToCoords(e);
       document.querySelectorAll('.rec-menu').forEach((m) => m.remove());
+      const r1 = (v) => Math.round(v * 10) / 10;
+      if (recMover) { const mv = recMover; recMover = null; if (mv.sid === aqui) { guardarRec(x, x.recorrido.map((s) => s.id === aqui ? { ...s, figuras: (s.figuras || []).map((g, j) => j === mv.k ? { ...g, p: r1(p), y: r1(y) } : g) } : s)); pintarRecorrido(false); recEst('Figura movida.'); return; } }
       const m = document.createElement('div'); m.className = 'rec-menu'; const r = vista.getBoundingClientRect();
-      m.style.left = Math.min(e.clientX - r.left, r.width - 190) + 'px'; m.style.top = Math.min(e.clientY - r.top, r.height - 40 * x.recorrido.length) + 'px';
-      m.appendChild(Object.assign(document.createElement('b'), { textContent: '¿A qué ambiente lleva?' }));
+      m.style.left = Math.min(e.clientX - r.left, r.width - 190) + 'px'; m.style.top = Math.max(0, Math.min(e.clientY - r.top, r.height - 40 * x.recorrido.length - 150)) + 'px';
+      const ponerFig = (t) => { m.remove(); const f = t === 'logo' ? { t, p: -90, y: 0, c: '#ffffff', s: 260 } : { t, p: r1(p), y: r1(y), c: recColor, s: 120 };
+        const l = x.recorrido.map((s) => s.id === aqui ? { ...s, figuras: [...(s.figuras || []), f] } : s); guardarRec(x, l); pintarRecorrido(false);
+        const k = l.find((s) => s.id === aqui).figuras.length - 1; if (t === 'logo') { try { recVisor.lookAt(-90, undefined, undefined, 700); } catch (er) {} }
+        setTimeout(() => editarFig(aqui, k), t === 'logo' ? 800 : 60); };
+      m.appendChild(Object.assign(document.createElement('b'), { textContent: 'Poner una figura' }));
+      const fr = document.createElement('div'); fr.className = 'rec-fig-tipos';
+      [['circulo', '●', 'Círculo'], ['cuadrado', '■', 'Cuadrado'], ['logo', '', 'Logo (tapar trípode)']].forEach(([t, ic, tx]) => { const b = document.createElement('button'); b.type = 'button';
+        b.innerHTML = t === 'logo' ? `<img src="${FIG_LOGO}" alt="">${tx}` : `<i style="color:${recColor}">${ic}</i>${tx}`; b.addEventListener('click', (ev) => { ev.stopPropagation(); ponerFig(t); }); fr.appendChild(b); });
+      m.appendChild(fr);
+      if (x.recorrido.length > 1) m.appendChild(Object.assign(document.createElement('b'), { textContent: 'O una flecha hacia:' }));
       x.recorrido.forEach((q, i) => { if (q.id === aqui) return; const b = document.createElement('button'); b.type = 'button'; b.textContent = q.nombre || 'Ambiente ' + (i + 1);
         b.addEventListener('click', (ev) => { ev.stopPropagation(); m.remove(); const l = x.recorrido.map((s) => s.id === aqui ? { ...s, flechas: [...(s.flechas || []), { p: Math.round(p * 10) / 10, y: Math.round(y * 10) / 10, a: q.id }] } : s); guardarRec(x, l); pintarRecorrido(false); recEst('Flecha puesta. Toca otro lugar para poner otra, o «Listo».'); });
         m.appendChild(b); });
@@ -3513,7 +3572,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     $('rec-cerrar').addEventListener('click', cerrarRecorrido);
     $('rec-subir').addEventListener('click', () => $('rec-file').click());
     $('rec-subir2').addEventListener('click', () => $('rec-file').click());
-    $('rec-flecha').addEventListener('click', () => { recEditar = !recEditar; document.querySelectorAll('.rec-menu').forEach((m) => m.remove()); recEst(recEditar ? 'Toca la foto donde va la flecha (por ejemplo, una puerta). Toca una flecha para quitarla.' : ''); pintarRecorrido(false); $('rec-flecha').textContent = recEditar ? 'Listo' : '+ Flechas'; $('rec-flecha').classList.toggle('activo', recEditar); $('rec-box').classList.toggle('editando', recEditar); });
+    $('rec-flecha').addEventListener('click', () => { recEditar = !recEditar; recMover = null; document.querySelectorAll('.rec-menu').forEach((m) => m.remove()); recEst(recEditar ? 'Toca la foto para poner una flecha o una figura. Toca una flecha para quitarla, o una figura para cambiar color y tamaño.' : ''); pintarRecorrido(false); $('rec-flecha').textContent = recEditar ? 'Listo' : '+ Flechas y figuras'; $('rec-flecha').classList.toggle('activo', recEditar); $('rec-box').classList.toggle('editando', recEditar); });
     $('rec-file').addEventListener('change', () => { const files = [...$('rec-file').files]; $('rec-file').value = ''; subirRec(files); });
     const caja = $('rec-box'); let hondo = 0;
     const conArchivos = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
