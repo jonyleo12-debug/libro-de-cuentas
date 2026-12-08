@@ -374,7 +374,6 @@ function pintarBase(ctx, raiz) {
     cv.on('mouse:move', (e) => { if (modo === 'area' && dib && dib.pts.length) pintarDib(cv.getPointer(e.e)); });
     cv.on('mouse:dblclick', (e) => { if (modo === 'area') { terminarArea(); return; } const o = e.target; if (o && o.type === 'polygon' && o.area && !o.bloq) empezarPuntos(o); else if (o && o.type === 'image' && !o.bloq) empezarRecorte(o); });
     // Only the page is drawn; whatever sticks out of it is hidden (and left out of downloads), but its handles stay visible.
-    cv.on('before:render', () => { const k = cv.clipPath; if (!k || !k.__edPag || k.width !== W || k.height !== H) { const r = new F.Rect({ left: 0, top: 0, width: W, height: H, strokeWidth: 0, absolutePositioned: true, excludeFromExport: true }); r.__edPag = true; cv.clipPath = r; } });
     cv.on('after:render', (opt) => {
       if (opt.ctx !== cv.contextContainer) return; const c = opt.ctx, X = (x) => x * z + ox, Y = (y) => y * z + oy;
       if (rec && rec.marco) { const m = rec.marco, L = rec.limites; c.save(); c.fillStyle = 'rgba(10,12,20,.6)'; c.beginPath(); c.rect(X(L.l), Y(L.t), (L.r - L.l) * z, (L.b - L.t) * z); c.rect(X(m.left), Y(m.top), m.width * m.scaleX * z, m.height * m.scaleY * z); c.fill('evenodd'); c.restore(); }
@@ -404,6 +403,8 @@ function pintarBase(ctx, raiz) {
     // The canvas covers the whole work area (not just the page), so handles of elements near or past the edge stay visible and usable.
     const cw = Math.max(lz.clientWidth, Math.round(W * z) + 72), ch = Math.max(lz.clientHeight, Math.round(H * z) + 72);
     ox = Math.round((cw - W * z) / 2); oy = Math.round((ch - H * z) / 2);
+    // Set the page clip here (never inside a render: Fabric reads it at the start of each frame).
+    const k = cv.clipPath; if (!k || !k.__edPag || k.width !== W || k.height !== H) { const r = new F.Rect({ left: 0, top: 0, width: W, height: H, strokeWidth: 0, absolutePositioned: true, excludeFromExport: true }); r.__edPag = true; cv.clipPath = r; }
     cv.setDimensions({ width: cw, height: ch }); cv.setViewportTransform([z, 0, 0, z, ox, oy]);
     const pg = $('#ed-pag'); Object.assign(pg.style, { left: ox + 'px', top: oy + 'px', width: Math.round(W * z) + 'px', height: Math.round(H * z) + 'px' });
     if (!zAuto) { lz.scrollLeft = (cw - lz.clientWidth) / 2; lz.scrollTop = (ch - lz.clientHeight) / 2; }
