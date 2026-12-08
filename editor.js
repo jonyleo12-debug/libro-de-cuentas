@@ -157,8 +157,9 @@ const CSS = `
 .ed-desl { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 13px; min-width: 220px; }
 .ed-desl b { font-weight: 500; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; } .ed-desl input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
 .ed-filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.ed-lienzo { position: relative; display: flex; overflow: auto; padding: 28px; background: color-mix(in srgb, var(--fg) 7%, var(--bg)); min-height: 0; }
-.ed-hoja { margin: auto; flex: none; line-height: 0; box-shadow: 0 10px 34px rgba(0,0,0,.2); }
+.ed-lienzo { position: relative; display: flex; overflow: auto; padding: 0; background: color-mix(in srgb, var(--fg) 7%, var(--bg)); min-height: 0; }
+.ed-hoja { position: relative; flex: none; line-height: 0; } .ed-hoja .canvas-container { z-index: 1; }
+.ed-pag { position: absolute; z-index: 0; background: #fff; box-shadow: 0 10px 34px rgba(0,0,0,.2); pointer-events: none; }
 .ed-ayuda { position: absolute; left: 50%; bottom: 16px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 8px 8px 8px 14px; border-radius: 12px; background: #161c35; color: #fff; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .ed-ayuda[hidden] { display: none; } .ed-ayuda .ed-b:not(.ed-prim) { background: rgba(255,255,255,.12); border-color: transparent; color: #fff; }
 .ed-soltar { display: none; }
@@ -171,7 +172,7 @@ const CSS = `
   .ed-app { height: calc(100dvh - 150px); min-height: 520px; }
   .ed-nom { width: auto; flex: 1 1 140px; } .ed-est { display: none; } .ed-esp { display: none; }
   .ed-cuerpo { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
-  .ed-lienzo { order: 1; padding: 14px; } .ed-panel { order: 2; width: auto; max-height: 36vh; border-right: 0; border-top: 1px solid var(--line); } .ed-rail { order: 3; flex-direction: row; border-right: 0; border-top: 1px solid var(--line); overflow-x: auto; padding: 4px; }
+  .ed-lienzo { order: 1; } .ed-panel { order: 2; width: auto; max-height: 36vh; border-right: 0; border-top: 1px solid var(--line); } .ed-rail { order: 3; flex-direction: row; border-right: 0; border-top: 1px solid var(--line); overflow-x: auto; padding: 4px; }
   .ed-rail-b { flex: 1 0 58px; padding: 7px 2px 6px; font-size: 10.5px; } .ed-rail-b svg { width: 20px; height: 20px; }
   .ed-lista { grid-template-columns: repeat(2, 1fr); } .ed-tams { grid-template-columns: repeat(2, 1fr); }
 }
@@ -260,13 +261,13 @@ function pintarBase(ctx, raiz) {
       <div class="ed-cuerpo">
         <nav class="ed-rail" id="ed-rail"></nav>
         <div class="ed-panel" id="ed-panel" hidden><div class="ed-panel-cab"><b id="ed-panel-tit"></b><button type="button" class="ed-b ed-ic" id="ed-panel-x" aria-label="Cerrar panel">${svg(ICO.cerrar)}</button></div><div class="ed-pc" id="ed-pc"></div></div>
-        <div class="ed-lienzo" id="ed-lienzo"><div class="ed-hoja" id="ed-hoja"><canvas id="ed-cv"></canvas></div><div class="ed-ayuda" id="ed-ayuda" hidden></div><div class="ed-soltar">Suelta aquí tus fotos</div></div>
+        <div class="ed-lienzo" id="ed-lienzo"><div class="ed-hoja" id="ed-hoja"><div class="ed-pag" id="ed-pag"></div><canvas id="ed-cv"></canvas></div><div class="ed-ayuda" id="ed-ayuda" hidden></div><div class="ed-soltar">Suelta aquí tus fotos</div></div>
       </div>
       <input type="file" id="ed-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
     </div></div>`;
 
   // ───────── State ─────────
-  let cv = null, W = 1080, H = 1080, z = 1, zAuto = true;
+  let cv = null, W = 1080, H = 1080, z = 1, zAuto = true, ox = 0, oy = 0;
   let dis = null; // { id, nombre }
   let hist = [], hi = -1, cargando = false, tHist = 0, tGuardar = 0, sucio = false, guardando = false;
   let modo = null, dib = null, rec = null, guias = null, portapapeles = null, panelAct = null, reemplazarEn = null;
@@ -336,7 +337,7 @@ function pintarBase(ctx, raiz) {
   // ───────── Canvas ─────────
   function crearLienzo() {
     if (cv) return;
-    cv = new F.Canvas($('#ed-cv'), { preserveObjectStacking: true, backgroundColor: '#ffffff', selectionColor: 'rgba(124,92,255,.08)', selectionBorderColor: SEL, selectionLineWidth: 1.5, stopContextMenu: true, targetFindTolerance: 6 });
+    cv = new F.Canvas($('#ed-cv'), { preserveObjectStacking: true, backgroundColor: '#ffffff', selectionColor: 'rgba(124,92,255,.08)', selectionBorderColor: SEL, selectionLineWidth: 1.5, stopContextMenu: true, targetFindTolerance: 6, controlsAboveOverlay: true });
     if (ctx.prueba) ctx.prueba.cv = cv; // test hook (only the test page passes it)
     const marcar = (e) => { if (e && e.target && e.target.excludeFromExport) return; tocar(); };
     cv.on('object:added', marcar); cv.on('object:removed', marcar);
@@ -370,10 +371,12 @@ function pintarBase(ctx, raiz) {
     cv.on('mouse:down', (e) => { if (modo === 'area') ponerPunto(cv.getPointer(e.e)); });
     cv.on('mouse:move', (e) => { if (modo === 'area' && dib && dib.pts.length) pintarDib(cv.getPointer(e.e)); });
     cv.on('mouse:dblclick', (e) => { if (modo === 'area') { terminarArea(); return; } const o = e.target; if (o && o.type === 'polygon' && o.area && !o.bloq) empezarPuntos(o); else if (o && o.type === 'image' && !o.bloq) empezarRecorte(o); });
+    // Only the page is drawn; whatever sticks out of it is hidden (and left out of downloads), but its handles stay visible.
+    cv.on('before:render', () => { const k = cv.clipPath; if (!k || !k.__edPag || k.width !== W || k.height !== H) { const r = new F.Rect({ left: 0, top: 0, width: W, height: H, strokeWidth: 0, absolutePositioned: true, excludeFromExport: true }); r.__edPag = true; cv.clipPath = r; } });
     cv.on('after:render', (opt) => {
-      if (opt.ctx !== cv.contextContainer) return; const c = opt.ctx;
-      if (rec && rec.marco) { const m = rec.marco, L = rec.limites; c.save(); c.fillStyle = 'rgba(10,12,20,.6)'; c.beginPath(); c.rect(L.l * z, L.t * z, (L.r - L.l) * z, (L.b - L.t) * z); c.rect(m.left * z, m.top * z, m.width * m.scaleX * z, m.height * m.scaleY * z); c.fill('evenodd'); c.restore(); }
-      if (guias) { c.save(); c.strokeStyle = '#ff3ea5'; c.lineWidth = 1; c.setLineDash([4, 3]); guias.v.forEach((x) => { c.beginPath(); c.moveTo(x * z + .5, 0); c.lineTo(x * z + .5, H * z); c.stroke(); }); guias.h.forEach((y) => { c.beginPath(); c.moveTo(0, y * z + .5); c.lineTo(W * z, y * z + .5); c.stroke(); }); c.restore(); }
+      if (opt.ctx !== cv.contextContainer) return; const c = opt.ctx, X = (x) => x * z + ox, Y = (y) => y * z + oy;
+      if (rec && rec.marco) { const m = rec.marco, L = rec.limites; c.save(); c.fillStyle = 'rgba(10,12,20,.6)'; c.beginPath(); c.rect(X(L.l), Y(L.t), (L.r - L.l) * z, (L.b - L.t) * z); c.rect(X(m.left), Y(m.top), m.width * m.scaleX * z, m.height * m.scaleY * z); c.fill('evenodd'); c.restore(); }
+      if (guias) { c.save(); c.strokeStyle = '#ff3ea5'; c.lineWidth = 1; c.setLineDash([4, 3]); guias.v.forEach((x) => { c.beginPath(); c.moveTo(X(x) + .5, Y(0)); c.lineTo(X(x) + .5, Y(H)); c.stroke(); }); guias.h.forEach((y) => { c.beginPath(); c.moveTo(X(0), Y(y) + .5); c.lineTo(X(W), Y(y) + .5); c.stroke(); }); c.restore(); }
     });
     // Drop photos (files or thumbnails from the panel) on the page; over a photo or frame it replaces it.
     const lz = $('#ed-lienzo'); let hondo = 0;
@@ -394,9 +397,14 @@ function pintarBase(ctx, raiz) {
 
   function ajustarZoom(nz) {
     const lz = $('#ed-lienzo');
-    if (nz == null) { zAuto = true; const aw = Math.max(120, lz.clientWidth - 56), ah = Math.max(120, lz.clientHeight - 56); nz = Math.min(aw / W, ah / H); } else zAuto = false;
+    if (nz == null) { zAuto = true; const aw = Math.max(120, lz.clientWidth - (innerWidth <= 900 ? 40 : 72)), ah = Math.max(120, lz.clientHeight - (innerWidth <= 900 ? 40 : 72)); nz = Math.min(aw / W, ah / H); } else zAuto = false;
     z = Math.max(.05, Math.min(4, nz));
-    cv.setDimensions({ width: Math.round(W * z), height: Math.round(H * z) }); cv.setZoom(z);
+    // The canvas covers the whole work area (not just the page), so handles of elements near or past the edge stay visible and usable.
+    const cw = Math.max(lz.clientWidth, Math.round(W * z) + 72), ch = Math.max(lz.clientHeight, Math.round(H * z) + 72);
+    ox = Math.round((cw - W * z) / 2); oy = Math.round((ch - H * z) / 2);
+    cv.setDimensions({ width: cw, height: ch }); cv.setViewportTransform([z, 0, 0, z, ox, oy]);
+    const pg = $('#ed-pag'); Object.assign(pg.style, { left: ox + 'px', top: oy + 'px', width: Math.round(W * z) + 'px', height: Math.round(H * z) + 'px' });
+    if (!zAuto) { lz.scrollLeft = (cw - lz.clientWidth) / 2; lz.scrollTop = (ch - lz.clientHeight) / 2; }
     $('#ed-zv').textContent = Math.round(z * 100) + '%'; cv.requestRenderAll();
   }
   $('#ed-zp').addEventListener('click', () => ajustarZoom(z * 1.25));
@@ -425,7 +433,7 @@ function pintarBase(ctx, raiz) {
   }
   $('#ed-undo').addEventListener('click', () => deshacer(-1));
   $('#ed-redo').addEventListener('click', () => deshacer(1));
-  function miniatura() { try { const k = Math.min(1, 360 / Math.max(W, H)); return cv.toCanvasElement(k / z).toDataURL('image/jpeg', .72); } catch (e) { return ''; } }
+  function miniatura() { try { const k = Math.min(1, 360 / Math.max(W, H)); return cv.toCanvasElement(k / z, { left: ox, top: oy, width: W * z, height: H * z }).toDataURL('image/jpeg', .72); } catch (e) { return ''; } }
   async function guardar() {
     clearTimeout(tGuardar); if (!dis || !cv || !sucio) return; if (guardando) { tGuardar = setTimeout(guardar, 800); return; }
     if (modo) { tGuardar = setTimeout(guardar, 1500); return; }
@@ -1183,7 +1191,7 @@ function pintarBase(ctx, raiz) {
   // ───────── Download / share / save to a property ─────────
   async function exportar(tipo) {
     salirModos(); const a = cv.getActiveObject(); cv.discardActiveObject(); cv.renderAll();
-    try { const c = cv.toCanvasElement(1 / z); return await new Promise((ok) => c.toBlob(ok, tipo, .92)); }
+    try { const c = cv.toCanvasElement(1 / z, { left: ox, top: oy, width: W * z, height: H * z }); return await new Promise((ok) => c.toBlob(ok, tipo, .92)); }
     catch (e) { ctx.msg('No se pudo exportar: una de las imágenes no permite descargarse.', true); return null; }
     finally { if (a) { cv.setActiveObject(a); cv.requestRenderAll(); } }
   }
