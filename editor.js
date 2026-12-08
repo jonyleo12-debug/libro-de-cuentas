@@ -3,7 +3,15 @@
 const FABRIC_URL = 'https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js';
 const SITIO = 'https://jonyleo12-debug.github.io/beltran-inmobiliaria/assets/';
 const LOGOS = [{ n: 'Logo Beltrán', u: SITIO + 'logo.png' }, { n: 'Logo blanco', u: SITIO + 'logo-blanco.png', oscuro: true }, { n: 'Ícono B', u: SITIO + 'icono.png' }];
-const FUENTES = [['Bebas Neue', [400]], ['Montserrat', [400, 700]], ['Poppins', [400, 700]], ['Playfair Display', [400, 700]], ['Cormorant Garamond', [500, 700]], ['Oswald', [400, 700]], ['Raleway', [400, 700]], ['Lora', [400, 700]], ['Anton', [400]], ['Great Vibes', [400]], ['Dancing Script', [400, 700]], ['Outfit', [400, 600]], ['Inter', [400, 600]]];
+const GRUPOS_F = [
+  ['Títulos', [['Bebas Neue', [400]], ['Anton', [400]], ['Oswald', [400, 700]], ['Archivo Black', [400]], ['League Spartan', [400, 700]], ['Big Shoulders Display', [400, 800]], ['Alfa Slab One', [400]], ['Abril Fatface', [400]], ['Bungee', [400]], ['Righteous', [400]], ['Fjalla One', [400]], ['Teko', [400, 600]], ['Staatliches', [400]], ['Russo One', [400]], ['Passion One', [400, 700]], ['Six Caps', [400]]]],
+  ['Modernas', [['Montserrat', [400, 700]], ['Poppins', [400, 700]], ['Inter', [400, 600]], ['Outfit', [400, 600]], ['Raleway', [400, 700]], ['Lato', [400, 700]], ['Open Sans', [400, 700]], ['Roboto', [400, 700]], ['Nunito', [400, 700]], ['Work Sans', [400, 700]], ['DM Sans', [400, 700]], ['Manrope', [400, 700]], ['Josefin Sans', [400, 700]], ['Quicksand', [400, 700]], ['Rubik', [400, 700]], ['Barlow', [400, 700]], ['Kanit', [400, 700]], ['Urbanist', [400, 700]], ['Sora', [400, 700]], ['Plus Jakarta Sans', [400, 700]], ['Syne', [400, 700]], ['Tenor Sans', [400]]]],
+  ['Elegantes', [['Playfair Display', [400, 700]], ['Cormorant Garamond', [500, 700]], ['Lora', [400, 700]], ['Cinzel', [400, 700]], ['Bodoni Moda', [400, 700]], ['DM Serif Display', [400]], ['Libre Baskerville', [400, 700]], ['Merriweather', [400, 700]], ['EB Garamond', [400, 700]], ['Fraunces', [400, 700]], ['Prata', [400]], ['Marcellus', [400]], ['Italiana', [400]], ['Forum', [400]], ['Gloock', [400]], ['Cormorant', [400, 700]]]],
+  ['Manuscritas', [['Great Vibes', [400]], ['Dancing Script', [400, 700]], ['Pacifico', [400]], ['Satisfy', [400]], ['Sacramento', [400]], ['Allura', [400]], ['Parisienne', [400]], ['Alex Brush', [400]], ['Pinyon Script', [400]], ['Mrs Saint Delafield', [400]], ['Monsieur La Doulaise', [400]], ['Kaushan Script', [400]], ['Yellowtail', [400]], ['Lobster', [400]], ['Caveat', [400, 700]], ['Amatic SC', [400, 700]], ['Shadows Into Light', [400]], ['Homemade Apple', [400]]]],
+];
+const FUENTES = GRUPOS_F.flatMap(([, l]) => l);
+// Fonts the templates use load with the editor; the rest load the first time a font list opens or a design needs them.
+const BASE_F = ['Bebas Neue', 'Montserrat', 'Poppins', 'Playfair Display', 'Cormorant Garamond', 'Oswald', 'Raleway', 'Lora', 'Anton', 'Great Vibes', 'Dancing Script', 'Outfit', 'Inter'];
 const NAVY = '#161c35', PAPAYA = '#ff8a3d', HIELO = '#f6f7fb', SLATE = '#4d5c85';
 const COLORES = [NAVY, SLATE, PAPAYA, HIELO, '#ffffff', '#000000', '#2f3138', '#8a8f99', '#d8cbb3', '#e5484d', '#22a06b', '#f5c542', '#3b82f6', '#7c5cff'];
 const TAMANOS = [
@@ -37,6 +45,8 @@ const ICO = {
   candado: 'M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9.5h-13z', abierto: 'M7 11V8a5 5 0 0 1 9.6-2M5.5 11h13v9.5h-13z', capas: 'M12 4 3 8.5l9 4.5 9-4.5zM3 12.5l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5',
   recortar: 'M7 3v14h14M3 7h14v14', voltear: 'M12 3v18M9 6 4 18h5zM15 6l5 12h-5z', mas: 'M12 5v14M5 12h14', menos: 'M5 12h14',
   descargar: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14', cerrar: 'M6 6l12 12M18 6 6 18', subir: 'M12 20V9M7.5 13.5 12 9l4.5 4.5M5 4.5h14',
+  ojo: 'M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 14.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z', ojoNo: 'M2.5 12s3.5-6.5 9.5-6.5c2 0 3.7.7 5.1 1.7M21.5 12s-3.5 6.5-9.5 6.5c-2 0-3.7-.7-5.1-1.7M4 20 20 4',
+  asa: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   varita: 'M4 20 15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M18 14l-1-1M9 4.5l1 1', alinear: 'M4 4v16M8 7h10v4H8zM8 14h6v4H8z',
 };
 let F = null;
@@ -99,7 +109,7 @@ const CSS = `
 .ed-panel[hidden] { display: none; }
 .ed-panel-cab { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 4px 16px; } .ed-panel-cab b { font-size: 15px; }
 .ed-panel-cab .ed-b { border: 0; background: none; }
-.ed-pc { display: grid; gap: 10px; align-content: start; padding: 4px 16px 20px; overflow-y: auto; min-height: 0; }
+.ed-pc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; padding: 4px 16px 20px; overflow-y: auto; min-height: 0; }
 .ed-h { margin: 10px 0 0; font-size: 13px; font-weight: 600; }
 .ed-nota { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .ed-nota-act { padding: 9px 11px; border-radius: 10px; background: var(--accent-soft); color: var(--fg); }
@@ -114,7 +124,23 @@ const CSS = `
 .ed-txt-b { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); text-align: left; cursor: pointer; }
 .ed-txt-b:hover { border-color: var(--accent); }
 .ed-txt-b.t1 { font: 400 30px 'Bebas Neue', sans-serif; letter-spacing: .03em; } .ed-txt-b.t2 { font: 700 18px Montserrat, sans-serif; } .ed-txt-b.t3 { font: 400 14px Montserrat, sans-serif; }
-.ed-fuentes { display: grid; gap: 2px; } .ed-pop .ed-fuentes { max-height: 50vh; overflow-y: auto; min-width: 220px; }
+.ed-fuentes { display: grid; gap: 2px; } .ed-pop .ed-fuentes { max-height: 46vh; overflow-y: auto; min-width: 240px; }
+.ed-fl { display: grid; gap: 8px; } .ed-fl-q { width: 100%; box-sizing: border-box; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); font-size: 13.5px; font-family: inherit; }
+.ed-fl-q:focus { outline: none; border-color: var(--accent); }
+.ed-fl-g { margin: 8px 0 2px; padding-left: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); } .ed-fl-g:first-child { margin-top: 0; }
+.ed-fuente.carga { opacity: .5; }
+.ed-capas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.ed-capa { display: flex; align-items: center; gap: 8px; padding: 5px 4px 5px 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; user-select: none; -webkit-user-select: none; transition: transform .15s; }
+.ed-capa:hover { border-color: #c4c8d0; } .ed-capa.act { border-color: var(--accent); background: var(--accent-soft); }
+.ed-capa.arr { position: relative; z-index: 2; transition: none; box-shadow: 0 10px 26px -10px rgba(0,0,0,.4); cursor: grabbing; }
+.ed-capa.oculta .ed-capa-mini, .ed-capa.oculta .ed-capa-n { opacity: .38; }
+.ed-capa-asa { display: grid; place-items: center; width: 20px; align-self: stretch; color: var(--muted); cursor: grab; touch-action: none; } .ed-capa-asa svg { width: 18px; height: 18px; }
+.ed-capa-mini { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 7px; overflow: hidden; background: repeating-conic-gradient(#e6e8ec 0 25%, #fff 0 50%) 0 0/10px 10px; }
+.ed-capa-mini.osc { background: #4a5168; } .ed-capa-mini canvas { display: block; max-width: 40px; max-height: 40px; }
+.ed-capa-n { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-capa-n input { width: 100%; box-sizing: border-box; padding: 4px 6px; border: 1px solid var(--accent); border-radius: 6px; background: var(--panel); color: var(--fg); font-size: 13px; font-family: inherit; }
+.ed-capa .ed-ic { padding: 5px; min-width: 30px; border-color: transparent; background: none; color: var(--muted); } .ed-capa .ed-ic:hover { color: var(--fg); background: rgba(0,0,0,.05); }
+.ed-capa .ed-ic.on { color: var(--accent); } .ed-capa .ed-ic svg { width: 17px; height: 17px; }
 .ed-fuente { padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--fg); font-size: 18px; text-align: left; cursor: pointer; } .ed-fuente:hover, .ed-fuente.act { background: var(--accent-soft); }
 .ed-formas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .ed-forma { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); font-weight: 500; font-size: 10.5px; font-family: inherit; cursor: pointer; }
@@ -156,14 +182,26 @@ const CSS = `
 `;
 
 const cargarScript = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar el editor. Revisa tu internet.')); document.head.appendChild(s); });
+const urlFuentes = (l) => 'https://fonts.googleapis.com/css2?' + l.map(([f, w]) => 'family=' + f.replace(/ /g, '+') + (w.length > 1 ? ':wght@' + w.join(';') : '')).join('&') + '&display=swap';
+const hojaFuentes = (marca, lista, espera) => new Promise((ok) => {
+  if (document.querySelector(`link[data-${marca}]`)) { ok(); return; }
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.setAttribute('data-' + marca, '1'); l.href = urlFuentes(lista);
+  l.onload = ok; l.onerror = ok; document.head.appendChild(l); setTimeout(ok, espera);
+});
 async function cargarFuentes() {
-  if (!document.querySelector('link[data-ed-fuentes]')) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.edFuentes = '1';
-    l.href = 'https://fonts.googleapis.com/css2?' + FUENTES.map(([f, w]) => 'family=' + f.replace(/ /g, '+') + (w.length > 1 ? ':wght@' + w.join(';') : '')).join('&') + '&display=swap';
-    await new Promise((ok) => { l.onload = ok; l.onerror = ok; document.head.appendChild(l); setTimeout(ok, 5000); });
-  }
-  await Promise.all(FUENTES.flatMap(([f, w]) => w.map((p) => document.fonts.load(`${p} 40px "${f}"`).catch(() => {}))));
+  const base = FUENTES.filter(([f]) => BASE_F.includes(f));
+  await hojaFuentes('ed-fuentes', base, 5000);
+  await Promise.all(base.flatMap(([f, w]) => w.map((p) => document.fonts.load(`${p} 40px "${f}"`).catch(() => {}))));
 }
+let cssExtra = null;
+const cargarCssExtra = () => cssExtra || (cssExtra = hojaFuentes('ed-fuentes-extra', FUENTES.filter(([f]) => !BASE_F.includes(f)), 6000));
+async function asegurarFuente(f) {
+  const d = FUENTES.find((x) => x[0] === f); if (!d) return;
+  if (!BASE_F.includes(f)) await cargarCssExtra();
+  await Promise.all(d[1].map((p) => document.fonts.load(`${p} 40px "${f}"`).catch(() => {})));
+  if (F && F.util.clearFabricFontCache) F.util.clearFabricFontCache(f);
+}
+const fuentesDe = (json) => { const t = typeof json === 'string' ? json : JSON.stringify(json || {}), r = new Set(); t.replace(/"fontFamily":"([^"]+)"/g, (m, f) => r.add(f)); return [...r]; };
 const hexA = (hex, a) => { const h = String(hex || '#000').replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h.slice(0, 6), 16) || 0; return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 const precioTxt = (n) => (Number(n) > 0 ? '$' + Math.round(Number(n)).toLocaleString('es-EC') : '$00.000');
 const escH = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -289,7 +327,7 @@ function pintarBase(ctx, raiz) {
       marcar(e); pintarCtx();
     });
     cv.on('text:changed', () => tocar());
-    ['selection:created', 'selection:updated', 'selection:cleared'].forEach((ev) => cv.on(ev, () => { if (modo === 'puntos' && dib && cv.getActiveObject() !== dib.obj) salirPuntos(); pintarCtx(); if (panelAct === 'ajustes' || panelAct === 'fotos') pintarPanel(); }));
+    ['selection:created', 'selection:updated', 'selection:cleared'].forEach((ev) => cv.on(ev, () => { if (modo === 'puntos' && dib && cv.getActiveObject() !== dib.obj) salirPuntos(); pintarCtx(); if (panelAct === 'ajustes' || panelAct === 'fotos') pintarPanel(); else refrescarCapas(); }));
     cv.on('object:moving', (e) => { if (rec && e.target === rec.marco) { limitarRecorte(); return; } ajustarGuias(e.target); });
     cv.on('object:scaling', (e) => { if (rec && e.target === rec.marco) limitarRecorte(); });
     cv.on('mouse:up', () => { if (guias) { guias = null; cv.requestRenderAll(); } });
@@ -331,7 +369,7 @@ function pintarBase(ctx, raiz) {
 
   // ───────── History and saving ─────────
   const estado = () => JSON.stringify({ w: W, h: H, c: cv.toJSON(PROPS) });
-  function tocar() { if (cargando || !cv || modo === 'recorte') return; clearTimeout(tHist); tHist = setTimeout(guardarPaso, 250); }
+  function tocar() { if (cargando || !cv || modo === 'recorte') return; clearTimeout(tHist); tHist = setTimeout(guardarPaso, 250); refrescarCapas(); }
   function guardarPaso() {
     if (cargando) return; const j = estado(); if (hist[hi] === j) return;
     hist = hist.slice(0, hi + 1); hist.push(j); if (hist.length > 60) hist.shift(); hi = hist.length - 1; pintarUndo();
@@ -342,7 +380,7 @@ function pintarBase(ctx, raiz) {
     const v = JSON.parse(j); cargando = true; W = v.w; H = v.h; ajustarZoom(zAuto ? null : z);
     await new Promise((ok) => cv.loadFromJSON(v.c, ok));
     cv.getObjects().forEach((o) => { if (o.type === 'polygon') o.objectCaching = false; });
-    cv.renderAll(); cargando = false; pintarCtx();
+    cv.renderAll(); cargando = false; pintarCtx(); refrescarCapas();
   }
   async function deshacer(paso) {
     salirModos(); const n = hi + paso; if (n < 0 || n >= hist.length) return;
@@ -377,7 +415,7 @@ function pintarBase(ctx, raiz) {
     dis = { id: id || null, nombre: nombre || 'Diseño sin título' }; $('#ed-nom').value = dis.nombre;
     W = w; H = h; hist = []; hi = -1; sucio = false; est(id ? 'Guardado ✓' : '');
     cargando = true; cv.discardActiveObject(); cv.clear(); cv.backgroundColor = '#ffffff'; zAuto = true; ajustarZoom();
-    if (json) { try { await new Promise((ok) => cv.loadFromJSON(json, ok)); } catch (e) { ctx.msg('No se pudo abrir el diseño completo.', true); } cv.getObjects().forEach((o) => { if (o.type === 'polygon') o.objectCaching = false; }); }
+    if (json) { try { await Promise.all(fuentesDe(json).map(asegurarFuente)); await new Promise((ok) => cv.loadFromJSON(json, ok)); } catch (e) { ctx.msg('No se pudo abrir el diseño completo.', true); } cv.getObjects().forEach((o) => { if (o.type === 'polygon') o.objectCaching = false; }); }
     cv.renderAll(); cargando = false;
     hist = [estado()]; hi = 0; pintarUndo(); pintarRail(); pintarCtx();
     if (innerWidth <= 900) abrirPanel(null); else if (!panelAct) abrirPanel('plantillas'); else pintarPanel();
@@ -420,7 +458,7 @@ function pintarBase(ctx, raiz) {
   }
   function rehacerInsignia(g, cambios) {
     const o = { ...g.insignia, ...cambios }, n = insignia(o.texto, o), c = g.getCenterPoint(), i = cv.getObjects().indexOf(g);
-    n.set({ angle: g.angle, scaleX: g.scaleX, scaleY: g.scaleY, opacity: g.opacity, shadow: g.shadow }); n.setPositionByOrigin(c, 'center', 'center'); n.setCoords();
+    n.set({ angle: g.angle, scaleX: g.scaleX, scaleY: g.scaleY, opacity: g.opacity, shadow: g.shadow, nombre: g.nombre }); n.setPositionByOrigin(c, 'center', 'center'); n.setCoords();
     cargando = true; cv.remove(g); cv.insertAt(n, i); cargando = false; cv.setActiveObject(n); cv.requestRenderAll(); tocar(); return n;
   }
   const texto = (t, o = {}) => new F.Textbox(t, { fontFamily: 'Montserrat', fontSize: 40 * u(), fill: NAVY, textAlign: 'left', width: W * .8, lineHeight: 1.1, ...o });
@@ -507,10 +545,115 @@ function pintarBase(ctx, raiz) {
     ctx.aviso && ctx.aviso('Plantilla aplicada · ⌘Z para deshacer');
   }
 
+  // ───────── Layers (Capas) ─────────
+  let tCapas = null, capaArr = false;
+  function refrescarCapas() {
+    if (panelAct !== 'capas' || capaArr) return; clearTimeout(tCapas);
+    tCapas = setTimeout(() => { const f = document.activeElement; if (panelAct !== 'capas' || capaArr || cargando || (f && f.closest && f.closest('#ed-pc') && f.tagName === 'INPUT')) return; pintarPanel(); }, 120);
+  }
+  function nombreCapa(o) {
+    if (o.nombre) return o.nombre;
+    if (o.type === 'textbox') return String(o.text || 'Texto').replace(/\s+/g, ' ').trim().slice(0, 40) || 'Texto';
+    if (o.insignia) return 'Etiqueta · ' + o.insignia.texto;
+    if (o.area) return o.type === 'polygon' ? 'Área delimitada' : 'Área';
+    if (o.marco) return 'Espacio para foto';
+    if (o.type === 'image') return /logo|icono/i.test(o.getSrc ? o.getSrc() : '') ? 'Logo' : 'Foto';
+    if (o.icono) return 'Ícono'; if (o.linea || o.type === 'line') return 'Línea'; if (o.type === 'group') return 'Grupo';
+    return { rect: 'Rectángulo', circle: 'Círculo', triangle: 'Triángulo', polygon: 'Polígono', path: 'Forma' }[o.type] || 'Forma';
+  }
+  // Light text and shapes get a dark thumbnail background so they stay visible.
+  const lum = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(String(c || '').trim()); if (!m) return /^(#fff\b|white|rgba?\(255, ?255, ?255)/i.test(String(c || '')) ? 1 : 0; const n = parseInt(m[1], 16); return (.299 * (n >> 16 & 255) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+  const esClaro = (o) => (o.type === 'textbox' || o.type === 'text' || o.icono || o.linea || o.type === 'line' ? lum(o.fill || o.stroke) > .8 || (o.icono || o.linea || o.type === 'line') && lum(o.stroke) > .8 : o.type === 'group' && !o.insignia ? (o._objects || []).every((x) => lum(x.fill || x.stroke) > .8) : false);
+  function miniCapa(o) {
+    const vis = o.visible; o.visible = true;
+    try { const b = o.getBoundingRect(true, true), m = Math.min(1, 80 / Math.max(b.width, b.height, 1)); return o.toCanvasElement({ multiplier: m }); }
+    catch (e) { return null; } finally { o.visible = vis; }
+  }
+  function ordenarCapas(lista, i0, dest) {
+    const orden = lista.slice(), [o] = orden.splice(i0, 1); orden.splice(dest, 0, o);
+    orden.slice().reverse().forEach((x, i) => cv.moveTo(x, i)); cv.requestRenderAll(); tocar(); pintarPanel();
+  }
+  function arrastrarCapa(fila, e, filas, alSoltar) {
+    const y0 = e.clientY, i0 = filas.indexOf(fila), paso = fila.offsetHeight + 4, mids = filas.map((f) => { const r = f.getBoundingClientRect(); return r.top + r.height / 2; });
+    let dest = i0, movido = false;
+    const mover = (ev) => {
+      const dy = ev.clientY - y0; if (!movido && Math.abs(dy) < 5) return;
+      if (!movido) { movido = true; capaArr = true; fila.classList.add('arr'); }
+      ev.preventDefault(); fila.style.transform = `translateY(${dy}px)`; const y = mids[i0] + dy; dest = i0;
+      mids.forEach((m, j) => { if (j < i0 && y < m) dest = Math.min(dest, j); if (j > i0 && y > m) dest = Math.max(dest, j); });
+      filas.forEach((f, j) => { if (f !== fila) f.style.transform = j >= dest && j < i0 ? `translateY(${paso}px)` : j <= dest && j > i0 ? `translateY(${-paso}px)` : ''; });
+    };
+    const fin = () => {
+      removeEventListener('pointermove', mover); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin);
+      filas.forEach((f) => { f.style.transform = ''; }); fila.classList.remove('arr'); capaArr = false;
+      if (movido) { fila.dataset.arr = '1'; setTimeout(() => { delete fila.dataset.arr; }, 0); if (dest !== i0) alSoltar(i0, dest); }
+    };
+    addEventListener('pointermove', mover, { passive: false }); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+  }
+  function pintarCapas(pc) {
+    pc.appendChild(el('p', 'ed-nota', 'Arriba está lo que se ve al frente. Arrastra una capa para cambiar el orden. Toca el nombre de la capa seleccionada para renombrarla.'));
+    const objs = cv.getObjects().filter((o) => !o.excludeFromExport).reverse(), act = new Set(cv.getActiveObjects()), caja = el('div', 'ed-capas'), filas = [];
+    if (!objs.length) { pc.appendChild(el('p', 'ed-nota', 'La hoja está vacía. Añade fotos, textos o elementos.')); return; }
+    objs.forEach((o) => {
+      const oculta = o.visible === false, fila = el('div', 'ed-capa' + (act.has(o) ? ' act' : '') + (oculta ? ' oculta' : '') + (o.bloq ? ' bloq' : ''));
+      fila.innerHTML = `<span class="ed-capa-asa" title="Arrastrar">${svg(ICO.asa, 2.8)}</span><span class="ed-capa-mini"></span><span class="ed-capa-n"></span>`;
+      const mini = miniCapa(o), cm = fila.querySelector('.ed-capa-mini'); if (mini) cm.appendChild(mini); if (esClaro(o)) cm.classList.add('osc');
+      const n = fila.querySelector('.ed-capa-n'); n.textContent = nombreCapa(o); n.title = nombreCapa(o);
+      const renombrar = () => {
+        const i = el('input'); i.value = nombreCapa(o); i.maxLength = 60; i.setAttribute('aria-label', 'Nombre de la capa'); n.innerHTML = ''; n.appendChild(i); i.focus(); i.select();
+        let cancelar = false;
+        i.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') i.blur(); if (ev.key === 'Escape') { cancelar = true; i.blur(); } });
+        i.addEventListener('blur', () => {
+          if (!cancelar) { const v = i.value.trim().slice(0, 60), antes = o.nombre; o.nombre = undefined; const auto = nombreCapa(o); o.nombre = v && v !== auto ? v : undefined; if (o.nombre !== antes) tocar(); }
+          pintarPanel();
+        }, { once: true });
+      };
+      fila.addEventListener('click', (ev) => {
+        if (fila.dataset.arr || ev.target.closest('button, input')) return;
+        if (ev.target.closest('.ed-capa-n') && cv.getActiveObject() === o) { renombrar(); return; }
+        if (oculta) return;
+        if (ev.shiftKey || ev.metaKey || ev.ctrlKey) {
+          const sel = new Set(cv.getActiveObjects()); if (sel.has(o)) sel.delete(o); else sel.add(o); cv.discardActiveObject();
+          const l = objs.filter((x) => sel.has(x) && x.visible !== false).reverse(); if (l.length === 1) cv.setActiveObject(l[0]); else if (l.length) cv.setActiveObject(new F.ActiveSelection(l, { canvas: cv }));
+        } else { cv.discardActiveObject(); cv.setActiveObject(o); }
+        cv.requestRenderAll(); pintarCtx(); pintarPanel();
+      });
+      fila.addEventListener('pointerdown', (ev) => { if (ev.button || ev.target.closest('button, input')) return; if (ev.pointerType !== 'mouse' && !ev.target.closest('.ed-capa-asa')) return; arrastrarCapa(fila, ev, filas, (a, b) => ordenarCapas(objs, a, b)); });
+      fila.appendChild(boton('ed-b ed-ic' + (oculta ? ' on' : ''), svg(oculta ? ICO.ojoNo : ICO.ojo), () => {
+        o.visible = oculta; if (oculta === false && cv.getActiveObjects().includes(o)) cv.discardActiveObject(); cv.requestRenderAll(); tocar(); pintarCtx(); pintarPanel();
+      }, oculta ? 'Mostrar' : 'Ocultar'));
+      fila.appendChild(boton('ed-b ed-ic' + (o.bloq ? ' on' : ''), svg(o.bloq ? ICO.candado : ICO.abierto), () => { bloquear(o); pintarPanel(); }, o.bloq ? 'Desbloquear' : 'Bloquear'));
+      filas.push(fila); caja.appendChild(fila);
+    });
+    pc.appendChild(caja);
+  }
+
+  // ───────── Font list (search + groups, like Canva) ─────────
+  const sinTilde = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function fuentesUsadas() {
+    const r = new Set(), ver = (o) => { if (o.fontFamily) r.add(o.fontFamily); (o._objects || []).forEach(ver); };
+    if (cv) cv.getObjects().forEach(ver); return [...r].filter((f) => FUENTES.some((x) => x[0] === f));
+  }
+  function listaFuentes(actual, elegir) {
+    cargarCssExtra();
+    const caja = el('div', 'ed-fl'), q = el('input', 'ed-fl-q'), l = el('div', 'ed-fuentes');
+    q.type = 'search'; q.placeholder = `Buscar entre ${FUENTES.length} tipos de letra`; q.setAttribute('aria-label', 'Buscar tipo de letra');
+    const fila = (f) => { const b = boton('ed-fuente' + (f === actual ? ' act' : ''), `<span style="font-family:'${escH(f)}'">${escH(f)}</span>`, async () => {
+      actual = f; l.querySelectorAll('.ed-fuente').forEach((x) => x.classList.toggle('act', x.dataset.f === f)); b.classList.add('carga');
+      await asegurarFuente(f); b.classList.remove('carga'); elegir(f); }); b.dataset.f = f; return b; };
+    const pintar = () => {
+      const t = sinTilde(q.value.trim()); l.innerHTML = '';
+      const grupos = t ? [['Resultados', FUENTES.filter(([f]) => sinTilde(f).includes(t))]] : [['En este diseño', fuentesUsadas().map((f) => [f])], ...GRUPOS_F];
+      grupos.forEach(([g, xs]) => { if (!xs.length) return; l.appendChild(el('b', 'ed-fl-g', escH(g))); xs.forEach(([f]) => l.appendChild(fila(f))); });
+      if (!l.children.length) l.appendChild(el('p', 'ed-nota', 'No hay tipos de letra con ese nombre.'));
+    };
+    q.addEventListener('input', pintar); pintar(); caja.append(q, l); return caja;
+  }
+
   // ───────── Side panels ─────────
-  const RAIL = [['plantillas', 'Plantillas'], ['fotos', 'Fotos'], ['texto', 'Texto'], ['elementos', 'Elementos'], ['delimitar', 'Delimitar'], ['fondo', 'Fondo'], ['ajustes', 'Ajustes']];
+  const RAIL = [['plantillas', 'Plantillas'], ['fotos', 'Fotos'], ['texto', 'Texto'], ['elementos', 'Elementos'], ['delimitar', 'Delimitar'], ['fondo', 'Fondo'], ['ajustes', 'Ajustes'], ['capas', 'Capas']];
   function pintarRail() { const r = $('#ed-rail'); r.innerHTML = ''; RAIL.forEach(([k, n]) => { const b = boton('ed-rail-b' + (panelAct === k ? ' act' : ''), svg(ICO[k]) + `<span>${n}</span>`, () => abrirPanel(panelAct === k ? null : k)); b.dataset.p = k; r.appendChild(b); }); }
-  function abrirPanel(k) { panelAct = k; $('#ed-panel').hidden = !k; pintarRail(); if (k) pintarPanel(); setTimeout(() => { if (zAuto && cv) ajustarZoom(); }, 30); }
+  function abrirPanel(k) { if (k === 'capas' && modo) salirModos(); panelAct = k; $('#ed-panel').hidden = !k; pintarRail(); if (k) pintarPanel(); setTimeout(() => { if (zAuto && cv) ajustarZoom(); }, 30); }
   $('#ed-panel-x').addEventListener('click', () => abrirPanel(null));
   const titulo = (t) => el('h4', 'ed-h', escH(t));
   function selectorProp(alCambiar) {
@@ -542,6 +685,7 @@ function pintarBase(ctx, raiz) {
       pc.appendChild(titulo('Logos'));
       const gl = el('div', 'ed-grid-f'); LOGOS.forEach((l) => gl.appendChild(boton('ed-mini ed-logo' + (l.oscuro ? ' osc' : ''), `<img src="${l.u}" alt="">`, () => agregarImagen(l.u), l.n))); pc.appendChild(gl);
     }
+    if (k === 'capas') pintarCapas(pc);
     if (k === 'texto') {
       const k1 = u();
       pc.appendChild(boton('ed-txt-b t1', 'Añadir un título', () => poner(texto('Título', { fontFamily: 'Bebas Neue', fontSize: 140 * k1, textAlign: 'center', width: W * .8, charSpacing: 30 }))));
@@ -553,7 +697,9 @@ function pintarBase(ctx, raiz) {
         ['Agenda tu visita', () => insignia('AGENDA TU VISITA', { fs: 60 * k1 })], ['Contacto', () => texto('WhatsApp 097 926 9302', { fontSize: 40 * k1, fontWeight: 'bold', textAlign: 'center', width: W * .7 })]]
         .forEach(([n, fn]) => pc.appendChild(boton('ed-b ed-ancho ed-izq', escH(n), () => poner(fn()))));
       pc.appendChild(titulo('Tipos de letra'));
-      const lf = el('div', 'ed-fuentes'); FUENTES.forEach(([f]) => lf.appendChild(boton('ed-fuente', `<span style="font-family:'${f}'">${f}</span>`, () => { const a = cv.getActiveObject(); if (a && a.type === 'textbox') cambiar(a, { fontFamily: f }); else poner(texto(f, { fontFamily: f, fontSize: 70 * k1, textAlign: 'center', width: W * .8 })); }))); pc.appendChild(lf);
+      pc.appendChild(el('p', 'ed-nota', 'Con un texto seleccionado, toca un tipo de letra para cambiarlo. Sin selección, se añade un texto nuevo.'));
+      const sel0 = cv.getActiveObject();
+      pc.appendChild(listaFuentes(sel0 && sel0.type === 'textbox' ? sel0.fontFamily : null, (f) => { const a = cv.getActiveObject(); if (a && a.type === 'textbox') { cambiar(a, { fontFamily: f }); pintarCtx(); } else poner(texto(f, { fontFamily: f, fontSize: 70 * k1, textAlign: 'center', width: W * .8 })); }));
     }
     if (k === 'elementos') {
       const k1 = u(), sw = 6 * k1;
@@ -812,7 +958,7 @@ function pintarBase(ctx, raiz) {
     if (o.marco) { c.appendChild(boton('ed-b ed-prim', svg(ICO.fotos) + 'Poner una foto', () => abrirPanel('fotos'))); c.appendChild(bColor('Color', o.fill, (v, vivo) => cambiar(o, { fill: v }, vivo))); }
     if (t === 'texto') {
       const bf = boton('ed-b ed-fuente-b', `<span style="font-family:'${escH(o.fontFamily)}'">${escH(o.fontFamily)}</span> ▾`, null, 'Tipo de letra');
-      bf.addEventListener('click', () => pop(bf, (p) => { const l = el('div', 'ed-fuentes'); FUENTES.forEach(([f]) => l.appendChild(boton('ed-fuente' + (f === o.fontFamily ? ' act' : ''), `<span style="font-family:'${f}'">${f}</span>`, () => { cambiar(o, { fontFamily: f }); pintarCtx(); }))); p.appendChild(l); })); c.appendChild(bf);
+      bf.addEventListener('click', () => pop(bf, (p) => p.appendChild(listaFuentes(o.fontFamily, (f) => { cambiar(o, { fontFamily: f }); const sp = bf.querySelector('span'); sp.textContent = f; sp.style.fontFamily = `'${f}'`; })))); c.appendChild(bf);
       const tm = el('div', 'ed-num'), inp = el('input'); inp.type = 'number'; inp.min = 6; inp.max = 600; inp.value = Math.round(o.fontSize); inp.setAttribute('aria-label', 'Tamaño de letra');
       const fijar = (v) => { v = Math.max(6, Math.min(600, Math.round(v))); inp.value = v; cambiar(o, { fontSize: v }); };
       tm.append(boton('ed-b ed-ic', svg(ICO.menos), () => fijar(o.fontSize - Math.max(1, Math.round(o.fontSize * .08))), 'Más pequeño'), inp, boton('ed-b ed-ic', svg(ICO.mas), () => fijar(o.fontSize + Math.max(1, Math.round(o.fontSize * .08))), 'Más grande'));
@@ -841,7 +987,7 @@ function pintarBase(ctx, raiz) {
       c.appendChild(bColor('Fondo', o.insignia.fondo, (v, vivo) => { if (vivo) return; g = rehacerInsignia(g, { fondo: v || 'rgba(0,0,0,0)' }); }, true));
       c.appendChild(bColor('Letra', o.insignia.color, (v, vivo) => { if (vivo) return; g = rehacerInsignia(g, { color: v }); }));
       const bf = boton('ed-b ed-fuente-b', `<span style="font-family:'${escH(o.insignia.font)}'">${escH(o.insignia.font)}</span> ▾`, null, 'Tipo de letra');
-      bf.addEventListener('click', () => pop(bf, (p) => { const l = el('div', 'ed-fuentes'); FUENTES.forEach(([f]) => l.appendChild(boton('ed-fuente', `<span style="font-family:'${f}'">${f}</span>`, () => { g = rehacerInsignia(g, { font: f, cs: f === 'Bebas Neue' ? 40 : 0 }); }))); p.appendChild(l); })); c.appendChild(bf);
+      bf.addEventListener('click', () => pop(bf, (p) => p.appendChild(listaFuentes(o.insignia.font, (f) => { g = rehacerInsignia(g, { font: f, cs: f === 'Bebas Neue' ? 40 : 0 }); })))); c.appendChild(bf);
     }
     if (t === 'area') {
       const ar = o.area;
@@ -872,6 +1018,7 @@ function pintarBase(ctx, raiz) {
     c.appendChild(bPop('Transparencia', 'Transparencia', (p) => deslizador(p, 'Opacidad', 0, 100, 1, Math.round((o.opacity == null ? 1 : o.opacity) * 100), (v) => cambiar(o, { opacity: v / 100 }, true), null, (v) => v + '%')));
     c.appendChild(bPop(svg(ICO.capas) + 'Posición', 'Posición', (p) => {
       [['Al frente', () => cv.bringToFront(o)], ['Adelante', () => cv.bringForward(o)], ['Atrás', () => cv.sendBackwards(o)], ['Al fondo', () => cv.sendToBack(o)]].forEach(([n, fn]) => p.appendChild(boton('ed-b ed-ancho', n, () => { fn(); cv.requestRenderAll(); tocar(); })));
+      p.appendChild(boton('ed-b ed-ancho', svg(ICO.capas) + 'Ver todas las capas', () => { cerrarPop(); abrirPanel('capas'); }));
       p.appendChild(el('b', 'ed-pop-t', 'En la hoja'));
       [['Centrar horizontal', 'h'], ['Centrar vertical', 'v'], ['Centrar en la hoja', 'hv']].forEach(([n, k]) => p.appendChild(boton('ed-b ed-ancho', n, () => { const cc = o.getCenterPoint(); o.setPositionByOrigin(new F.Point(k.includes('h') ? W / 2 : cc.x, k.includes('v') ? H / 2 : cc.y), 'center', 'center'); o.setCoords(); cv.requestRenderAll(); tocar(); })));
     }));
@@ -920,7 +1067,8 @@ function pintarBase(ctx, raiz) {
     else if (cmd && k === 'd') duplicar();
     else if (cmd && k === 'c') { if (a) a.clone((c) => { portapapeles = c; }, PROPS); else hecho = false; }
     else if (cmd && k === 'v') hecho = false; // handled by the paste event (images) or below
-    else if (cmd && k === 'a') { cv.discardActiveObject(); const objs = cv.getObjects().filter((o) => o.selectable !== false && !o.excludeFromExport); if (objs.length) cv.setActiveObject(new F.ActiveSelection(objs, { canvas: cv })); cv.requestRenderAll(); }
+    else if (cmd && k === 'a') { cv.discardActiveObject(); const objs = cv.getObjects().filter((o) => o.selectable !== false && o.visible !== false && !o.excludeFromExport); if (objs.length) cv.setActiveObject(new F.ActiveSelection(objs, { canvas: cv })); cv.requestRenderAll(); }
+    else if (cmd && a && (e.code === 'BracketRight' || e.code === 'BracketLeft')) { const arriba = e.code === 'BracketRight'; if (e.altKey) { if (arriba) cv.bringToFront(a); else cv.sendToBack(a); } else if (arriba) cv.bringForward(a); else cv.sendBackwards(a); cv.requestRenderAll(); tocar(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { if (a) borrarSel(); else hecho = false; }
     else if (e.key === 'Escape') { if (modo) salirModos(); else if (a) { cv.discardActiveObject(); cv.requestRenderAll(); } else hecho = false; }
     else if (e.key === 'Enter' && modo === 'area') terminarArea();
