@@ -46,7 +46,7 @@ const ICO = {
   recortar: 'M7 3v14h14M3 7h14v14', voltear: 'M12 3v18M9 6 4 18h5zM15 6l5 12h-5z', mas: 'M12 5v14M5 12h14', menos: 'M5 12h14',
   descargar: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14', cerrar: 'M6 6l12 12M18 6 6 18', subir: 'M12 20V9M7.5 13.5 12 9l4.5 4.5M5 4.5h14',
   ojo: 'M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 14.6a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z', ojoNo: 'M2.5 12s3.5-6.5 9.5-6.5c2 0 3.7.7 5.1 1.7M21.5 12s-3.5 6.5-9.5 6.5c-2 0-3.7-.7-5.1-1.7M4 20 20 4',
-  visto: 'M5 12.5l4.5 4.5L19 7.5', lapiz: 'M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4', nueva: 'M12 4 3 8.5l9 4.5 9-4.5zM3 12.5l9 4.5 2-1M17.5 14.5v6M14.5 17.5h6',
+  visto: 'M5 12.5l4.5 4.5L19 7.5', reemp: 'M4 9a8 8 0 0 1 14.5-3.5L20 7M20 3v4h-4M20 15a8 8 0 0 1-14.5 3.5L4 17M4 21v-4h4', lapiz: 'M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4', nueva: 'M12 4 3 8.5l9 4.5 9-4.5zM3 12.5l9 4.5 2-1M17.5 14.5v6M14.5 17.5h6',
   asa: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   varita: 'M4 20 15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M18 14l-1-1M9 4.5l1 1', alinear: 'M4 4v16M8 7h10v4H8zM8 14h6v4H8z',
 };
@@ -167,6 +167,7 @@ const CSS = `
 .ed-pop { position: fixed; z-index: 3000; display: grid; gap: 8px; width: max-content; max-width: min(320px, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--fg); box-shadow: 0 18px 44px rgba(0,0,0,.2); }
 .ed-pop-t { font-size: 12px; font-weight: 600; color: var(--muted); }
 .ed-pop .ed-swatches { max-width: 260px; }
+.ed-reemp-g { width: 270px; max-height: 40vh; overflow-y: auto; } .ed-mini.act { box-shadow: 0 0 0 3px var(--accent); }
 @media (max-width: 900px) {
   #sec-foto { padding: 12px; }
   .ed-app { height: calc(100dvh - 150px); min-height: 520px; }
@@ -178,7 +179,7 @@ const CSS = `
 }
 @media (max-width: 560px) {
   .ed-top { flex-wrap: nowrap; gap: 5px; } .ed-zoom { display: none; } #ed-desc span { display: none; } #ed-desc { padding: 7px 10px; }
-  .ed-nom { flex: 1 1 0; width: 0; font-size: 14px; padding: 7px 4px; } #ed-volver { padding: 7px 9px; }
+  #ed-reemp span { display: none; } .ed-nom { flex: 1 1 0; width: 0; font-size: 14px; padding: 7px 4px; } #ed-volver { padding: 7px 9px; }
   .ed-rail-b { flex: 1 0 46px; font-size: 10px; }
 }
 `;
@@ -255,6 +256,7 @@ function pintarBase(ctx, raiz) {
         <button type="button" class="ed-b ed-ic" id="ed-undo" title="Deshacer (⌘Z)" aria-label="Deshacer">${svg(ICO.deshacer)}</button>
         <button type="button" class="ed-b ed-ic" id="ed-redo" title="Rehacer (⌘⇧Z)" aria-label="Rehacer">${svg(ICO.rehacer)}</button>
         <div class="ed-zoom"><button type="button" class="ed-b ed-ic" id="ed-zm" aria-label="Alejar">${svg(ICO.menos)}</button><button type="button" class="ed-b ed-zv" id="ed-zv" title="Ajustar a la pantalla">100%</button><button type="button" class="ed-b ed-ic" id="ed-zp" aria-label="Acercar">${svg(ICO.mas)}</button></div>
+        <button type="button" class="ed-b" id="ed-reemp" title="Reemplazar la foto original en la propiedad">${svg(ICO.reemp)}<span>Reemplazar en la propiedad</span></button>
         <button type="button" class="ed-b ed-prim" id="ed-desc">${svg(ICO.descargar)}<span>Descargar</span></button>
       </div>
       <div class="ed-ctx" id="ed-ctx"></div>
@@ -290,7 +292,7 @@ function pintarBase(ctx, raiz) {
   }
   function pintarDesdeF() {
     const g = $('#ed-desde-f'), x = props().find((p) => p.id === $('#ed-desde-sel').value); g.innerHTML = '';
-    (x ? x.fotos : []).forEach((f) => { const b = boton('ed-mini', `<img src="${escH(f.url)}" alt="" loading="lazy">`, async () => { const d = await medir(f.url); editarFoto(f.url, d[0], d[1], nomProp(x)); }, 'Editar esta foto'); g.appendChild(b); });
+    (x ? x.fotos : []).forEach((f) => { const b = boton('ed-mini', `<img src="${escH(f.url)}" alt="" loading="lazy">`, async () => { const d = await medir(f.url); editarFoto(f.url, d[0], d[1], nomProp(x), x.id); }, 'Editar esta foto'); g.appendChild(b); });
   }
   $('#ed-desde-sel').addEventListener('change', pintarDesdeF);
   const medir = (url) => new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => ok([1600, 1067]); i.src = url; });
@@ -440,7 +442,7 @@ function pintarBase(ctx, raiz) {
     guardando = true; sucio = false; est('Guardando…');
     const json = JSON.stringify(cv.toJSON(PROPS)), ahora = new Date().toISOString();
     if (json.length > 950000) { ctx.msg('El diseño es demasiado grande para guardarlo. Quita algunos elementos.', true); est('No se pudo guardar'); guardando = false; return; }
-    const d = { nombre: dis.nombre, w: W, h: H, json, mini: miniatura(), actualizado: ahora };
+    const d = { nombre: dis.nombre, w: W, h: H, json, mini: miniatura(), actualizado: ahora }; if (dis.origen) d.origen = dis.origen;
     try {
       if (!dis.id) { const r = ctx.col('disenos').doc(); dis.id = r.id; await r.set({ ...d, creado: ahora }); } else await ctx.col('disenos').doc(dis.id).set(d);
       est(sucio ? 'Sin guardar' : 'Guardado ✓');
@@ -454,10 +456,10 @@ function pintarBase(ctx, raiz) {
   $('#ed-nom').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
   // ───────── Open / new ─────────
-  async function mostrarEditor(nombre, w, h, json, id) {
+  async function mostrarEditor(nombre, w, h, json, id, origen) {
     crearLienzo(); salirModos(); cerrarPop();
     $('#ed-inicio').hidden = true; $('#ed-app').hidden = false;
-    dis = { id: id || null, nombre: nombre || 'Diseño sin título' }; $('#ed-nom').value = dis.nombre;
+    dis = { id: id || null, nombre: nombre || 'Diseño sin título', origen: origen && origen.p && origen.u ? { p: String(origen.p), u: String(origen.u) } : null }; $('#ed-nom').value = dis.nombre;
     W = w; H = h; hist = []; hi = -1; sucio = false; est(id ? 'Guardado ✓' : '');
     cargando = true; cv.discardActiveObject(); cv.clear(); cv.backgroundColor = '#ffffff'; zAuto = true; ajustarZoom();
     if (json) { try { await Promise.all(fuentesDe(json).map(asegurarFuente)); await new Promise((ok) => cv.loadFromJSON(json, ok)); } catch (e) { ctx.msg('No se pudo abrir el diseño completo.', true); } cv.getObjects().forEach((o) => { if (o.type === 'polygon') o.objectCaching = false; if (o.bloq) fijarBloqueo(o, true); }); }
@@ -466,9 +468,9 @@ function pintarBase(ctx, raiz) {
     if (innerWidth <= 900) abrirPanel(null); else if (!panelAct) abrirPanel('plantillas'); else pintarPanel();
   }
   const nuevo = (w, h, n) => mostrarEditor(n, w, h, null, null);
-  const abrir = (d) => mostrarEditor(d.nombre, d.w, d.h, d.json, d.id);
-  async function editarFoto(url, w, h, nombre) {
-    const k = Math.min(1, 2400 / Math.max(w, h)); await mostrarEditor(nombre || 'Foto editada', Math.round(w * k), Math.round(h * k), null, null);
+  const abrir = (d) => mostrarEditor(d.nombre, d.w, d.h, d.json, d.id, d.raw && d.raw.origen);
+  async function editarFoto(url, w, h, nombre, propId) {
+    const k = Math.min(1, 2400 / Math.max(w, h)); await mostrarEditor(nombre || 'Foto editada', Math.round(w * k), Math.round(h * k), null, null, propId ? { p: propId, u: url } : null);
     const img = await imgP(url); if (!img) { ctx.msg('No se pudo abrir la foto.', true); return; }
     cubrir(img, W, H); img.set({ left: 0, top: 0 }); cv.add(img); cv.setActiveObject(img); abrirPanel('ajustes'); tocar();
   }
@@ -1202,6 +1204,31 @@ function pintarBase(ctx, raiz) {
   }
   const nombreArch = (ext) => ((dis && dis.nombre) || 'diseno').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) + '.' + ext;
   async function descargar(tipo, ext) { const b = await exportar(tipo); if (!b) return; const u2 = URL.createObjectURL(b), l = el('a'); l.href = u2; l.download = nombreArch(ext); document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u2), 4000); }
+  // Replace the property's original photo with this design (no download / upload by hand).
+  function origenProbable() {
+    if (dis.origen && props().some((x) => x.id === dis.origen.p)) return dis.origen;
+    const srcs = cv.getObjects().filter((o) => o.type === 'image').map((o) => o.getSrc && o.getSrc());
+    for (const x of props()) for (const f of x.fotos || []) if (srcs.includes(f.url)) return { p: x.id, u: f.url };
+    return null;
+  }
+  $('#ed-reemp').addEventListener('click', () => pop($('#ed-reemp'), (p) => {
+    const ps = props(); p.appendChild(el('b', 'ed-pop-t', 'Reemplazar una foto de la propiedad'));
+    if (!ps.length) { p.appendChild(el('p', 'ed-nota', 'Aún no tienes propiedades.')); return; }
+    let sel = origenProbable() || { p: (ps.find((x) => (x.fotos || []).length) || ps[0]).id, u: '' };
+    const s = el('select', 'ed-sel'); s.innerHTML = ps.map((x) => `<option value="${escH(x.id)}">${escH(nomProp(x))}</option>`).join(''); s.value = sel.p; p.appendChild(s);
+    const g = el('div', 'ed-grid-f ed-reemp-g'), ok = boton('ed-b ed-prim ed-ancho', 'Reemplazar foto', null), nota = el('p', 'ed-nota', 'Toca la foto que quieres cambiar por este diseño. La original se reemplaza en la propiedad (y en la web si está publicada).');
+    const pintar = () => { const x = ps.find((q) => q.id === s.value); g.innerHTML = ''; const fs = (x && x.fotos) || [];
+      if (!fs.some((f) => f.url === sel.u)) sel.u = ''; if (!fs.length) g.appendChild(el('p', 'ed-nota', 'Esta propiedad no tiene fotos.'));
+      fs.forEach((f) => { const b = boton('ed-mini' + (f.url === sel.u ? ' act' : ''), `<img src="${escH(f.url)}" alt="" loading="lazy">`, () => { sel.u = f.url; pintar(); }); g.appendChild(b); }); ok.disabled = !sel.u; };
+    s.addEventListener('change', () => { sel = { p: s.value, u: '' }; pintar(); });
+    ok.addEventListener('click', async () => {
+      const id = sel.p, vieja = sel.u; if (!id || !vieja) return; cerrarPop(); est('Reemplazando la foto…');
+      const b = await exportar('image/jpeg'); if (!b) { est(''); return; }
+      try { const r = await ctx.subir(b, nombreArch('jpg')); await ctx.reemplazarFoto(id, vieja, { url: r.url, ruta: r.ruta }); dis.origen = { p: id, u: r.url }; est('Foto reemplazada ✓'); ctx.msg('Listo: la foto de la propiedad se reemplazó por este diseño.'); sucio = true; guardar(); }
+      catch (e) { est(''); ctx.msg('No se pudo reemplazar la foto. Revisa tu internet e inténtalo otra vez.', true); }
+    });
+    pintar(); p.append(g, nota, ok);
+  }));
   $('#ed-desc').addEventListener('click', () => pop($('#ed-desc'), (p) => {
     p.appendChild(el('b', 'ed-pop-t', 'Descargar'));
     p.appendChild(boton('ed-b ed-ancho ed-izq', 'Imagen JPG <small>para redes</small>', () => { cerrarPop(); descargar('image/jpeg', 'jpg'); }));
