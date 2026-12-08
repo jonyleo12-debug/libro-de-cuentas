@@ -222,6 +222,9 @@ export async function iniciar(ctx, raiz) {
       return muOrig.call(this, opt);
     };
     F.IText.prototype.__edDobleClic = true;
+    // While typing, keep the rotate/resize handles (Fabric hides them by default).
+    const sepOrig = F.IText.prototype._setEditingProps;
+    F.IText.prototype._setEditingProps = function () { sepOrig.call(this); if (!this.bloq) this.hasControls = true; };
     if (matchMedia('(pointer: coarse)').matches) {
       const ic = new Image(); ic.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff" stroke="${SEL}" stroke-width="1.4"/><path d="M12 5.5v13M5.5 12h13M12 5.5 10 7.5M12 5.5l2 2M12 18.5l-2-2M12 18.5l2-2M5.5 12l2-2M5.5 12l2 2M18.5 12l-2-2M18.5 12l-2 2" fill="none" stroke="${SEL}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
       const mover = new F.Control({ x: 0, y: .5, offsetY: 34, cursorStyle: 'move', actionName: 'drag', actionHandler: F.controlsUtils.dragHandler, sizeX: 32, sizeY: 32, touchSizeX: 46, touchSizeY: 46, render: (c, left, top) => { if (ic.complete) c.drawImage(ic, left - 16, top - 16, 32, 32); } });
@@ -353,7 +356,13 @@ function pintarBase(ctx, raiz) {
     };
     ['selection:created', 'selection:updated'].forEach((ev) => cv.on(ev, sinBloqueadas));
     cv.on('path:created', (e) => { if (modo === 'dibujo' && dib && e.path) { e.path.set({ strokeLineCap: 'round', strokeLineJoin: 'round' }); dib.paths.push(e.path); } });
-    cv.on('text:editing:entered', () => pintarCtx()); cv.on('text:editing:exited', () => { pintarCtx(); tocar(); });
+    cv.on('text:editing:entered', () => pintarCtx());
+    // Press and hold (0.35 s) on a text being typed: it leaves typing mode and follows the pointer.
+    let tSost = null, pSost = null;
+    cv.on('mouse:down', (e) => { clearTimeout(tSost); const o = e.target; if (!o || !o.isEditing || o.bloq || o.__corner) return; pSost = cv.getPointer(e.e, true);
+      tSost = setTimeout(() => { if (!o.isEditing || !cv._currentTransform || cv._currentTransform.target !== o) return; o.exitEditing(); o.selected = true; cv.setCursor('move'); cv.requestRenderAll(); }, 350); });
+    cv.on('mouse:move', (e) => { if (tSost && pSost) { const q = cv.getPointer(e.e, true); if (Math.hypot(q.x - pSost.x, q.y - pSost.y) > 6) { clearTimeout(tSost); tSost = null; } } });
+    cv.on('mouse:up', () => { clearTimeout(tSost); tSost = null; }); cv.on('text:editing:exited', () => { pintarCtx(); tocar(); });
     ['selection:created', 'selection:updated', 'selection:cleared'].forEach((ev) => cv.on(ev, () => { if (modo === 'puntos' && dib && cv.getActiveObject() !== dib.obj) salirPuntos(); pintarCtx(); if (panelAct === 'ajustes' || panelAct === 'fotos') pintarPanel(); else refrescarCapas(); }));
     cv.on('object:moving', (e) => { if (rec && e.target === rec.marco) { limitarRecorte(); return; } ajustarGuias(e.target); });
     cv.on('object:scaling', (e) => { if (rec && e.target === rec.marco) limitarRecorte(); });
