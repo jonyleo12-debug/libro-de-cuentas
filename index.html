@@ -2947,20 +2947,22 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const cargarFuente = () => fuenteOk || (fuenteOk = (async () => {
       if (!document.querySelector('link[data-montserrat]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.montserrat = '1'; l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap'; document.head.appendChild(l); await new Promise((ok) => { l.onload = ok; l.onerror = ok; setTimeout(ok, 4000); }); }
       try { await Promise.all(['700 100px Montserrat', '600 30px Montserrat'].map((f) => document.fonts.load(f))); } catch (e) {} })());
-    async function portadaRedes(x) {
+    async function portadaRedes(x, op = {}) {
+      const conNom = op.nombre !== false, conDat = op.datos !== false;
       const url = ((x.fotos || []).find((f) => f && f.url) || {}).url; if (!url) return null;
       await cargarFuente();
       const b = await (await fetch(url)).blob(); const im = await createImageBitmap(b);
       const lim = Math.min(1, 2160 / Math.max(im.width, im.height)), W = Math.round(im.width * lim), H = Math.round(im.height * lim), S = Math.min(W, H) / 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const g2 = c.getContext('2d');
       const k = Math.max(W / im.width, H / im.height), iw = im.width * k, ih = im.height * k; g2.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih);
-      const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(7,10,24,.62)'); gr.addColorStop(.35, 'rgba(7,10,24,0)'); gr.addColorStop(.55, 'rgba(7,10,24,0)'); gr.addColorStop(1, 'rgba(7,10,24,.88)'); g2.fillStyle = gr; g2.fillRect(0, 0, W, H);
+      const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, `rgba(7,10,24,${conNom ? .62 : 0})`); gr.addColorStop(.35, 'rgba(7,10,24,0)'); gr.addColorStop(.55, 'rgba(7,10,24,0)'); gr.addColorStop(1, `rgba(7,10,24,${conDat ? .88 : 0})`); g2.fillStyle = gr; g2.fillRect(0, 0, W, H);
       const F = '"Montserrat", system-ui, sans-serif', M = Math.round(64 * S), px = (n) => Math.round(n * S); g2.fillStyle = '#fff'; g2.textBaseline = 'alphabetic';
       const tit = String(x.nombre || x.tipo || 'Propiedad').toUpperCase(); let fs = px(118), lineas;
       const partir = (t, ancho) => { const ps = t.split(/\s+/), out = []; let l = ''; ps.forEach((w) => { const prueba = l ? l + ' ' + w : w; if (g2.measureText(prueba).width > ancho && l) { out.push(l); l = w; } else l = prueba; }); if (l) out.push(l); return out; };
       if ('letterSpacing' in g2) g2.letterSpacing = px(-2) + 'px';
       for (; fs >= px(56); fs -= Math.max(1, px(4))) { g2.font = `700 ${fs}px ${F}`; lineas = partir(tit, W - M * 2); if (lineas.length <= 3 && lineas.every((l) => g2.measureText(l).width <= W - M * 2)) break; }
       if (lineas.length > 4) { lineas = lineas.slice(0, 4); lineas[3] += '…'; }
-      g2.shadowColor = 'rgba(0,0,0,.35)'; g2.shadowBlur = px(18); lineas.forEach((l, i) => g2.fillText(l, M, M + fs * .82 + i * fs * .92)); g2.shadowBlur = 0;
+      g2.shadowColor = 'rgba(0,0,0,.35)'; g2.shadowBlur = px(18); if (conNom) lineas.forEach((l, i) => g2.fillText(l, M, M + fs * .82 + i * fs * .92)); g2.shadowBlur = 0;
+      if (!conDat) { if ('letterSpacing' in g2) g2.letterSpacing = '0px'; return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .9)); }
       const tipo = x.nombre && x.tipo && x.nombre.trim().toLowerCase() !== String(x.tipo).toLowerCase() ? x.tipo : '';
       const lug = [tipo, x.dir || 'Puyo, Pastaza'].filter(Boolean).join(' · ').toUpperCase();
       const precio = Number(x.precio) ? new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(Number(x.precio)) : '';
@@ -3019,7 +3021,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         <p class="sub" style="margin:0">Revisa el texto antes de publicar.</p>
         <div class="redes-chk redes-que"><b>Qué publicar:</b>
           <label class="check"><input type="checkbox" value="fotos" ${fotos.length ? 'checked' : 'disabled'}> ${fotos.length ? fotos.length + ' foto' + (fotos.length === 1 ? '' : 's') : 'Sin fotos'}</label>
-          ${fotos.length ? '<label class="check"><input type="checkbox" class="redes-port-chk" checked> Primera foto con nombre y precio</label>' : ''}
+          ${fotos.length ? '<label class="check"><input type="checkbox" class="redes-port-chk" checked> Nombre en la primera foto</label><label class="check"><input type="checkbox" class="redes-dp-chk" checked> Dirección y precio</label>' : ''}
           <label class="check"><input type="checkbox" value="video" ${vid ? 'checked' : 'disabled'}> ${vid ? 'Video' : 'Sin video'}</label>
           ${vid ? '<small>El video sale como publicación aparte (Reel en Instagram).</small>' : ''}</div>
         ${fotos.length ? '<div class="redes-port"><span class="redes-port-msg">Preparando la portada…</span></div>' : ''}
@@ -3036,10 +3038,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const msg = (t, e) => { const m = d.querySelector('.redes-msg'); m.textContent = t; m.classList.toggle('err', !!e); };
       let portBlob = null, portUrl = '', vistaUrl = '';
       const cerrar = () => { d.close(); d.remove(); if (vistaUrl) URL.revokeObjectURL(vistaUrl); };
-      const pc = d.querySelector('.redes-port'), pchk = d.querySelector('.redes-port-chk');
-      if (pc) portadaRedes(x).then((bl) => { portBlob = bl; if (!bl) throw new Error(); vistaUrl = URL.createObjectURL(bl); pc.innerHTML = `<img src="${vistaUrl}" alt="Portada para redes">`; })
-        .catch(() => { portBlob = null; if (pchk) { pchk.checked = false; pchk.disabled = true; } pc.innerHTML = '<span class="redes-port-msg">No pude preparar la portada; se publicará la foto original.</span>'; });
-      if (pchk) pchk.addEventListener('change', () => { if (pc) pc.hidden = !pchk.checked; });
+      const pc = d.querySelector('.redes-port'), nchk = d.querySelector('.redes-port-chk'), dchk = d.querySelector('.redes-dp-chk');
+      // pchk stands for "use the edited first photo": on when the name or the address+price box is ticked.
+      const pchk = nchk ? { get checked() { return nchk.checked || dchk.checked; } } : null;
+      let nPort = 0;
+      const prepararPortada = () => { if (!pc) return; const n = ++nPort; portBlob = null; portUrl = ''; pc.hidden = !pchk.checked; if (!pchk.checked) return;
+        portadaRedes(x, { nombre: nchk.checked, datos: dchk.checked }).then((bl) => { if (n !== nPort) return; portBlob = bl; if (!bl) throw new Error(); if (vistaUrl) URL.revokeObjectURL(vistaUrl); vistaUrl = URL.createObjectURL(bl); pc.innerHTML = `<img src="${vistaUrl}" alt="Portada para redes">`; })
+          .catch(() => { if (n !== nPort) return; portBlob = null; nchk.checked = dchk.checked = false; nchk.disabled = dchk.disabled = true; pc.innerHTML = '<span class="redes-port-msg">No pude preparar la portada; se publicará la foto original.</span>'; }); };
+      prepararPortada(); if (nchk) { nchk.addEventListener('change', prepararPortada); dchk.addEventListener('change', prepararPortada); }
       const fotosFinal = async () => { if (!(pchk && pchk.checked && portBlob)) return fotos; if (!portUrl) { msg('Subiendo la portada…'); portUrl = await subirPortada(x, portBlob); } return [portUrl, ...fotos.slice(1)]; };
       d.querySelector('.redes-no').addEventListener('click', cerrar); d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar(); });
       d.querySelector('.redes-tt').addEventListener('click', async () => { const r = await compartirTikTok(x, txt.value, msg, pchk && pchk.checked ? portBlob : null); if (r === 'abierto') msg('Copié el texto. Se abrió TikTok: sube ' + (vid ? 'el video' : 'las fotos') + ' y pega el texto.'); else if (r) msg('Listo, elige TikTok en el menú para compartir.'); });
