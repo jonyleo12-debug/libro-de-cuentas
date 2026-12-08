@@ -168,6 +168,8 @@ const CSS = `
 .ed-pop-t { font-size: 12px; font-weight: 600; color: var(--muted); }
 .ed-pop .ed-swatches { max-width: 260px; }
 .ed-reemp-g { width: 270px; max-height: 40vh; overflow-y: auto; } .ed-mini.act { box-shadow: 0 0 0 3px var(--accent); }
+.ed-reemp-g.ed-aj-g { max-height: 26vh; } .ed-mini { position: relative; } .ed-mini.chk::after { content: '✓'; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 11px/18px system-ui; text-align: center; } .ed-mini.nochk img { opacity: .45; }
+.ed-aj-sep { border: 0; border-top: 1px solid #e2e5ea; margin: 12px 0 8px; } .ed-aj-res { font-size: 12px; color: #667; margin: 2px 0 6px; } .ed-aj-fila { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; } .ed-aj-fila button { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: 12px; padding: 2px 0; }
 @media (max-width: 900px) {
   #sec-foto { padding: 12px; }
   .ed-app { height: calc(100dvh - 150px); min-height: 520px; }
@@ -1228,8 +1230,58 @@ function pintarBase(ctx, raiz) {
       try { const r = await ctx.subir(b, nombreArch('jpg')); await ctx.reemplazarFoto(id, vieja, { url: r.url, ruta: r.ruta }); dis.origen = { p: id, u: r.url }; est('Foto reemplazada ✓'); ctx.msg('Listo: la foto de la propiedad se reemplazó por este diseño.'); sucio = true; guardar(); }
       catch (e) { est(''); ctx.msg('No se pudo reemplazar la foto. Revisa tu internet e inténtalo otra vez.', true); }
     });
-    pintar(); p.append(g, nota, ok);
+    // Apply the same color adjustments as the main (edited) photo to the property's other photos.
+    const aj = ajustesPrincipal(), sep = el('hr', 'ed-aj-sep'), ta = el('b', 'ed-pop-t', 'Aplicar ajustes de color a las demás fotos'), caja = el('div');
+    const pintarAj = () => { caja.innerHTML = ''; const x = ps.find((q) => q.id === s.value), fs = ((x && x.fotos) || []).filter((f) => f && f.url && f.url !== sel.u && f.url !== (dis.origen && dis.origen.u));
+      if (!aj) { caja.appendChild(el('p', 'ed-nota', 'La foto principal no tiene ajustes de color todavía. Ajústala en <b>Ajustes</b> (brillo, contraste, filtros…) y vuelve aquí.')); return; }
+      caja.appendChild(el('p', 'ed-aj-res', 'Mismos ajustes que la foto principal: ' + escH(resumenAj(aj))));
+      if (!fs.length) { caja.appendChild(el('p', 'ed-nota', 'No hay otras fotos en esta propiedad.')); return; }
+      const marc = new Set(fs.map((f) => f.url)), ga = el('div', 'ed-grid-f ed-reemp-g ed-aj-g'), fila = el('div', 'ed-aj-fila'), cnt = el('span'), tog = boton('', '', null), ap = boton('ed-b ed-prim ed-ancho', '', null);
+      const refr = () => { [...ga.children].forEach((b) => { const on = marc.has(b.dataset.u); b.classList.toggle('chk', on); b.classList.toggle('nochk', !on); }); cnt.textContent = marc.size + ' de ' + fs.length + ' seleccionadas'; tog.textContent = marc.size === fs.length ? 'Quitar todas' : 'Seleccionar todas'; ap.textContent = marc.size ? `Aplicar a ${marc.size} foto${marc.size > 1 ? 's' : ''}` : 'Elige las fotos'; ap.disabled = !marc.size; };
+      fs.forEach((f) => { const b = boton('ed-mini', `<img src="${escH(f.url)}" alt="" loading="lazy">`, () => { marc.has(f.url) ? marc.delete(f.url) : marc.add(f.url); refr(); }); b.dataset.u = f.url; ga.appendChild(b); });
+      tog.addEventListener('click', () => { if (marc.size === fs.length) marc.clear(); else fs.forEach((f) => marc.add(f.url)); refr(); });
+      ap.addEventListener('click', () => { const id = s.value, urls = fs.map((f) => f.url).filter((u2) => marc.has(u2)); cerrarPop(); aplicarAjustesA(id, urls, aj); });
+      fila.append(cnt, tog); caja.append(fila, ga, el('p', 'ed-nota', 'Se aplican el brillo, contraste, color y filtros. Las fotos originales se cambian en la propiedad (y en la web si está publicada).'), ap); refr(); };
+    s.addEventListener('change', pintarAj); g.addEventListener('click', () => setTimeout(pintarAj, 0));
+    pintar(); p.append(g, nota, ok, sep, ta, caja); pintarAj();
   }));
+  // Adjustments of the main photo: the selected image, else the biggest image on the page that has adjustments.
+  function ajustesPrincipal() {
+    const vacio = (a) => !a || !Object.keys(a).some((k) => a[k]), act = cv.getActiveObject();
+    if (act && act.type === 'image' && !vacio(act.ajustes)) return { ...act.ajustes };
+    const ims = cv.getObjects().filter((o) => o.type === 'image' && !vacio(o.ajustes)).sort((a, b) => b.getScaledWidth() * b.getScaledHeight() - a.getScaledWidth() * a.getScaledHeight());
+    return ims.length ? { ...ims[0].ajustes } : null;
+  }
+  function resumenAj(a) {
+    const n = Object.fromEntries(AJ.map(([k, t]) => [k, t])), out = [];
+    const f = FILTROS.find(([, v]) => Object.keys(v).length && Object.keys({ ...v, ...a }).every((k) => (v[k] || 0) === (a[k] || 0)));
+    if (f) return f[0].replace(/^\W+\s*/, '');
+    AJ.forEach(([k]) => { if (a[k]) out.push(n[k] + ' ' + (a[k] > 0 ? '+' : '') + a[k]); });
+    if (a.bn) out.push('Blanco y negro'); if (a.sepia) out.push('Sepia');
+    return out.join(', ');
+  }
+  // Load a photo, apply the filters at up to 2048 px (WebGL texture limit), export JPEG.
+  async function fotoConAjustes(url, a) {
+    const im0 = await imgP(url); if (!im0) throw new Error('carga');
+    const el0 = im0.getElement(), w0 = el0.naturalWidth || el0.width, h0 = el0.naturalHeight || el0.height, k = Math.min(1, 2048 / Math.max(w0, h0));
+    const c0 = document.createElement('canvas'); c0.width = Math.round(w0 * k); c0.height = Math.round(h0 * k); c0.getContext('2d').drawImage(el0, 0, 0, c0.width, c0.height);
+    const im = new F.Image(c0); im.filters = filtrosDe(a); im.applyFilters();
+    const fuera = im.getElement(), c1 = document.createElement('canvas'); c1.width = c0.width; c1.height = c0.height; c1.getContext('2d').drawImage(fuera, 0, 0, c1.width, c1.height);
+    const b = await new Promise((ok) => c1.toBlob(ok, 'image/jpeg', .92)); if (!b) throw new Error('blob'); return b;
+  }
+  async function aplicarAjustesA(id, urls, a) {
+    const cambios = []; let mal = 0;
+    for (let i = 0; i < urls.length; i++) {
+      est(`Aplicando ajustes… ${i + 1} de ${urls.length}`);
+      try { const b = await fotoConAjustes(urls[i], a), r = await ctx.subir(b, nombreArch('jpg').replace(/\.jpg$/, `-color-${i + 1}.jpg`)); cambios.push({ vieja: urls[i], f: { url: r.url, ruta: r.ruta } }); } catch (e) { mal++; }
+    }
+    try {
+      if (cambios.length) { if (ctx.reemplazarFotos) await ctx.reemplazarFotos(id, cambios); else for (const c of cambios) await ctx.reemplazarFoto(id, c.vieja, c.f); }
+      est(cambios.length ? 'Ajustes aplicados ✓' : '');
+      if (!mal) ctx.msg(`Listo: se aplicaron los ajustes de color a ${cambios.length} foto${cambios.length > 1 ? 's' : ''} de la propiedad.`);
+      else ctx.msg(`Se aplicaron a ${cambios.length} foto${cambios.length === 1 ? '' : 's'}; ${mal} no se pudo${mal > 1 ? 'eron' : ''} procesar.`, true);
+    } catch (e) { est(''); ctx.msg('No se pudieron guardar las fotos en la propiedad. Revisa tu internet e inténtalo otra vez.', true); }
+  }
   $('#ed-desc').addEventListener('click', () => pop($('#ed-desc'), (p) => {
     p.appendChild(el('b', 'ed-pop-t', 'Descargar'));
     p.appendChild(boton('ed-b ed-ancho ed-izq', 'Imagen JPG <small>para redes</small>', () => { cerrarPop(); descargar('image/jpeg', 'jpg'); }));

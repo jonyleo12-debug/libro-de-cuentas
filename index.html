@@ -8225,6 +8225,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       }),
       agregarFoto: (id, f) => col('lugares').doc(id).update({ fotos: arrayUnion(f) }),
       reemplazarFoto: async (id, vieja, f) => { const x = lugares.find((l) => l.id === id), fotos = ((x && x.fotos) || []).slice(), i = fotos.findIndex((q) => q && q.url === vieja); if (i < 0) throw new Error('foto'); fotos[i] = { ...fotos[i], url: f.url, ruta: f.ruta }; await col('lugares').doc(id).update({ fotos }); },
+      reemplazarFotos: async (id, cambios) => { const x = lugares.find((l) => l.id === id), fotos = ((x && x.fotos) || []).slice(); cambios.forEach((c) => { const i = fotos.findIndex((q) => q && q.url === c.vieja); if (i >= 0) fotos[i] = { ...fotos[i], url: c.f.url, ruta: c.f.ruta }; }); await col('lugares').doc(id).update({ fotos }); },
       msg: (t, err) => setMsg(t, err),
       aviso: (t) => avisoDeshacer(t),
     };
@@ -8232,7 +8233,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (edCargado || document.body.dataset.vista !== 'foto' || !yoUid) return; edCargado = true;
       const sec = document.getElementById('sec-foto');
       if (invitado) { sec.innerHTML = '<p class="sub">Solo el dueño de la cuenta puede usar Edición de fotografías.</p>'; return; }
-      import('./editor.js?v=8').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
+      import('./editor.js?v=9').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
     };
     new MutationObserver(abrirEd).observe(document.body, { attributes: true, attributeFilter: ['data-vista', 'class'] });
     setTimeout(abrirEd, 0); const tEd = setInterval(() => { if (edCargado) clearInterval(tEd); else abrirEd(); }, 1500);
