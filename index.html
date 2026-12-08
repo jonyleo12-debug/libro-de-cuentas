@@ -3134,10 +3134,16 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   const WEB_SITIO = 'beltran';
   const enWeb = (x) => x.web && !x.archivada && x.estado !== 'Captacion';
   const pubHecho = new Map();
+  // Lots for the website: the cut lines and one label per lot (name, m², center).
+  function lotesWeb(x) {
+    if (!x.lotes || (x.poligono || []).length < 3) return { lotes: [], cortes: [] };
+    const r6 = (v) => Math.round(v * 1e7) / 1e7, { partes, lineas } = partesLotes(x.poligono, x.lotes);
+    return { lotes: partes.map((q, i) => q && { n: 'Lote ' + (i + 1), m2: Math.round(q.area), lat: r6(q.centro[0]), lng: r6(q.centro[1]) }).filter(Boolean), cortes: lineas.filter(Boolean).map((l) => ({ a: { lat: r6(l.a[0]), lng: r6(l.a[1]) }, b: { lat: r6(l.b[0]), lng: r6(l.b[1]) } })) };
+  }
   function datosWeb(x) {
     return { owner: yoUid, nombre: x.nombre || '', tipo: x.tipo || 'Casa', op: 'Venta', estado: x.estado || 'Disponible', precio: Number(x.precio) || 0, hab: Number(x.hab) || 0, banos: Number(x.banos) || 0, parq: Number(x.parq) || 0, area: Number(x.area) || 0,
       servicios: x.servicios || [], desc: x.desc || '', dir: x.dir || '', lat: tieneUbic(x) ? Number(x.lat) : null, lng: tieneUbic(x) ? Number(x.lng) : null,
-      fotos: (x.fotos || []).map((f) => f.url).filter(Boolean), videos: (x.videos || []).map((f) => f.url).filter(Boolean).slice(0, 1), videosHls: (x.videos || []).filter((f) => f.url && /^users\/[^/]+\/propiedades\/vid-/.test(f.ruta || '')).slice(0, 1).map((f) => { const [, uid, , nom] = f.ruta.split('/'); return `https://firebasestorage.googleapis.com/v0/b/${firebaseConfig.storageBucket}/o/${encodeURIComponent(`publico-videos/${uid}/${nom.replace(/\.[^.]+$/, '')}/master.m3u8`)}?alt=media`; }), poligono: (x.poligono || []).map(([lat, lng]) => ({ lat, lng })), orden: x.orden == null ? null : x.orden, promo: x.promo || '', creado: x.creado || '', ambientes: (x.ambientes || []).map((a) => ({ nombre: a.nombre, m2: Number(a.m2) || 0 })),
+      fotos: (x.fotos || []).map((f) => f.url).filter(Boolean), videos: (x.videos || []).map((f) => f.url).filter(Boolean).slice(0, 1), videosHls: (x.videos || []).filter((f) => f.url && /^users\/[^/]+\/propiedades\/vid-/.test(f.ruta || '')).slice(0, 1).map((f) => { const [, uid, , nom] = f.ruta.split('/'); return `https://firebasestorage.googleapis.com/v0/b/${firebaseConfig.storageBucket}/o/${encodeURIComponent(`publico-videos/${uid}/${nom.replace(/\.[^.]+$/, '')}/master.m3u8`)}?alt=media`; }), poligono: (x.poligono || []).map(([lat, lng]) => ({ lat, lng })), ...lotesWeb(x), orden: x.orden == null ? null : x.orden, promo: x.promo || '', creado: x.creado || '', ambientes: (x.ambientes || []).map((a) => ({ nombre: a.nombre, m2: Number(a.m2) || 0 })),
       recorrido: (x.recorrido || []).filter((e) => e && e.url && e.id).map((e) => ({ id: e.id, nombre: e.nombre || '', url: e.url, mini: e.mini || '', flechas: (e.flechas || []).map((f) => ({ p: Number(f.p) || 0, y: Number(f.y) || 0, a: f.a || '' })), figuras: (e.figuras || []).map((f) => ({ t: f.t || 'circulo', p: Number(f.p) || 0, y: Number(f.y) || 0, c: f.c || '#161c35', s: Number(f.s) || 120, r: Number(f.r) || 0, ...(f.t === 'img' ? { url: f.url || '', ar: Number(f.ar) || 1 } : {}) })) })) };
   }
   function sincronizarWeb() {
