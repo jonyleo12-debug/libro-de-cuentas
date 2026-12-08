@@ -993,6 +993,11 @@ function pintarBase(ctx, raiz) {
     const r = ancla.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + 'px';
     p.style.top = (r.bottom + p.offsetHeight + 8 > innerHeight ? Math.max(8, r.top - p.offsetHeight - 6) : r.bottom + 6) + 'px';
   }
+  // Clicking anywhere outside the editor (menu, page, other sections) clears the selection and leaves text typing.
+  document.addEventListener('pointerdown', (e) => {
+    if (!cv || $('#ed-app').hidden || modo || e.target.closest('#ed-app, .ed-pop, dialog')) return;
+    const a = cv.getActiveObject(); if (!a) return; if (a.isEditing) a.exitEditing(); cv.discardActiveObject(); cv.requestRenderAll();
+  }, true);
   document.addEventListener('pointerdown', (e) => { if (popEl && !popEl.contains(e.target) && !(popAncla && popAncla.contains(e.target))) cerrarPop(); }, true);
   function cambiar(o, p, sinHist) { o.set(p); if (o.type === 'textbox' && ('fontFamily' in p || 'fontSize' in p || 'charSpacing' in p || 'fontWeight' in p || 'lineHeight' in p || 'text' in p)) o.initDimensions(); o.setCoords(); o.dirty = true; cv.requestRenderAll(); if (!sinHist) tocar(); }
   function paleta(p, valor, alCambiar, conNada) {
