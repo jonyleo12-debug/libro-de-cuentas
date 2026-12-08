@@ -1257,7 +1257,7 @@ button.prop-op:hover { filter: brightness(1.08); }
 .rec-fig-f.t-img img { object-fit: contain; }
 .mapa-box.con-rec .mapa-ctrl, .mapa-box.con-rec .mapa-dib { display: none; }
 .prop-dib.tiene { color: var(--accent); } .prop-dib.activo.tiene { color: #fff; }
-#mapa.dibujando .prop-pill, #mapa.marcando .prop-pill, #mapa.dibujando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona), #mapa.marcando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona) { pointer-events: none; }
+#mapa.dibujando .prop-pill, #mapa.marcando .prop-pill, #mapa.dibujando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona):not(.lote-h), #mapa.marcando .leaflet-interactive:not(.dib-vert):not(.dib-mover):not(.dib-zona):not(.lote-h) { pointer-events: none; }
 .mapa-dib input[type=text] { flex: 1 1 180px; min-width: 0; font: 13.5px var(--font-body); padding: 6px 12px; border-radius: 999px; text-transform: none; letter-spacing: 0; }
 .zona-c { border-color: #b08a4e !important; }
 .flujo { display: inline-flex; align-items: center; gap: 4px; background: #e6e7ea; border-radius: 999px; padding: 3px; }
@@ -1356,6 +1356,9 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 .dib-giro { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 180px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink); }
 .dib-giro input { flex: 1; min-width: 80px; accent-color: var(--accent); box-shadow: none; padding: 0; }
 .dib-m2 { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink); }
+.dib-lot-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .dib-lot-ctl[hidden] { display: none; } #dib-lot-n { width: 4.5em; } .dib-lot-txt { font-size: 12.5px; }
+.lote-gl { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 2px #000; } .lote-lbl { background: none; border: 0; } .lote-lbl b { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; padding: 3px 7px; border-radius: 8px; background: rgba(15,20,35,.7); color: #fff; font: 700 11px/1.15 var(--font-body); text-align: center; pointer-events: none; } .lote-lbl small { display: block; font-weight: 500; font-size: 10.5px; opacity: .9; } .leaflet-marker-icon.lote-lbl { pointer-events: none !important; }
+.lote-h { background: #fff; border: 2px solid var(--accent); border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: grab; }
 .dib-m2 input { width: 7.5em; padding: 6px 8px; font-variant-numeric: tabular-nums; }
 .dib-giro span { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .mapa-dib .ghost, .mapa-dib .btn { padding: 6px 12px; font-size: 13px; width: auto; }
@@ -2072,7 +2075,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
     <p class="mapa-aviso" id="mapa-aviso" role="status" hidden></p>
     <div class="prop-cuerpo">
       <ul class="prop-lista" id="prop-lista" aria-label="Propiedades"></ul>
-      <div class="mapa-box"><div id="mapa" class="mapa-lf" aria-label="Mapa de Puyo, Pastaza"></div><div class="rec-box" id="rec-box" hidden><div class="rec-cab"><b id="rec-tit">Recorrido 360°</b><span class="rec-est" id="rec-est"></span><button type="button" class="rec-b rec-modo" data-m="flecha" hidden>Flechas</button><button type="button" class="rec-b rec-modo" data-m="figura" hidden>Figuras</button><button type="button" class="rec-b rec-modo" data-m="imagen" hidden>Imágenes</button><input type="file" id="rec-img-file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="rec-b" id="rec-subir">+ Fotos 360°</button><button type="button" class="rec-b rec-x" id="rec-cerrar" aria-label="Cerrar recorrido">×</button></div><div class="rec-vista" id="rec-vista"></div><div class="rec-vacio" id="rec-vacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M12 4.5 6 8v7l6 3.5 6-3.5V8z M6 8l6 3.5L18 8 M12 11.5v7"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M20.5 9.5c1.6 1 2.3 2 2 3.2-.6 2.4-5.6 4.2-11 4.1M3.5 9.5c-1.6 1-2.3 2-2 3.2.4 1.5 2.7 2.8 6 3.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m9.5 15.2 2 1.6-1.8 1.8"/></svg><b>Crea el recorrido 360°</b><span>Arrastra aquí o sube una foto 360° de cada ambiente (sala, cocina, dormitorios…). Luego pon flechas para pasar de uno a otro.</span><button type="button" class="btn" id="rec-subir2">Subir fotos 360°</button></div><div class="rec-tira" id="rec-tira"></div><input type="file" id="rec-file" accept="image/jpeg,image/png,image/webp" multiple hidden></div><div class="mapa-dib" id="mapa-dib" hidden><div class="dib-fila"><b id="dib-tit">Dibujar terreno</b><input type="text" id="dib-nom" maxlength="60" placeholder="Nombre (opcional), ej.: Barrio Obrero" aria-label="Nombre de la zona" hidden></div><div class="dib-fila dib-usr-f" id="dib-usr-f" hidden><label class="dib-usr-l">Usuario<select id="dib-usr" aria-label="Usuario encargado de la zona"></select></label><i class="dib-usr-c" id="dib-usr-c"></i></div><div class="dib-fila"><span id="dib-txt">Toca el mapa para marcar cada esquina del terreno.</span></div><div class="dib-fila"><label class="dib-giro">Girar<input type="range" id="dib-giro" min="-180" max="180" step="1" value="0"><span id="dib-grados">0°</span></label><label class="dib-m2" id="dib-m2-l">Medida<input type="number" id="dib-m2" min="1" step="any" inputmode="decimal" aria-label="Metros cuadrados del terreno"><span>m²</span></label><button type="button" class="ghost" id="dib-undo">Deshacer</button><button type="button" class="ghost" id="dib-borrar">Borrar</button><button type="button" class="ghost" id="dib-cancel">Cancelar</button><button type="button" class="btn" id="dib-ok">Guardar</button></div></div><div class="mapa-ctrl" id="mapa-ctrl"><select id="mapa-estilo" aria-label="Estilo del mapa"></select><button type="button" class="ghost" id="mapa-gkey-quitar" title="Quitar la clave de Google Maps" hidden>Quitar clave</button></div></div>
+      <div class="mapa-box"><div id="mapa" class="mapa-lf" aria-label="Mapa de Puyo, Pastaza"></div><div class="rec-box" id="rec-box" hidden><div class="rec-cab"><b id="rec-tit">Recorrido 360°</b><span class="rec-est" id="rec-est"></span><button type="button" class="rec-b rec-modo" data-m="flecha" hidden>Flechas</button><button type="button" class="rec-b rec-modo" data-m="figura" hidden>Figuras</button><button type="button" class="rec-b rec-modo" data-m="imagen" hidden>Imágenes</button><input type="file" id="rec-img-file" accept="image/png,image/jpeg,image/webp" hidden><button type="button" class="rec-b" id="rec-subir">+ Fotos 360°</button><button type="button" class="rec-b rec-x" id="rec-cerrar" aria-label="Cerrar recorrido">×</button></div><div class="rec-vista" id="rec-vista"></div><div class="rec-vacio" id="rec-vacio"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M12 4.5 6 8v7l6 3.5 6-3.5V8z M6 8l6 3.5L18 8 M12 11.5v7"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M20.5 9.5c1.6 1 2.3 2 2 3.2-.6 2.4-5.6 4.2-11 4.1M3.5 9.5c-1.6 1-2.3 2-2 3.2.4 1.5 2.7 2.8 6 3.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m9.5 15.2 2 1.6-1.8 1.8"/></svg><b>Crea el recorrido 360°</b><span>Arrastra aquí o sube una foto 360° de cada ambiente (sala, cocina, dormitorios…). Luego pon flechas para pasar de uno a otro.</span><button type="button" class="btn" id="rec-subir2">Subir fotos 360°</button></div><div class="rec-tira" id="rec-tira"></div><input type="file" id="rec-file" accept="image/jpeg,image/png,image/webp" multiple hidden></div><div class="mapa-dib" id="mapa-dib" hidden><div class="dib-fila"><b id="dib-tit">Dibujar terreno</b><input type="text" id="dib-nom" maxlength="60" placeholder="Nombre (opcional), ej.: Barrio Obrero" aria-label="Nombre de la zona" hidden></div><div class="dib-fila dib-usr-f" id="dib-usr-f" hidden><label class="dib-usr-l">Usuario<select id="dib-usr" aria-label="Usuario encargado de la zona"></select></label><i class="dib-usr-c" id="dib-usr-c"></i></div><div class="dib-fila"><span id="dib-txt">Toca el mapa para marcar cada esquina del terreno.</span></div><div class="dib-fila"><label class="dib-giro">Girar<input type="range" id="dib-giro" min="-180" max="180" step="1" value="0"><span id="dib-grados">0°</span></label><label class="dib-m2" id="dib-m2-l">Medida<input type="number" id="dib-m2" min="1" step="any" inputmode="decimal" aria-label="Metros cuadrados del terreno"><span>m²</span></label><button type="button" class="ghost" id="dib-undo">Deshacer</button><button type="button" class="ghost" id="dib-borrar">Borrar</button><button type="button" class="ghost" id="dib-cancel">Cancelar</button><button type="button" class="btn" id="dib-ok">Guardar</button></div><div class="dib-fila dib-lot-f" id="dib-lot-f" hidden><button type="button" class="ghost" id="dib-sub">Subdividir en lotes</button><span class="dib-lot-ctl" id="dib-lot-ctl" hidden><label class="dib-m2">Lotes<input type="number" id="dib-lot-n" min="2" max="30" step="1" inputmode="numeric" aria-label="Número de lotes"></label><button type="button" class="ghost" id="dib-lot-ig" title="Dividir en lotes del mismo tamaño">Iguales</button><button type="button" class="ghost" id="dib-lot-dir" title="Cambiar la dirección de los cortes">Girar cortes</button><button type="button" class="ghost" id="dib-lot-x">Quitar lotes</button></span><span class="dib-lot-txt" id="dib-lot-txt"></span></div></div><div class="mapa-ctrl" id="mapa-ctrl"><select id="mapa-estilo" aria-label="Estilo del mapa"></select><button type="button" class="ghost" id="mapa-gkey-quitar" title="Quitar la clave de Google Maps" hidden>Quitar clave</button></div></div>
     </div>
   </section>
 
@@ -3747,10 +3750,10 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const vs = visibles().filter((x) => x.poligono.length > 2 && !(dibujo && dibujo.id === x.id));
     if (motor === 'g' && mapaG) {
       polysG.forEach((p) => p.setMap(null)); polysG = [];
-      vs.forEach((x) => { const c = colorPoli(x); const pg = new google.maps.Polygon({ paths: x.poligono.map(([lat, lng]) => ({ lat, lng })), strokeColor: c, strokeWeight: 2, strokeOpacity: .9, fillColor: c, fillOpacity: .35, clickable: false, zIndex: 1 }); pg.setMap(mapaG); polysG.push(pg); });
+      vs.forEach((x) => { const c = colorPoli(x); const pg = new google.maps.Polygon({ paths: x.poligono.map(([lat, lng]) => ({ lat, lng })), strokeColor: c, strokeWeight: 2, strokeOpacity: .9, fillColor: c, fillOpacity: .35, clickable: false, zIndex: 1 }); pg.setMap(mapaG); polysG.push(pg); lineasLotesMapa(x); });
     } else if (motor === 'l' && mapaL && casasCapa) {
       const L = window.L;
-      vs.forEach((x) => { const c = colorPoli(x); L.polygon(x.poligono, { color: c, weight: 2, opacity: .9, fillColor: c, fillOpacity: .35, interactive: false }).addTo(casasCapa); });
+      vs.forEach((x) => { const c = colorPoli(x); L.polygon(x.poligono, { color: c, weight: 2, opacity: .9, fillColor: c, fillOpacity: .35, interactive: false }).addTo(casasCapa); lineasLotesMapa(x); });
     }
   }
   function pintarPins() {
@@ -3793,6 +3796,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const n = dibujo.pts.length, a = areaPoli(dibujo.pts);
     $('dib-txt').textContent = n < 3 ? (n ? `Toca el mapa para marcar cada esquina (${n} de al menos 3).` : 'Mantén presionado y arrastra para dibujar un rectángulo, o toca cada esquina.') : `${Math.round(a).toLocaleString('es-EC')} m² aprox. · ` + (dibujo.fijo ? `arrastra ${dibujo.zona ? 'la zona' : 'el terreno'} para ${dibujo.zona ? 'moverla' : 'moverlo'}, una esquina para cambiar su tamaño, o usa Girar.` : 'arrastra una esquina para ajustarla.');
     $('dib-m2-l').hidden = n < 3; if (document.activeElement !== $('dib-m2')) $('dib-m2').value = n >= 3 ? Math.round(a) : '';
+    dibLotes();
     $('dib-ok').disabled = n > 0 && n < 3; $('dib-undo').disabled = !n; $('dib-undo').hidden = !!dibujo.fijo; $('dib-borrar').disabled = !n; $('dib-borrar').hidden = !!dibujo.fijo; $('dib-ok').hidden = !!dibujo.fijo; $('dib-cancel').hidden = !!dibujo.fijo;
   }
   // Resize from a corner: a rectangle keeps its shape (the opposite corner stays put); any other outline just moves that corner.
@@ -3894,7 +3898,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     setMarcando(false); ubicandoId = null;
     await iniciarMapa();
     if (zona) x = zona;
-    dibujo = { id: x.id, zona: !!zona, fijo: zona ? !!(zona.id && zona.poligono.length > 2) : x.poligono.length > 2, pts: x.poligono.map((q) => q.slice()), base: null, capa: [] };
+    dibujo = { id: x.id, zona: !!zona, fijo: zona ? !!(zona.id && zona.poligono.length > 2) : x.poligono.length > 2, pts: x.poligono.map((q) => q.slice()), base: null, capa: [], capaL: [], lotes: !zona && x.lotes ? { cortes: x.lotes.cortes.slice(), dir: x.lotes.dir } : null };
     $('dib-tit').textContent = zona ? 'Zona de captación' : 'Terreno: ' + (x.nombre || 'Sin título'); $('dib-giro').value = '0'; $('dib-grados').textContent = '0°';
     $('dib-nom').hidden = !zona; $('dib-nom').value = zona ? zona.nombre : ''; $('dib-usr-f').hidden = !zona; pintarUsuariosZona(zona ? zona.usuario : ''); $('capt-radio').classList.toggle('activo', !!zona);
     $('dib-borrar').textContent = zona && zona.id ? 'Borrar zona' : 'Borrar';
@@ -3944,7 +3948,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (!dibujo) return;
     if (zonaT) guardarZonaYa(true);
     const d = dibujo; dibujo = null; arrastre = null; mapaArrastrable(true);
-    try { d.capa.forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); } catch (e) {}
+    try { d.capa.forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); (d.capaL || []).forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); } catch (e) {}
     $('mapa-dib').hidden = true; $('mapa').classList.remove('marcando', 'dibujando'); if (mapaG) mapaG.setOptions({ draggableCursor: null }); $('capt-radio').classList.remove('activo');
     if (d.zona) {
       const pts = d.pts.length > 2 ? d.pts : [];
@@ -3973,6 +3977,87 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   $('dib-usr').addEventListener('change', () => { $('dib-usr-c').style.background = colorZona($('dib-usr').value); dibPintar(); if (dibujo && dibujo.fijo) guardarZonaYa(true); });
   $('dib-nom').addEventListener('input', () => { if (dibujo && dibujo.fijo) guardarZonaYa(); });
+  // ── Subdivide a terrain into lots: cuts perpendicular (dir 0) or parallel (dir 1) to its longest side, stored as fractions so they follow moves, turns and resizes ──
+  function lotesDe(v) { if (!v || typeof v !== 'object' || !Array.isArray(v.cortes)) return null; const c = v.cortes.map(Number).filter((t) => t > 0 && t < 1).sort((a, b) => a - b).slice(0, 29); return c.length ? { cortes: c, dir: v.dir ? 1 : 0 } : null; }
+  function geoLotes(pts, dir) {
+    const lat0 = pts.reduce((a, q) => a + q[0], 0) / pts.length, lng0 = pts.reduce((a, q) => a + q[1], 0) / pts.length, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110540;
+    const m = pts.map(([a, b]) => [(b - lng0) * kx, (a - lat0) * ky]), back = ([x, y]) => [lat0 + y / ky, lng0 + x / kx];
+    let best = 0, u = [1, 0]; m.forEach((p, i) => { const q = m[(i + 1) % m.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > best) { best = l; u = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; } });
+    if (dir) u = [-u[1], u[0]]; const v = [-u[1], u[0]], S = (p) => p[0] * u[0] + p[1] * u[1], ss = m.map(S), s0 = Math.min(...ss), s1 = Math.max(...ss);
+    return { m, back, u, v, S, s0, s1 };
+  }
+  const areaM = (m) => { let s2 = 0; for (let i = 0; i < m.length; i++) { const [x1, y1] = m[i], [x2, y2] = m[(i + 1) % m.length]; s2 += x1 * y2 - x2 * y1; } return Math.abs(s2) / 2; };
+  function recorteM(m, S, a, b) { // part of the polygon with a <= S(p) <= b (Sutherland–Hodgman on two half-planes)
+    const corta = (poly, f) => { const out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q); if (fp >= 0) out.push(p); if ((fp >= 0) !== (fq >= 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } } return out; };
+    return corta(corta(m, (p) => S(p) - a), (p) => b - S(p));
+  }
+  function cortesIguales(pts, dir, n) {
+    const g = geoLotes(pts, dir), tot = areaM(g.m), out = [];
+    for (let k = 1; k < n; k++) { let lo = 0, hi = 1; for (let it = 0; it < 40; it++) { const mid = (lo + hi) / 2; if (areaM(recorteM(g.m, g.S, g.s0 - 1, g.s0 + (g.s1 - g.s0) * mid)) < tot * k / n) lo = mid; else hi = mid; } out.push(Math.round((lo + hi) / 2 * 1e5) / 1e5); }
+    return out;
+  }
+  function partesLotes(pts, lot) { // [{poly:[[lat,lng]], area, centro}] and the cut lines [[[lat,lng],[lat,lng]], c]
+    const g = geoLotes(pts, lot.dir), cs = [g.s0 - 1, ...lot.cortes.map((t) => g.s0 + (g.s1 - g.s0) * t), g.s1 + 1];
+    const partes = []; for (let i = 0; i < cs.length - 1; i++) { const pm = recorteM(g.m, g.S, cs[i], cs[i + 1]); if (pm.length < 3) { partes.push(null); continue; } const cx = pm.reduce((a, p) => a + p[0], 0) / pm.length, cy = pm.reduce((a, p) => a + p[1], 0) / pm.length; partes.push({ poly: pm.map(g.back), area: areaM(pm), centro: g.back([cx, cy]) }); }
+    const lineas = lot.cortes.map((t) => { const c = g.s0 + (g.s1 - g.s0) * t, xs = []; g.m.forEach((p, i) => { const q = g.m[(i + 1) % g.m.length], fp = g.S(p) - c, fq = g.S(q) - c; if ((fp >= 0) !== (fq >= 0)) { const k = fp / (fp - fq); xs.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]); } }); if (xs.length < 2) return null; const V = (p) => p[0] * g.v[0] + p[1] * g.v[1]; xs.sort((a, b) => V(a) - V(b)); const a = xs[0], b = xs[xs.length - 1]; return { a: g.back(a), b: g.back(b), mid: g.back([a[0] + (b[0] - a[0]) * .88, a[1] + (b[1] - a[1]) * .88]) }; });
+    return { partes, lineas, g };
+  }
+  // Saved terrains: the cut lines drawn over the outline.
+  function lineasLotesMapa(x) {
+    if (!x.lotes || x.poligono.length < 3) return;
+    const { lineas } = partesLotes(x.poligono, x.lotes);
+    lineas.filter(Boolean).forEach((l) => {
+      if (motor === 'g' && mapaG) { const pl = new google.maps.Polyline({ path: [l.a, l.b].map(([lat, lng]) => ({ lat, lng })), strokeColor: '#fff', strokeOpacity: .9, strokeWeight: 2, clickable: false, zIndex: 2 }); pl.setMap(mapaG); polysG.push(pl); }
+      else if (motor === 'l' && casasCapa) window.L.polyline([l.a, l.b], { color: '#fff', weight: 2, opacity: .9, interactive: false }).addTo(casasCapa);
+    });
+  }
+  function guardarLotes() { if (!dibujo || dibujo.zona) return; const x = lugares.find((p) => p.id === dibujo.id); if (!x) return; const l = dibujo.lotes ? { cortes: dibujo.lotes.cortes.slice(), dir: dibujo.lotes.dir } : null; if (dibujo.fijo) guardarCampo(x, { lotes: l }); }
+  function dibLotes() {
+    if (!dibujo) return;
+    if (dibujo.capaL) { try { dibujo.capaL.forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); } catch (e) {} }
+    dibujo.capaL = [];
+    const ok = !dibujo.zona && dibujo.pts.length > 2, lot = ok ? dibujo.lotes : null;
+    $('dib-lot-f').hidden = !ok || !dibujo.fijo; $('dib-sub').hidden = !!lot; $('dib-lot-ctl').hidden = !lot;
+    if (!lot) { $('dib-lot-txt').textContent = ''; return; }
+    if (document.activeElement !== $('dib-lot-n')) $('dib-lot-n').value = lot.cortes.length + 1;
+    const { partes, lineas, g } = partesLotes(dibujo.pts, lot), fmt = (a) => Math.round(a).toLocaleString('es-EC') + ' m²';
+    $('dib-lot-txt').textContent = 'Arrastra los puntos blancos para mover cada corte.';
+    const mover = (i, lat, lng) => { // new fraction of cut i from a dragged position, kept between its neighbours
+      const kx = Math.cos(g.back([0, 0])[0] * Math.PI / 180) * 111320, o = g.back([0, 0]), p = [(lng - o[1]) * kx, (lat - o[0]) * 110540];
+      const t = (g.S(p) - g.s0) / (g.s1 - g.s0), lo = (lot.cortes[i - 1] || 0) + .02, hi = (i + 1 < lot.cortes.length ? lot.cortes[i + 1] : 1) - .02;
+      lot.cortes[i] = Math.round(Math.min(hi, Math.max(lo, t)) * 1e5) / 1e5;
+    };
+    const tx = (i, p) => (p ? `Lote ${i + 1} · ${fmt(p.area)}` : '');
+    if (motor === 'g' && mapaG) {
+      const lbl = partes.map((p, i) => { if (!p) return null; const mk = new google.maps.Marker({ position: { lat: p.centro[0], lng: p.centro[1] }, map: mapaG, clickable: false, zIndex: 30, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 0 }, label: { text: tx(i, p), color: '#fff', fontSize: '11px', fontWeight: '700', className: 'lote-gl' } }); dibujo.capaL.push(mk); return mk; });
+      lineas.forEach((l, i) => {
+        if (!l) return;
+        const pl = new google.maps.Polyline({ path: [l.a, l.b].map(([lat, lng]) => ({ lat, lng })), strokeColor: '#fff', strokeOpacity: 1, strokeWeight: 2.5, clickable: false, zIndex: 25 }); pl.setMap(mapaG); dibujo.capaL.push(pl);
+        const h = new google.maps.Marker({ position: { lat: l.mid[0], lng: l.mid[1] }, map: mapaG, draggable: true, zIndex: 40, title: 'Arrastra para mover el corte', cursor: 'grab', icon: { path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor: '#fff', fillOpacity: 1, strokeColor: colorAcc(), strokeWeight: 2.5 } });
+        h.addListener('drag', (e) => { if (!e.latLng) return; mover(i, e.latLng.lat(), e.latLng.lng()); const r = partesLotes(dibujo.pts, lot), ln = r.lineas[i]; if (ln) pl.setPath([ln.a, ln.b].map(([lat, lng]) => ({ lat, lng }))); r.partes.forEach((p, j) => { if (p && lbl[j]) { lbl[j].setPosition({ lat: p.centro[0], lng: p.centro[1] }); lbl[j].setLabel({ text: tx(j, p), color: '#fff', fontSize: '11px', fontWeight: '700', className: 'lote-gl' }); } }); });
+        h.addListener('dragend', () => { guardarLotes(); dibLotes(); });
+        dibujo.capaL.push(h);
+      });
+    } else if (motor === 'l' && mapaL) {
+      const L = window.L;
+      const lbl = partes.map((p, i) => { if (!p) return null; const mk = L.marker(p.centro, { interactive: false, keyboard: false, icon: L.divIcon({ className: 'lote-lbl', html: `<b>Lote ${i + 1}<small>${fmt(p.area)}</small></b>`, iconSize: [0, 0] }) }).addTo(mapaL); dibujo.capaL.push(mk); return mk; });
+      lineas.forEach((l, i) => {
+        if (!l) return;
+        const pl = L.polyline([l.a, l.b], { color: '#fff', weight: 2.5, opacity: 1, interactive: false }).addTo(mapaL); dibujo.capaL.push(pl);
+        const h = L.marker(l.mid, { draggable: true, keyboard: false, title: 'Arrastra para mover el corte', icon: L.divIcon({ className: 'lote-h', html: '', iconSize: [14, 14] }) }).addTo(mapaL);
+        h.on('drag', () => { const ll = h.getLatLng(); mover(i, ll.lat, ll.lng); const r = partesLotes(dibujo.pts, lot), ln = r.lineas[i]; if (ln) pl.setLatLngs([ln.a, ln.b]); r.partes.forEach((p, j) => { if (p && lbl[j]) { lbl[j].setLatLng(p.centro); const b = lbl[j].getElement() && lbl[j].getElement().querySelector('small'); if (b) b.textContent = fmt(p.area); } }); });
+        h.on('dragend', () => { guardarLotes(); dibLotes(); });
+        dibujo.capaL.push(h);
+      });
+    }
+  }
+  const nLotes = () => Math.min(30, Math.max(2, Math.round(Number($('dib-lot-n').value) || 2)));
+  $('dib-sub').addEventListener('click', () => { if (!dibujo || dibujo.pts.length < 3) return; dibujo.lotes = { dir: 0, cortes: cortesIguales(dibujo.pts, 0, 2) }; guardarLotes(); dibLotes(); });
+  $('dib-lot-n').addEventListener('change', () => { if (!dibujo || !dibujo.lotes) return; dibujo.lotes.cortes = cortesIguales(dibujo.pts, dibujo.lotes.dir, nLotes()); $('dib-lot-n').value = dibujo.lotes.cortes.length + 1; guardarLotes(); dibLotes(); });
+  $('dib-lot-n').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); $('dib-lot-n').blur(); } });
+  $('dib-lot-ig').addEventListener('click', () => { if (!dibujo || !dibujo.lotes) return; dibujo.lotes.cortes = cortesIguales(dibujo.pts, dibujo.lotes.dir, dibujo.lotes.cortes.length + 1); guardarLotes(); dibLotes(); });
+  $('dib-lot-dir').addEventListener('click', () => { if (!dibujo || !dibujo.lotes) return; const d = dibujo.lotes.dir ? 0 : 1; dibujo.lotes = { dir: d, cortes: cortesIguales(dibujo.pts, d, dibujo.lotes.cortes.length + 1) }; guardarLotes(); dibLotes(); });
+  $('dib-lot-x').addEventListener('click', () => { if (!dibujo) return; dibujo.lotes = null; guardarLotes(); dibLotes(); });
   // Type the square meters and the outline grows or shrinks around its center, keeping its shape and angle.
   const aplicarM2 = () => {
     if (!dibujo || dibujo.pts.length < 3) return; const meta = Number(String($('dib-m2').value).replace(',', '.')), a = areaPoli(dibujo.pts); if (!(meta > 0) || !(a > 0)) { dibTexto(); return; }
@@ -4026,7 +4111,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       box.appendChild(g);
     });
   }
-  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
+  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
     dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [], recorrido: Array.isArray(v.recorrido) ? v.recorrido.filter((e) => e && e.url && e.id) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
