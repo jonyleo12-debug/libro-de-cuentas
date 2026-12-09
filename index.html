@@ -1682,6 +1682,10 @@ textarea.vp-in { resize: vertical; line-height: 1.5; }
 
 .pz-area { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .pz-area.con-guion { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+/* Marketing tabs: Guiones = the script (and its scenes) full width; Videos = the board and shots, without the script column */
+.pz-caja.modo-guion .pz-zona, .pz-caja.modo-guion .pz-herr, .pz-caja.modo-guion .pz-colores, .pz-caja.modo-guion .pz-sep, .pz-caja.modo-guion #pz-full, .pz-caja.modo-guion .pz-der, .pz-caja.modo-guion .pz-ayuda, .pz-caja.modo-guion .pz-planos, .pz-caja.modo-guion .pz-vbtn { display: none !important; }
+.pz-caja.modo-guion .pz-area.con-guion { grid-template-columns: minmax(0, 1fr); } .pz-caja.modo-guion .pz-guion { height: clamp(420px, 62vh, 720px); }
+.pz-caja.modo-vid .pz-guion { display: none !important; } .pz-caja.modo-vid .pz-area.con-guion { grid-template-columns: minmax(0, 1fr); } .pz-caja.modo-vid .esc { display: none !important; }
 .pz-guion { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; height: clamp(420px, 70vh, 760px); }
 .pz-guion label { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .pz-guion textarea { resize: none; width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 16px; padding: 14px; font: inherit; font-size: 14.5px; line-height: 1.6; background: var(--panel); color: inherit; }
@@ -2088,16 +2092,16 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
   <section class="panel tone" id="sec-mkt" aria-labelledby="h-mkt" data-v="mkt">
     <div class="budget-row">
       <h2 id="h-mkt">Marketing</h2>
-      <span class="sub" style="display:inline">Pizarras de imágenes y videos</span>
+      <span class="sub" style="display:inline">Guiones y videos</span>
     </div>
-    <div class="mk-tabs" id="mk-tabs" role="tablist"><button type="button" role="tab" data-t="img">Imágenes</button><button type="button" role="tab" data-t="vid">Videos</button></div>
+    <div class="mk-tabs" id="mk-tabs" role="tablist"><button type="button" role="tab" data-t="guion">Guiones</button><button type="button" role="tab" data-t="vid">Videos</button></div>
     <div class="mk-cuerpo" id="mk-cuerpo" hidden></div>
     <div class="pz-caja" id="pz-caja">
       <div class="pz-bar" id="pz-bar">
         <select id="pz-sel" aria-label="Pizarra"></select>
         <button type="button" class="ghost pz-mini" id="pz-ren" title="Cambiar nombre">✎</button>
         <button type="button" class="ghost pz-mini" id="pz-del" title="Borrar pizarra" aria-label="Borrar pizarra">🗑</button>
-        <button type="button" class="ghost" id="pz-nueva">+ Pizarra</button>
+        <button type="button" class="ghost" id="pz-nueva">+ Video</button>
         <span class="pz-sep"></span>
         <button type="button" class="ghost pz-herr" id="pz-nota">Nota</button>
         <button type="button" class="ghost pz-herr" id="pz-texto">Texto</button>
@@ -2112,7 +2116,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
         </span>
       </div>
       <p class="pz-estado" id="pz-estado" role="status"></p>
-      <div class="pz-vacia" id="pz-vacia">Crea tu primera pizarra para armar ideas de videos y publicaciones: pega imágenes de referencia, escribe guiones y diálogos en notas, y únelas con flechas para el orden de grabación.<br><button type="button" class="btn" id="pz-nueva2">+ Crear pizarra</button></div>
+      <div class="pz-vacia" id="pz-vacia">Crea tu primer video: en <b>Guiones</b> escribes lo que se dice y sus escenas, y en <b>Videos</b> armas la pizarra con las tomas e imágenes de referencia.<br><button type="button" class="btn" id="pz-nueva2">+ Crear video</button></div>
       <div class="pz-area" id="pz-area"><aside class="pz-guion" id="pz-guion" hidden><div class="pz-gcab"><label for="pz-guion-t">Guion</label><button type="button" class="pz-grabar" id="pz-grabar">● Grabar</button></div><div class="pz-gwrap"><div class="pz-guion-bg" id="pz-guion-bg" aria-hidden="true"></div><textarea id="pz-guion-t" placeholder="Escribe aquí el guion del video: lo que se dice en cada escena, diálogos, textos en pantalla…"></textarea><button type="button" class="pz-vbtn" id="pz-vbtn" hidden>🔗 Vincular a un plano</button></div><small id="pz-guion-e"></small></aside><div class="pz-zona" id="pz-zona" tabindex="0" aria-label="Pizarra: doble clic crea una nota, Cmd+V pega imágenes" hidden>
         <div class="pz-mundo" id="pz-mundo"><svg class="pz-lineas" id="pz-lineas" aria-hidden="true"></svg><div id="pz-items"></div></div>
       </div></div>
@@ -4202,7 +4206,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
     dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [], recorrido: Array.isArray(v.recorrido) ? v.recorrido.filter((e) => e && e.url && e.id) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
-  const pzTipo = () => (mkTab === 'vid' ? 'vid' : 'img'); let pzTodas = [];
+  const pzTipo = () => (mkTab === 'img' ? 'img' : 'vid'); let pzTodas = []; // Guiones and Videos share the same video projects
   const PLANOS_V = [["plano-general", "Plano general", "El sujeto con su entorno"], ["plano-medio", "Plano medio", "De la cintura hacia arriba"], ["primer-plano", "Primer plano", "El rostro y los hombros"], ["plano-americano", "Plano americano", "De las rodillas a la cabeza"], ["plano-medio-corto", "Plano medio corto", "Del pecho a la cabeza"], ["gran-plano-general", "Gran plano general", "Muestra el lugar y el entorno"], ["plano-detalle", "Plano detalle", "Una parte: ojo, mano, objeto"], ["sobre-el-hombro", "Sobre el hombro", "Desde atrás del hombro"], ["picado", "Picado", "Cámara arriba, sujeto pequeño"], ["contrapicado", "Contrapicado", "Cámara abajo, sujeto poderoso"], ["plano-entero", "Plano entero", "El cuerpo completo"], ["primerisimo-primer-plano", "Primerísimo primer plano", "Solo el rostro, mucha emoción"], ["cenital", "Cenital", "Desde arriba, totalmente vertical"], ["nadir", "Nadir", "Desde el suelo hacia arriba"], ["holandes", "Plano holandés", "Cámara inclinada, tensión"], ["normal", "Ángulo normal", "A la altura de los ojos"], ["perfil", "Perfil", "De lado, vista lateral"], ["tres-cuartos", "Tres cuartos", "Entre frente y perfil"], ["espaldas", "De espaldas", "El sujeto de espaldas"], ["ras-de-suelo", "A ras de suelo", "Cámara pegada al suelo"], ["altura-cadera", "A la altura de la cadera", "Cámara a la altura de la cadera"], ["sobre-la-cabeza", "Sobre la cabeza", "Desde atrás y arriba"]];
   let pizarras = [], pzId = null, pz = null, pzSel = null, pzConectar = null, pzSucio = 0, pzEditando = false, pzVista = { x: 40, y: 40, z: 1 }, pzSubiendo = 0;
   const PZ_COLORES = [['#fff3b0', 'Amarillo'], ['#d9f2d0', 'Verde claro'], ['#d6e6ff', 'Celeste'], ['#ffd9e0', 'Rosa'], ['#ececec', 'Gris'], ['#6b7f55', 'Verde oliva'], ['#2f3138', 'Gris antracita'], ['#4f4034', 'Café']];
@@ -4855,7 +4859,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // ── Marketing: campaigns, where clients come from, monthly summary and a posting calendar ──
   const CANALES = ['Facebook', 'Instagram', 'TikTok', 'WhatsApp', 'Google', 'YouTube', 'Volantes', 'Radio o TV', 'Letrero', 'Referidos', 'Otro'];
   let campanas = [], publicaciones = [], mkTab = 'pizarra', mkPendiente = false;
-  try { mkTab = localStorage.getItem('libro-mk-tab') || 'img'; } catch (e) {} if (mkTab !== 'vid') mkTab = 'img';
+  try { mkTab = localStorage.getItem('libro-mk-tab') || 'guion'; } catch (e) {} if (mkTab !== 'vid') mkTab = 'guion';
   const nomCampana = (id) => { const c = campanas.find((x) => x.id === id); return c ? c.nombre || 'Campaña sin nombre' : ''; };
   const canalDe = (o) => { o = String(o || ''); if (o.startsWith('c:')) { const c = campanas.find((x) => x.id === o.slice(2)); return c ? c.canal || 'Otro' : ''; } return o; };
   // "¿Cómo nos conoció?" select: campaigns first, then plain channels.
@@ -5202,6 +5206,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function mkPintar() {
     const cuerpo = $('mk-cuerpo'); if (!cuerpo) return;
     document.querySelectorAll('#mk-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === mkTab)));
+    $('pz-caja').classList.toggle('modo-guion', mkTab === 'guion'); $('pz-caja').classList.toggle('modo-vid', mkTab === 'vid');
     $('pz-caja').hidden = false; cuerpo.hidden = true; return;
     const a = document.activeElement; if (a && cuerpo.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { mkPendiente = true; return; }
     mkPendiente = false;
@@ -5229,9 +5234,10 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   (function iniciarMkTabs() {
     const t = $('mk-tabs'); if (!t) return;
-    t.addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; mkTab = b.dataset.t; try { localStorage.setItem('libro-mk-tab', mkTab); } catch (er) {} pizarras = pzTodas.filter((p) => p.tipo === pzTipo()); pzId = (pizarras[0] || {}).id || null; pz = pzId ? JSON.parse(JSON.stringify(pizarras[0])) : null; pzSel = null; pzVista = { x: 40, y: 40, z: 1 }; mkPintar(); pzPintarMenu(); pzPintar(); });
+    t.addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; const tipo0 = pzTipo(); mkTab = b.dataset.t; try { localStorage.setItem('libro-mk-tab', mkTab); } catch (er) {} if (pzTipo() === tipo0) { mkPintar(); pzPintarMenu(); pzPintar(); return; } pizarras = pzTodas.filter((p) => p.tipo === pzTipo()); pzId = (pizarras[0] || {}).id || null; pz = pzId ? JSON.parse(JSON.stringify(pizarras[0])) : null; pzSel = null; pzVista = { x: 40, y: 40, z: 1 }; mkPintar(); pzPintarMenu(); pzPintar(); });
     $('mk-cuerpo').addEventListener('focusout', () => { if (mkPendiente) setTimeout(() => { const a = document.activeElement; if (!(a && $('mk-cuerpo').contains(a))) mkPintar(); }, 0); });
     document.querySelectorAll('#mk-tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.t === mkTab)));
+    $('pz-caja').classList.toggle('modo-guion', mkTab === 'guion'); $('pz-caja').classList.toggle('modo-vid', mkTab === 'vid');
     $('pz-caja').hidden = false; $('mk-cuerpo').hidden = true;
   })();
   const FL = {
