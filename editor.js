@@ -167,6 +167,7 @@ const CSS = `
 .ed-pop { position: fixed; z-index: 3000; display: grid; gap: 8px; width: max-content; max-width: min(320px, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--fg); box-shadow: 0 18px 44px rgba(0,0,0,.2); }
 .ed-pop-t { font-size: 12px; font-weight: 600; color: var(--muted); }
 .ed-pop .ed-swatches { max-width: 260px; }
+.ed-fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; } .ed-fila2 .ed-b { justify-content: center; }
 .ed-reemp-g { width: 270px; max-height: 40vh; overflow-y: auto; } .ed-mini.act { box-shadow: 0 0 0 3px var(--accent); }
 .ed-reemp-g.ed-aj-g { max-height: 26vh; } .ed-mini { position: relative; } .ed-mini.chk::after { content: '✓'; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 11px/18px system-ui; text-align: center; } .ed-mini.nochk img { opacity: .45; }
 .ed-aj-sep { border: 0; border-top: 1px solid #e2e5ea; margin: 12px 0 8px; } .ed-aj-res { font-size: 12px; color: #667; margin: 2px 0 6px; } .ed-aj-fila { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; } .ed-aj-fila button { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: 12px; padding: 2px 0; }
@@ -275,7 +276,7 @@ function pintarBase(ctx, raiz) {
   let dis = null; // { id, nombre }
   let hist = [], hi = -1, cargando = false, tHist = 0, tGuardar = 0, sucio = false, guardando = false;
   let modo = null, dib = null, rec = null, guias = null, portapapeles = null, panelAct = null, reemplazarEn = null;
-  let disenos = [], subidas = [], plantillaProp = '', areaColor = PAPAYA, areaEtiqueta = true;
+  let disenos = [], subidas = [], plantillaProp = '', areaColor = PAPAYA;
   const est = (t) => { $('#ed-est').textContent = t || ''; };
 
   // ───────── Inicio: sizes, designs, property photos ─────────
@@ -372,8 +373,14 @@ function pintarBase(ctx, raiz) {
     cv.on('object:moving', (e) => { if (rec && e.target === rec.marco) { limitarRecorte(); return; } ajustarGuias(e.target); });
     cv.on('object:scaling', (e) => { if (rec && e.target === rec.marco) limitarRecorte(); });
     cv.on('mouse:up', () => { if (guias) { guias = null; cv.requestRenderAll(); } });
-    cv.on('mouse:down', (e) => { if (modo === 'area') ponerPunto(cv.getPointer(e.e)); });
-    cv.on('mouse:move', (e) => { if (modo === 'area' && dib && dib.pts.length) pintarDib(cv.getPointer(e.e)); });
+    // Area tool: tap each corner, or press and drag on an empty drawing to get a rectangle.
+    cv.on('mouse:down', (e) => { if (modo !== 'area') return; const p = cv.getPointer(e.e); if (!dib.pts.length) dib.arr = { x: p.x, y: p.y, act: false }; else ponerPunto(p); });
+    cv.on('mouse:move', (e) => { if (modo !== 'area' || !dib) return; const p = cv.getPointer(e.e);
+      if (dib.arr) { if (!dib.arr.act && Math.hypot(p.x - dib.arr.x, p.y - dib.arr.y) < 8 / z) return; dib.arr.act = true; const a = dib.arr; dib.pts = [{ x: a.x, y: a.y }, { x: p.x, y: a.y }, { x: p.x, y: p.y }, { x: a.x, y: p.y }]; pintarDib(null); return; }
+      if (dib.pts.length) pintarDib(p); });
+    cv.on('mouse:up', () => { if (modo !== 'area' || !dib || !dib.arr) return; const a = dib.arr; dib.arr = null;
+      if (a.act) { const xs = dib.pts.map((q) => q.x), ys = dib.pts.map((q) => q.y); if (Math.max(...xs) - Math.min(...xs) > 4 && Math.max(...ys) - Math.min(...ys) > 4) terminarArea(); else { dib.pts = []; pintarDib(null); } }
+      else ponerPunto({ x: a.x, y: a.y }); });
     cv.on('mouse:dblclick', (e) => { if (modo === 'area') { terminarArea(); return; } const o = e.target; if (o && o.type === 'polygon' && o.area && !o.bloq) empezarPuntos(o); else if (o && o.type === 'image' && !o.bloq) empezarRecorte(o); });
     // Only the page is drawn; whatever sticks out of it is hidden (and left out of downloads), but its handles stay visible.
     cv.on('after:render', (opt) => {
@@ -804,8 +811,7 @@ function pintarBase(ctx, raiz) {
       pc.appendChild(titulo('Color'));
       const cs = el('div', 'ed-swatches'); [PAPAYA, '#ffffff', '#f5c542', '#22a06b', '#e5484d', '#3b82f6', NAVY].forEach((c) => { const b = boton('ed-sw' + (c === areaColor ? ' act' : ''), '', () => { areaColor = c; pintarPanel(); }, c); b.style.background = c; cs.appendChild(b); }); pc.appendChild(cs);
       pc.appendChild(boton('ed-b ed-prim ed-ancho', svg(ICO.delimitar) + 'Dibujar un área', () => empezarArea()));
-      const lb = el('label', 'ed-chk', `<input type="checkbox" ${areaEtiqueta ? 'checked' : ''}> Ponerle una etiqueta al terminar`); lb.querySelector('input').addEventListener('change', (e) => { areaEtiqueta = e.target.checked; }); pc.appendChild(lb);
-      pc.appendChild(el('p', 'ed-nota', 'Toca cada esquina del terreno. Para cerrar, toca la primera esquina o «Terminar». Doble clic en un área para mover sus esquinas.'));
+      pc.appendChild(el('p', 'ed-nota', 'Mantén presionado y arrastra para dibujar un área rectangular, o toca cada esquina del terreno. Doble clic en un área para mover sus esquinas. Selecciona un área y toca «Subdividir» para dividirla en lotes.'));
       pc.appendChild(titulo('Más herramientas'));
       pc.appendChild(boton('ed-b ed-ancho ed-izq', svg(ICO.lapiz) + 'Dibujo a mano', () => { dibColor = areaColor; empezarDibujo(); }));
       const sw = Math.max(W, H) / 270;
@@ -922,7 +928,7 @@ function pintarBase(ctx, raiz) {
   function empezarArea() {
     salirModos(); cv.discardActiveObject(); modo = 'area'; dib = { pts: [], tmp: [], ev: new Map() };
     cv.getObjects().forEach((o) => { dib.ev.set(o, o.evented); o.evented = false; }); cv.selection = false; cv.defaultCursor = 'crosshair'; cv.hoverCursor = 'crosshair';
-    ayuda('Toca cada esquina del área. Para cerrar, toca la primera esquina.', [['Terminar', terminarArea], ['Cancelar', () => salirModos()]]); pintarCtx();
+    ayuda('Mantén presionado y arrastra para un área rectangular, o toca cada esquina. Para cerrar, toca la primera esquina.', [['Terminar', terminarArea], ['Cancelar', () => salirModos()]]); pintarCtx();
     if (innerWidth <= 900) abrirPanel(null);
   }
   function ponerPunto(p) {
@@ -941,8 +947,44 @@ function pintarBase(ctx, raiz) {
     if (pts.length < 3) { if (pts.length) ctx.msg('Marca al menos 3 esquinas para formar un área.', true); return; }
     const sw = Math.max(W, H) / 270, a = new F.Polygon(pts, { fill: hexA(areaColor, .25), stroke: areaColor, strokeWidth: sw, strokeDashArray: [sw * 3, sw * 2], strokeLineJoin: 'round', objectCaching: false, area: { c: areaColor, a: .25, d: true } });
     cv.add(a); void d0;
-    if (areaEtiqueta) { const c = pts.reduce((s, p) => ({ x: s.x + p.x / pts.length, y: s.y + p.y / pts.length }), { x: 0, y: 0 }), et = insignia('ÁREA', { fs: 46 * u(), fondo: NAVY }); alCentro(et, c); cv.add(et); }
     cv.setActiveObject(a); cv.requestRenderAll(); pintarCtx();
+  }
+  // ───────── Subdivide an area into lots (equal area, cuts across or along its longest side) ─────────
+  let subN = 3, subDir = 0, subNum = false;
+  function puntosArea(o) {
+    if (o.type === 'polygon') { const m = o.calcTransformMatrix(); return o.points.map((q) => F.util.transformPoint(new F.Point(q.x - o.pathOffset.x, q.y - o.pathOffset.y), m)).map((q) => ({ x: q.x, y: q.y })); }
+    o.setCoords(); const a = o.aCoords; return [a.tl, a.tr, a.br, a.bl].map((q) => ({ x: q.x, y: q.y }));
+  }
+  const areaPts = (m) => { let s2 = 0; for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; s2 += a.x * b.y - b.x * a.y; } return Math.abs(s2) / 2; };
+  function franja(m, S, a, b) {
+    const corta = (poly, f) => { const out = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q); if (fp >= 0) out.push(p); if ((fp >= 0) !== (fq >= 0)) { const t = fp / (fp - fq); out.push({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }); } } return out; };
+    return corta(corta(m, (p) => S(p) - a), (p) => b - S(p));
+  }
+  function partirArea(m, n, dir) {
+    let best = 0, u0 = { x: 1, y: 0 }; m.forEach((p, i) => { const q = m[(i + 1) % m.length], l = Math.hypot(q.x - p.x, q.y - p.y); if (l > best) { best = l; u0 = { x: (q.x - p.x) / l, y: (q.y - p.y) / l }; } });
+    const uu = dir ? { x: -u0.y, y: u0.x } : u0, S = (p) => p.x * uu.x + p.y * uu.y, ss = m.map(S), s0 = Math.min(...ss), s1 = Math.max(...ss), tot = areaPts(m), cs = [s0 - 1];
+    for (let k = 1; k < n; k++) { let lo = s0, hi = s1; for (let it = 0; it < 40; it++) { const mid = (lo + hi) / 2; if (areaPts(franja(m, S, s0 - 1, mid)) < tot * k / n) lo = mid; else hi = mid; } cs.push((lo + hi) / 2); }
+    cs.push(s1 + 1); const out = []; for (let i = 0; i < n; i++) { const f = franja(m, S, cs[i], cs[i + 1]); if (f.length > 2) out.push(f); } return out;
+  }
+  function subdividir(o, n, dir, numerar) {
+    const m = puntosArea(o), partes = partirArea(m, n, dir); if (partes.length < 2) { ctx.msg('No se pudo dividir esta área.', true); return; }
+    const ar = { ...o.area }, sw = o.strokeWidth || Math.max(W, H) / 270, i0 = cv.getObjects().indexOf(o), nuevos = [];
+    cv.remove(o);
+    partes.forEach((pts, i) => {
+      const pg = new F.Polygon(pts, { fill: hexA(ar.c, ar.a), stroke: ar.c, strokeWidth: sw, strokeDashArray: ar.d ? [sw * 3, sw * 2] : null, strokeLineJoin: 'round', objectCaching: false, area: { ...ar } });
+      pg.nombre = 'Lote ' + (i + 1); cv.insertAt(pg, i0 + i); nuevos.push(pg);
+      if (numerar) { const c = pts.reduce((t, p) => ({ x: t.x + p.x / pts.length, y: t.y + p.y / pts.length }), { x: 0, y: 0 }), et = insignia('LOTE ' + (i + 1), { fs: 30 * u(), fondo: NAVY }); alCentro(et, c); et.nombre = 'Lote ' + (i + 1) + ' (nombre)'; cv.add(et); nuevos.push(et); }
+    });
+    cv.setActiveObject(new F.ActiveSelection(nuevos, { canvas: cv })); cv.requestRenderAll(); tocar(); pintarCtx();
+    ctx.msg(`Área dividida en ${partes.length} lotes. Doble clic en un lote para mover sus esquinas.`);
+  }
+  function popSubdividir(p, o) {
+    p.appendChild(el('p', 'ed-nota', 'Divide esta área en lotes del mismo tamaño. Luego puedes mover las esquinas de cada lote con doble clic.'));
+    deslizador(p, 'Número de lotes', 2, 30, 1, subN, (v) => { subN = v; }, () => {}, (v) => v + ' lotes');
+    const fd = el('div', 'ed-fila2'); const bA = boton('ed-b' + (subDir ? '' : ' act'), 'Cortes a lo ancho', null), bB = boton('ed-b' + (subDir ? ' act' : ''), 'Cortes a lo largo', null);
+    bA.addEventListener('click', () => { subDir = 0; bA.classList.add('act'); bB.classList.remove('act'); }); bB.addEventListener('click', () => { subDir = 1; bB.classList.add('act'); bA.classList.remove('act'); }); fd.append(bA, bB); p.appendChild(fd);
+    const lb = el('label', 'ed-chk', `<input type="checkbox" ${subNum ? 'checked' : ''}> Poner el nombre de cada lote`); lb.querySelector('input').addEventListener('change', (e) => { subNum = e.target.checked; }); p.appendChild(lb);
+    p.appendChild(boton('ed-b ed-prim ed-ancho', 'Subdividir', () => { cerrarPop(); subdividir(o, subN, subDir, subNum); }));
   }
   // Move the corners of a saved area (Fabric's polygon editing pattern).
   function empezarPuntos(o) {
@@ -1097,6 +1139,7 @@ function pintarBase(ctx, raiz) {
         deslizador(p, 'Grosor', 0, 40, 1, Math.round(sw0), (v) => cambiar(o, { strokeWidth: v, strokeDashArray: o.area.d ? [v * 3, v * 2] : null }, true));
         p.appendChild(boton('ed-b ed-ancho', o.area.d ? 'Borde continuo' : 'Borde discontinuo', () => { o.area = { ...o.area, d: !o.area.d }; cambiar(o, { strokeDashArray: o.area.d ? [o.strokeWidth * 3, o.strokeWidth * 2] : null }); cerrarPop(); })); }));
       if (o.type === 'polygon') c.appendChild(boton('ed-b' + (modo === 'puntos' ? ' act' : ''), modo === 'puntos' ? 'Listo' : 'Mover esquinas', () => (modo === 'puntos' ? salirPuntos() : empezarPuntos(o))));
+      if (!o.bloq) c.appendChild(bPop('Subdividir', 'Subdividir en lotes', (p) => popSubdividir(p, o)));
     }
     if (t === 'forma') {
       if (o.fill !== '' || o.type !== 'rect') c.appendChild(bColor('Relleno', o.fill, (v, vivo) => cambiar(o, { fill: v }, vivo), true));
