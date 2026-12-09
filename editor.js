@@ -908,7 +908,8 @@ function pintarBase(ctx, raiz) {
     img.set({ cropX: 0, cropY: 0, width: NW, height: NH, left: L0, top: T0 }); img.setCoords();
     const m = new F.Rect({ left: prev.left, top: prev.top, width: prev.width * sx, height: prev.height * sy, fill: 'rgba(0,0,0,0)', stroke: '#ffffff', strokeWidth: 2, strokeUniform: true, strokeDashArray: [6, 4], excludeFromExport: true, lockRotation: true, cornerSize: 14 });
     m.setControlsVisibility({ mtr: false });
-    rec = { img, ang, prev, NW, NH, marco: m, limites: { l: L0, t: T0, r: L0 + NW * sx, b: T0 + NH * sy }, ev: new Map() };
+    const fondo = !ang && prev.left <= 1 && prev.top <= 1 && prev.left + prev.width * sx >= W - 1 && prev.top + prev.height * sy >= H - 1;
+    rec = { img, ang, prev, NW, NH, fondo, marco: m, limites: { l: L0, t: T0, r: L0 + NW * sx, b: T0 + NH * sy }, ev: new Map() };
     cv.getObjects().forEach((o) => { rec.ev.set(o, [o.evented, o.selectable]); o.evented = false; o.selectable = false; });
     cv.uniformScaling = false; cv.add(m); cv.setActiveObject(m); cv.requestRenderAll(); pintarCtx();
   }
@@ -927,7 +928,7 @@ function pintarBase(ctx, raiz) {
     m.set({ scaleX: w / m.width, scaleY: h / m.height, left: c.x - w / 2, top: c.y - h / 2 }); m.setControlsVisibility({ mt: false, mb: false, ml: false, mr: false }); cv.uniformScaling = true; limitarRecorte(); cv.requestRenderAll();
   }
   function terminarRecorte(aplicar) {
-    if (!rec) return; const { img, marco: m, NW, NH, prev, ang } = rec;
+    if (!rec) return; const rec0 = rec, { img, marco: m, NW, NH, prev, ang } = rec;
     if (aplicar) {
       const sx = img.scaleX, sy = img.scaleY; let x = (m.left - img.left) / sx, y = (m.top - img.top) / sy, w = m.width * m.scaleX / sx, h = m.height * m.scaleY / sy;
       x = Math.max(0, x); y = Math.max(0, y); w = Math.min(w, NW - x); h = Math.min(h, NH - y);
@@ -935,7 +936,17 @@ function pintarBase(ctx, raiz) {
     } else img.set(prev);
     rec.ev.forEach((v, o) => { o.evented = v[0]; o.selectable = v[1]; });
     cv.remove(m); rec = null; modo = null; cv.uniformScaling = true;
-    if (ang) img.rotate(ang); img.setCoords(); cv.setActiveObject(img); cv.requestRenderAll(); if (aplicar) tocar(); pintarCtx();
+    if (ang) img.rotate(ang); img.setCoords();
+    if (aplicar && rec0.fondo && !ang) hojaAFoto(img);
+    cv.setActiveObject(img); cv.requestRenderAll(); if (aplicar) tocar(); pintarCtx();
+  }
+  // Cropping the photo that fills the page also crops the page, so no blank strip is left.
+  function hojaAFoto(img) {
+    const r = img.getBoundingRect(true, true), w2 = Math.max(50, Math.round(r.width)), h2 = Math.max(50, Math.round(r.height));
+    if (Math.abs(w2 - W) < 2 && Math.abs(h2 - H) < 2 && Math.abs(r.left) < 1 && Math.abs(r.top) < 1) return;
+    cv.getObjects().forEach((o) => { o.set({ left: o.left - r.left, top: o.top - r.top }); o.setCoords(); });
+    W = w2; H = h2; miniPlant.clear(); ajustarZoom();
+    if (ctx.msg) ctx.msg(`La hoja se ajustó a la foto recortada (${W} × ${H} px).`);
   }
 
   // ───────── Delimit areas (polygon) ─────────
@@ -1290,17 +1301,19 @@ function pintarBase(ctx, raiz) {
       catch (e) { est(''); ctx.msg('No se pudo reemplazar la foto. Revisa tu internet e inténtalo otra vez.', true); }
     });
     // Apply the same color adjustments as the main (edited) photo to the property's other photos.
-    const aj = ajustesPrincipal(), sep = el('hr', 'ed-aj-sep'), ta = el('b', 'ed-pop-t', 'Aplicar ajustes de color a las demás fotos'), caja = el('div');
+    const aj = ajustesPrincipal(), rc = recortePrincipal(), usar = { c: !!aj, r: !!rc }, sep = el('hr', 'ed-aj-sep'), ta = el('b', 'ed-pop-t', 'Aplicar a las demás fotos'), caja = el('div');
     const pintarAj = () => { caja.innerHTML = ''; const x = ps.find((q) => q.id === s.value), fs = ((x && x.fotos) || []).filter((f) => f && f.url && f.url !== sel.u && f.url !== (dis.origen && dis.origen.u));
-      if (!aj) { caja.appendChild(el('p', 'ed-nota', 'La foto principal no tiene ajustes de color todavía. Ajústala en <b>Ajustes</b> (brillo, contraste, filtros…) y vuelve aquí.')); return; }
-      caja.appendChild(el('p', 'ed-aj-res', 'Mismos ajustes que la foto principal: ' + escH(resumenAj(aj))));
+      if (!aj && !rc) { caja.appendChild(el('p', 'ed-nota', 'La foto principal no tiene ajustes de color ni recorte todavía. Ajústala en <b>Ajustes</b> o recórtala y vuelve aquí.')); return; }
+      const chk = (k, html) => { const lb = el('label', 'ed-chk', `<input type="checkbox" ${usar[k] ? 'checked' : ''}> ${html}`); lb.querySelector('input').addEventListener('change', (e) => { usar[k] = e.target.checked; refr(); }); caja.appendChild(lb); };
+      if (aj) chk('c', 'Color: ' + escH(resumenAj(aj)));
+      if (rc) chk('r', `Recorte igual (${Math.round(rc.w * 100)}% × ${Math.round(rc.h * 100)}% de la foto)`);
       if (!fs.length) { caja.appendChild(el('p', 'ed-nota', 'No hay otras fotos en esta propiedad.')); return; }
       const marc = new Set(fs.map((f) => f.url)), ga = el('div', 'ed-grid-f ed-reemp-g ed-aj-g'), fila = el('div', 'ed-aj-fila'), cnt = el('span'), tog = boton('', '', null), ap = boton('ed-b ed-prim ed-ancho', '', null);
-      const refr = () => { [...ga.children].forEach((b) => { const on = marc.has(b.dataset.u); b.classList.toggle('chk', on); b.classList.toggle('nochk', !on); }); cnt.textContent = marc.size + ' de ' + fs.length + ' seleccionadas'; tog.textContent = marc.size === fs.length ? 'Quitar todas' : 'Seleccionar todas'; ap.textContent = marc.size ? `Aplicar a ${marc.size} foto${marc.size > 1 ? 's' : ''}` : 'Elige las fotos'; ap.disabled = !marc.size; };
+      const refr = () => { [...ga.children].forEach((b) => { const on = marc.has(b.dataset.u); b.classList.toggle('chk', on); b.classList.toggle('nochk', !on); }); cnt.textContent = marc.size + ' de ' + fs.length + ' seleccionadas'; tog.textContent = marc.size === fs.length ? 'Quitar todas' : 'Seleccionar todas'; ap.textContent = marc.size ? `Aplicar a ${marc.size} foto${marc.size > 1 ? 's' : ''}` : 'Elige las fotos'; ap.disabled = !marc.size || !(usar.c || usar.r); };
       fs.forEach((f) => { const b = boton('ed-mini', `<img src="${escH(f.url)}" alt="" loading="lazy">`, () => { marc.has(f.url) ? marc.delete(f.url) : marc.add(f.url); refr(); }); b.dataset.u = f.url; ga.appendChild(b); });
       tog.addEventListener('click', () => { if (marc.size === fs.length) marc.clear(); else fs.forEach((f) => marc.add(f.url)); refr(); });
-      ap.addEventListener('click', () => { const id = s.value, urls = fs.map((f) => f.url).filter((u2) => marc.has(u2)); cerrarPop(); aplicarAjustesA(id, urls, aj); });
-      fila.append(cnt, tog); caja.append(fila, ga, el('p', 'ed-nota', 'Se aplican el brillo, contraste, color y filtros. Las fotos originales se cambian en la propiedad (y en la web si está publicada).'), ap); refr(); };
+      ap.addEventListener('click', () => { const id = s.value, urls = fs.map((f) => f.url).filter((u2) => marc.has(u2)); cerrarPop(); aplicarAjustesA(id, urls, usar.c ? aj : null, usar.r ? rc : null); });
+      fila.append(cnt, tog); caja.append(fila, ga, el('p', 'ed-nota', 'Las fotos originales se cambian en la propiedad (y en la web si está publicada).'), ap); refr(); };
     s.addEventListener('change', pintarAj); g.addEventListener('click', () => setTimeout(pintarAj, 0));
     pintar(); p.append(g, nota, ok, sep, ta, caja); pintarAj();
   }));
@@ -1311,6 +1324,13 @@ function pintarBase(ctx, raiz) {
     const ims = cv.getObjects().filter((o) => o.type === 'image' && !vacio(o.ajustes)).sort((a, b) => b.getScaledWidth() * b.getScaledHeight() - a.getScaledWidth() * a.getScaledHeight());
     return ims.length ? { ...ims[0].ajustes } : null;
   }
+  // Crop of the main photo as fractions of the original, to repeat it on the other photos.
+  function recortePrincipal() {
+    const act = cv.getActiveObject(), conR = (o) => { const e = o.getElement && o.getElement(); if (!e) return null; const NW = e.naturalWidth || e.width, NH = e.naturalHeight || e.height; if (!NW || !NH) return null; const r = { x: (o.cropX || 0) / NW, y: (o.cropY || 0) / NH, w: o.width / NW, h: o.height / NH }; return r.w < .995 || r.h < .995 ? r : null; };
+    if (act && act.type === 'image' && conR(act)) return conR(act);
+    const ims = cv.getObjects().filter((o) => o.type === 'image' && conR(o)).sort((a, b) => b.getScaledWidth() * b.getScaledHeight() - a.getScaledWidth() * a.getScaledHeight());
+    return ims.length ? conR(ims[0]) : null;
+  }
   function resumenAj(a) {
     const n = Object.fromEntries(AJ.map(([k, t]) => [k, t])), out = [];
     const f = FILTROS.find(([, v]) => Object.keys(v).length && Object.keys({ ...v, ...a }).every((k) => (v[k] || 0) === (a[k] || 0)));
@@ -1320,24 +1340,25 @@ function pintarBase(ctx, raiz) {
     return out.join(', ');
   }
   // Load a photo, apply the filters at up to 2048 px (WebGL texture limit), export JPEG.
-  async function fotoConAjustes(url, a) {
+  async function fotoConAjustes(url, a, rc) {
     const im0 = await imgP(url); if (!im0) throw new Error('carga');
-    const el0 = im0.getElement(), w0 = el0.naturalWidth || el0.width, h0 = el0.naturalHeight || el0.height, k = Math.min(1, 2048 / Math.max(w0, h0));
-    const c0 = document.createElement('canvas'); c0.width = Math.round(w0 * k); c0.height = Math.round(h0 * k); c0.getContext('2d').drawImage(el0, 0, 0, c0.width, c0.height);
+    const el0 = im0.getElement(), W0 = el0.naturalWidth || el0.width, H0 = el0.naturalHeight || el0.height, sx = rc ? Math.round(rc.x * W0) : 0, sy = rc ? Math.round(rc.y * H0) : 0, w0 = rc ? Math.max(1, Math.round(rc.w * W0)) : W0, h0 = rc ? Math.max(1, Math.round(rc.h * H0)) : H0, k = Math.min(1, 2048 / Math.max(w0, h0));
+    const c0 = document.createElement('canvas'); c0.width = Math.round(w0 * k); c0.height = Math.round(h0 * k); c0.getContext('2d').drawImage(el0, sx, sy, w0, h0, 0, 0, c0.width, c0.height);
+    if (!a) { const b0 = await new Promise((ok) => c0.toBlob(ok, 'image/jpeg', .92)); if (!b0) throw new Error('blob'); return b0; }
     const im = new F.Image(c0); im.filters = filtrosDe(a); im.applyFilters();
     const fuera = im.getElement(), c1 = document.createElement('canvas'); c1.width = c0.width; c1.height = c0.height; c1.getContext('2d').drawImage(fuera, 0, 0, c1.width, c1.height);
     const b = await new Promise((ok) => c1.toBlob(ok, 'image/jpeg', .92)); if (!b) throw new Error('blob'); return b;
   }
-  async function aplicarAjustesA(id, urls, a) {
+  async function aplicarAjustesA(id, urls, a, rc) {
     const cambios = []; let mal = 0;
     for (let i = 0; i < urls.length; i++) {
       est(`Aplicando ajustes… ${i + 1} de ${urls.length}`);
-      try { const b = await fotoConAjustes(urls[i], a), r = await ctx.subir(b, nombreArch('jpg').replace(/\.jpg$/, `-color-${i + 1}.jpg`)); cambios.push({ vieja: urls[i], f: { url: r.url, ruta: r.ruta } }); } catch (e) { mal++; }
+      try { const b = await fotoConAjustes(urls[i], a, rc), r = await ctx.subir(b, nombreArch('jpg').replace(/\.jpg$/, `-color-${i + 1}.jpg`)); cambios.push({ vieja: urls[i], f: { url: r.url, ruta: r.ruta } }); } catch (e) { mal++; }
     }
     try {
       if (cambios.length) { if (ctx.reemplazarFotos) await ctx.reemplazarFotos(id, cambios); else for (const c of cambios) await ctx.reemplazarFoto(id, c.vieja, c.f); }
       est(cambios.length ? 'Ajustes aplicados ✓' : '');
-      if (!mal) ctx.msg(`Listo: se aplicaron los ajustes de color a ${cambios.length} foto${cambios.length > 1 ? 's' : ''} de la propiedad.`);
+      if (!mal) ctx.msg(`Listo: se aplicaron los cambios a ${cambios.length} foto${cambios.length > 1 ? 's' : ''} de la propiedad.`);
       else ctx.msg(`Se aplicaron a ${cambios.length} foto${cambios.length === 1 ? '' : 's'}; ${mal} no se pudo${mal > 1 ? 'eron' : ''} procesar.`, true);
     } catch (e) { est(''); ctx.msg('No se pudieron guardar las fotos en la propiedad. Revisa tu internet e inténtalo otra vez.', true); }
   }
