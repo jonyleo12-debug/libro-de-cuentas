@@ -480,6 +480,9 @@ body.invitado .nota-msg-btn { display: none; }
 .nt-pane #nt-busca { flex: 0 1 160px; min-width: 0; font: 14px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; }
 .nt-tabs button.on { background: var(--fg); color: var(--panel); }
 .nt-lista { overflow-y: auto; display: grid; gap: 8px; align-content: start; padding-right: 4px; min-height: 0; }
+.nt-lista > .nota { max-height: none; }
+.nt-lista > .nota.borrada { opacity: .75; } .nt-lista > .nota.borrada .nota-txt { color: var(--muted); }
+.nt-lista .acts button.armado { color: #e5484d; }
 .nt-it { --nc: #d9a400; display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--nc) 11%, var(--panel)); border-left: 3px solid var(--nc); }
 .nt-it.c-hecha { --nc: #16a34a; } .nt-it.c-borr { --nc: #9aa0a6; }
 .nt-it .nt-k { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); letter-spacing: .02em; }
@@ -7623,30 +7626,26 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       .sort((a, b) => ((ntTab === 'borr' ? b.borradaEn : ntTab === 'hecha' ? b.hechaEn : '') || b.creado).localeCompare((ntTab === 'borr' ? a.borradaEn : ntTab === 'hecha' ? a.hechaEn : '') || a.creado));
     const L = $('nt-lista');
     if (!xs.length) { const p = document.createElement('p'); p.className = 'nt-vacio'; p.textContent = q ? 'No hay notas que coincidan.' : ntTab === 'pend' ? 'No tienes notas pendientes.' : ntTab === 'hecha' ? 'Aún no hay notas realizadas.' : 'No hay notas borradas.'; L.replaceChildren(p); return; }
-    const fch = (iso) => iso ? new Date(iso).toLocaleString('es-EC', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     const ref = (n) => libroRef.collection('notas').doc(n.id);
     const esMia = (n) => invitado ? n.autor === yoUid : n.autor === 'dueno';
     L.replaceChildren(...xs.map((n) => {
-      const it = document.createElement('div'); it.className = 'nt-it c-' + ntTab;
-      const k = document.createElement('div'); k.className = 'nt-k';
-      const a = document.createElement('span'); a.textContent = ntEtiqueta(n);
-      const f = document.createElement('span'); f.textContent = ntTab === 'borr' && n.borradaEn ? 'Borrada ' + fch(n.borradaEn) : ntTab === 'hecha' && n.hechaEn ? 'Realizada ' + fch(n.hechaEn) : fch(n.creado);
-      k.append(a, f); it.append(k);
-      const p = document.createElement('p'); p.textContent = n.texto || (n.archivos.length ? n.archivos.map((x) => '📎 ' + x.nombre).join('\n') : '(nota vacía)'); it.append(p);
-      const acts = document.createElement('div'); acts.className = 'acts';
-      const bt = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = t; b.addEventListener('click', fn); acts.append(b); return b; };
-      if (ntTab === 'pend' && !invitado) bt('Realizada ✓', () => ref(n).update({ hecha: true, hechaEn: new Date().toISOString() }));
-      if (ntTab === 'hecha' && !invitado) bt('Volver a pendiente', () => ref(n).update({ hecha: false }));
-      if (ntTab !== 'borr' && (esMia(n) || !invitado)) bt('Borrar', () => ref(n).update({ borrada: true, borradaEn: new Date().toISOString() }));
-      if (ntTab === 'borr' && (esMia(n) || !invitado)) {
-        bt('Restaurar', () => ref(n).update({ borrada: false }));
-        const d = bt('Borrar para siempre', () => {
-          if (!d.classList.contains('armado')) { d.classList.add('armado'); d.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (d.isConnected) { d.classList.remove('armado'); d.textContent = 'Borrar para siempre'; } }, 3000); return; }
-          n.archivos.forEach((x) => { if (x.ruta) deleteObject(sRef(storage, x.ruta)).catch(() => {}); }); ref(n).delete(); setMsg('Nota eliminada para siempre.');
-        });
+      const card = notaTarjeta ? notaTarjeta(n) : document.createElement('div');
+      if (ntTab === 'borr') {
+        card.classList.add('borrada');
+        const ta = card.querySelector('.nota-txt'); if (ta) ta.readOnly = true;
+        const acts = card.querySelector('.nota-pie .acts');
+        if (acts) { acts.replaceChildren();
+          if (esMia(n) || !invitado) {
+            const bt = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = t; b.addEventListener('click', fn); acts.append(b); return b; };
+            bt('Restaurar', () => ref(n).update({ borrada: false }));
+            const d = bt('Borrar para siempre', () => {
+              if (!d.classList.contains('armado')) { d.classList.add('armado'); d.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (d.isConnected) { d.classList.remove('armado'); d.textContent = 'Borrar para siempre'; } }, 3000); return; }
+              n.archivos.forEach((x) => { if (x.ruta) deleteObject(sRef(storage, x.ruta)).catch(() => {}); }); ref(n).delete(); setMsg('Nota eliminada para siempre.');
+            });
+          } }
+        const k = card.querySelector('.nota-k'); if (k && n.borradaEn) { const sp = document.createElement('span'); sp.textContent = 'Borrada ' + new Date(n.borradaEn).toLocaleString('es-EC', { day: 'numeric', month: 'short' }); k.appendChild(sp); }
       }
-      if (acts.childNodes.length) it.append(acts);
-      return it;
+      return card;
     }));
   }
   $('notas-btn').addEventListener('click', () => notasPanel($('notas-pane').hidden ? 'nt' : 'acc'));
@@ -7802,7 +7801,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     $('nota-para-l').hidden = false;
   }
   let notasTodas = [];
-  function juntarNotas() { const m = {}; Object.values(notasPor).forEach((arr) => arr.forEach((n) => { m[n.id] = n; })); notasTodas = Object.values(m); notas = notasTodas.filter((n) => !n.borrada); renderNotas(); try { ntPintar(); } catch (e) {} }
+  function juntarNotas() { const m = {}; Object.values(notasPor).forEach((arr) => arr.forEach((n) => { m[n.id] = n; })); notasTodas = Object.values(m); notas = notasTodas.filter((n) => !n.borrada); renderNotas(); }
   const mapNota = (d) => { const x = d.data() || {}; return { id: d.id, texto: String(x.texto || ''), para: String(x.para || ''), autor: String(x.autor || ''), autorNombre: String(x.autorNombre || ''), color: String(x.color || ''), creado: String(x.creado || ''), hecha: x.hecha === true, borrada: x.borrada === true, borradaEn: String(x.borradaEn || ''), hechaEn: String(x.hechaEn || ''), archivos: Array.isArray(x.archivos) ? x.archivos.filter((a) => a && a.url) : [], respuestas: Array.isArray(x.respuestas) ? x.respuestas.filter((r) => r && (r.texto || (Array.isArray(r.archivos) && r.archivos.length))) : [] }; };
   let respAbierta = null, respDraft = '';
   { const sn = document.getElementById('sec-notas');
@@ -7914,6 +7913,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (!grupos.length) { const p = document.createElement('p'); p.className = 'acc-vacio'; p.textContent = 'No tienes acciones pendientes. Todo al día.'; box.replaceChildren(p); }
     else box.replaceChildren(...grupos);
   }
+  let notaTarjeta = null;
   function renderNotas() {
     const box = $('notas'); if (!box) return;
     const yo = yoUid;
@@ -7922,7 +7922,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     $('notas-n').textContent = pend ? `${pend} ${pend === 1 ? 'pendiente' : 'pendientes'}` : '';
     renderAcciones();
     const tarjetasMsg = invitado ? [] : cardsMensajes();
-    box.replaceChildren(...tarjetasMsg, ...lista.map((n) => {
+    notaTarjeta = (n) => {
       const card = document.createElement('div'); card.className = 'nota' + (n.hecha ? ' hecha' : '');
       let etiqueta = 'Personal', colorK = '';
       if (invitado) {
@@ -8026,7 +8026,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       }
       card.append(pie);
       return card;
-    }));
+    };
+    box.replaceChildren(...tarjetasMsg);
+    try { ntPintar(); } catch (e) {}
   }
   let paraPrevio = '';
   $('nota-para').addEventListener('focus', () => { paraPrevio = $('nota-para').value; });
