@@ -1101,7 +1101,10 @@ body.invitado .ajustes-btn { display: none; }
 .casa-acts .casa-del.armado { background: #a3402e; color: #fff; border-color: #a3402e; }
 @media (max-width: 640px) { .mapa-box { aspect-ratio: 4 / 5; } }
 .prop-nueva-btn { width: auto; padding: 9px 18px; flex: none; }
-.prop-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.prop-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+.prop-precio[hidden], #prop-f-estado[hidden], .prop-arch-btn[hidden] { display: none !important; }
+.prop-arch-btn { margin-left: auto; background: none; border: 0; box-shadow: none; color: var(--muted); font: 13px var(--font-body); cursor: pointer; padding: 6px 8px; text-decoration: underline; text-underline-offset: 3px; }
+.prop-arch-btn.on { color: var(--accent); }
 .prop-filtros select, .prop-precio input { font: 14px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; box-shadow: none; }
 .prop-seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
 .prop-seg button { border: 0; background: none; color: var(--muted); font: 500 13.5px var(--font-body); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
@@ -2086,12 +2089,13 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
     </div>
     <form class="mapa-busca" id="mapa-form" role="search">
       <input type="search" id="mapa-txt" maxlength="120" placeholder="Busca por nombre, barrio, calle o coordenadas" aria-label="Buscar propiedades o lugares">
-      <span class="prop-precio"><input type="number" id="prop-f-min" min="0" inputmode="numeric" placeholder="Precio desde" aria-label="Precio desde"><span aria-hidden="true">–</span><input type="number" id="prop-f-max" min="0" inputmode="numeric" placeholder="hasta" aria-label="Precio hasta"></span>
-      <select id="prop-f-tipo" aria-label="Tipo de propiedad"><option value="">Tipo: todos</option></select><select id="prop-f-estado" aria-label="Estado de la propiedad"><option value="">Estado: todos</option><option value="Captacion">Captación</option><option value="Disponible">Disponible</option><option value="Reservada">Reservado</option><option value="Vendida">Vendido</option><option value="__arch">Archivadas</option></select>
+      <span class="prop-precio" hidden><input type="number" id="prop-f-min" min="0" inputmode="numeric" placeholder="Precio desde" aria-label="Precio desde"><span aria-hidden="true">–</span><input type="number" id="prop-f-max" min="0" inputmode="numeric" placeholder="hasta" aria-label="Precio hasta"></span>
+      <select id="prop-f-tipo" aria-label="Tipo de propiedad"><option value="">Tipo: todos</option></select><select id="prop-f-estado" hidden aria-label="Estado de la propiedad"><option value="">Estado: todos</option><option value="Captacion">Captación</option><option value="Disponible">Disponible</option><option value="Reservada">Reservado</option><option value="Vendida">Vendido</option><option value="__arch">Archivadas</option></select>
     </form>
     <div class="prop-filtros" id="prop-filtros">
       <button type="button" class="btn prop-nueva-btn" id="prop-nueva" title="También puedes hacer clic derecho en el mapa">+ Nueva propiedad</button>
       <div class="capt-box" id="capt-box"><button type="button" class="capt-btn" id="capt-btn" aria-expanded="false" aria-controls="capt-ops">Captación<svg class="capt-car" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="capt-ops" id="capt-ops"><button type="button" class="capt-op" id="capt-radio" title="Dibujar en el mapa la zona donde vas a captar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.4"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><path d="M12 12h8.5" stroke="currentColor" stroke-width="1.8"/></svg><span>Zona</span></button><button type="button" class="capt-op capt-ver" id="capt-ver" aria-pressed="false" title="Marcar en el mapa el lugar exacto de una propiedad en captación"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 2h10a1.5 1.5 0 0 1 1.5 1.5v14A1.5 1.5 0 0 1 18 19h-5.3a5.6 5.6 0 0 0-6.2-7.6V3.5A1.5 1.5 0 0 1 8 2zm5 2.6-4.2 3.6.7.8.8-.7v3.5h1.9V9.7h1.6v2.1h1.9V8.3l.8.7.7-.8zM13.6 13.3h3.6v1.1h-3.6zm0 2.2h3.6v1.1h-3.6z"/><circle cx="8.6" cy="16.3" r="3.3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M6.2 18.7 3.2 21.7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg><span>Marcar propiedad</span></button></span></div>
+      <button type="button" class="prop-arch-btn" id="prop-arch" hidden>Archivadas</button>
     </div>
     <form class="mapa-gkey" id="mapa-gkey-form" hidden>
       <span>Para ver <b>Google Maps</b>, pega aquí tu clave de Google Maps:</span>
@@ -3815,7 +3819,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }
     marcarPills();
   }
-  function pintarProps() { pintarLista(); pintarPins(); }
+  function pintarProps() { pintarLista(); pintarPins(); const ab = document.getElementById('prop-arch'); if (ab) { const n = lugares.filter((x) => x.archivada).length, on = filtro.estado === '__arch'; ab.hidden = !n && !on; ab.classList.toggle('on', on); ab.textContent = on ? '‹ Ver propiedades' : `Archivadas (${n})`; } }
   // Drawing a property's outline: tap the map for each corner, drag corners to adjust, slider to rotate.
   let dibujo = null; // { id, pts: [[lat,lng]], base, capa }
   const aMetros = (pts) => { const lat0 = pts.reduce((a, q) => a + q[0], 0) / pts.length, k = Math.cos(lat0 * Math.PI / 180) * 111320; return pts.map(([a, b]) => [b * k, a * 110540]); };
@@ -5340,6 +5344,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // Filters
   document.querySelectorAll('.prop-seg button').forEach((b) => b.addEventListener('click', () => { filtro.op = b.dataset.op; document.querySelectorAll('.prop-seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pintarProps(); }));
   $('prop-f-tipo').addEventListener('change', (e) => { filtro.tipo = e.target.value; pintarProps(); });
+  $('prop-arch').addEventListener('click', () => { filtro.estado = filtro.estado === '__arch' ? '' : '__arch'; $('prop-f-estado').value = filtro.estado; if (filtro.estado) filtro.cerradas = true; pintarProps(); });
   $('prop-f-estado').addEventListener('change', (e) => { filtro.estado = e.target.value; if (filtro.estado) filtro.cerradas = true; pintarProps(); });
   $('prop-f-min').addEventListener('input', (e) => { filtro.min = e.target.value; pintarProps(); });
   $('prop-f-max').addEventListener('input', (e) => { filtro.max = e.target.value; pintarProps(); });
@@ -5393,7 +5398,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function pintarAmb() { $('p-amb').replaceChildren(...(draft.ambientes || []).map(filaAmb)); }
   document.getElementById('p-amb-mas')?.addEventListener('click', () => { const f = filaAmb({}); $('p-amb').append(f); f.children[0].focus(); });
   const dlgP = $('dlg-prop');
-  $('p-tipo').replaceChildren(...TIPOS_PROP.map((t) => new Option(t, t))); iconSelect($('p-tipo')); iconSelect($('prop-f-tipo')); iconSelect($('prop-f-estado'), () => '');
+  $('p-tipo').replaceChildren(...TIPOS_PROP.map((t) => new Option(t, t))); iconSelect($('p-tipo')); iconSelect($('prop-f-tipo'));
   $('p-serv').replaceChildren(...SERVICIOS.map(([k, t, path]) => { const l = document.createElement('label'); l.className = 'serv-ck'; l.innerHTML = `<input type="checkbox" value="${k}">${icoServ(path)}`; l.append(t); return l; }));
   const pMsg = (t, err) => { const m = $('p-msg'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); };
   function pintarDraft() {
