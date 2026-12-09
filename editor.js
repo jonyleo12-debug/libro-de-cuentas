@@ -167,6 +167,7 @@ const CSS = `
 .ed-pop { position: fixed; z-index: 3000; display: grid; gap: 8px; width: max-content; max-width: min(320px, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--fg); box-shadow: 0 18px 44px rgba(0,0,0,.2); }
 .ed-pop-t { font-size: 12px; font-weight: 600; color: var(--muted); }
 .ed-pop .ed-swatches { max-width: 260px; }
+.ed-tam-p { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto; align-items: end; gap: 8px; margin: 2px 0 6px; } .ed-tam-p label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); flex: 1; min-width: 0; } .ed-tam-p input { width: 100% !important; min-width: 0; box-sizing: border-box; padding: 7px 8px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 14px; color: var(--fg); background: var(--panel); } .ed-tam-p span { padding-bottom: 9px; color: var(--muted); } .ed-tam-p small { padding-bottom: 10px; color: var(--muted); } .ed-pop .ed-tam-p { width: 250px; }
 .ed-fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; } .ed-fila2 .ed-b { justify-content: center; }
 .ed-reemp-g { width: 270px; max-height: 40vh; overflow-y: auto; } .ed-mini.act { box-shadow: 0 0 0 3px var(--accent); }
 .ed-reemp-g.ed-aj-g { max-height: 26vh; } .ed-mini { position: relative; } .ed-mini.chk::after { content: '✓'; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 11px/18px system-ui; text-align: center; } .ed-mini.nochk img { opacity: .45; }
@@ -829,11 +830,24 @@ function pintarBase(ctx, raiz) {
       pc.appendChild(titulo('Color de fondo'));
       const cs = el('div', 'ed-swatches'); COLORES.forEach((c) => { const b = boton('ed-sw' + (c === cv.backgroundColor ? ' act' : ''), '', () => { cv.backgroundColor = c; cv.requestRenderAll(); tocar(); pintarPanel(); }, c); b.style.background = c; cs.appendChild(b); });
       const ci = el('input'); ci.type = 'color'; ci.className = 'ed-sw-in'; ci.value = /^#[0-9a-f]{6}$/i.test(cv.backgroundColor) ? cv.backgroundColor : '#ffffff'; ci.title = 'Otro color'; ci.addEventListener('input', () => { cv.backgroundColor = ci.value; cv.requestRenderAll(); }); ci.addEventListener('change', tocar); cs.appendChild(ci); pc.appendChild(cs);
-      pc.appendChild(titulo('Tamaño del diseño'));
+      pc.appendChild(titulo('Tamaño personalizado')); tamPersonal(pc, false);
+      pc.appendChild(titulo('Tamaños listos'));
       TAMANOS.forEach((t) => pc.appendChild(boton('ed-b ed-ancho ed-izq' + (t.w === W && t.h === H ? ' act' : ''), `${escH(t.n)} <small>${t.w} × ${t.h}</small>`, () => cambiarTamano(t.w, t.h))));
       pc.appendChild(el('p', 'ed-nota', 'Al cambiar el tamaño, todo se ajusta a la nueva hoja.'));
     }
     if (k === 'ajustes') pintarAjustes(pc);
+  }
+  // Width × height typed by hand (100–6000 px), optionally keeping the proportion.
+  let tamProp = true;
+  function tamPersonal(p, enPop) {
+    const f = el('div', 'ed-tam-p', `<label>Ancho<input type="number" min="100" max="6000" step="1" value="${W}"></label><span>×</span><label>Alto<input type="number" min="100" max="6000" step="1" value="${H}"></label><small>px</small>`);
+    const [iw, ih] = f.querySelectorAll('input'), r = W / H, lim = (v) => Math.min(6000, Math.max(100, Math.round(Number(v) || 0)));
+    iw.addEventListener('input', () => { if (tamProp && iw.value) ih.value = Math.round(Number(iw.value) / r); });
+    ih.addEventListener('input', () => { if (tamProp && ih.value) iw.value = Math.round(Number(ih.value) * r); });
+    const lb = el('label', 'ed-chk', `<input type="checkbox" ${tamProp ? 'checked' : ''}> Mantener la proporción`); lb.querySelector('input').addEventListener('change', (e) => { tamProp = e.target.checked; });
+    const ok = boton('ed-b ed-prim ed-ancho', 'Aplicar tamaño', () => { const w2 = lim(iw.value), h2 = lim(ih.value); if (enPop) cerrarPop(); cambiarTamano(w2, h2); pintarCtx(); });
+    [iw, ih].forEach((i) => i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); ok.click(); } }));
+    p.append(f, lb, ok);
   }
   function cambiarTamano(w2, h2) {
     if (w2 === W && h2 === H) return; salirModos(); cv.discardActiveObject();
@@ -1082,7 +1096,7 @@ function pintarBase(ctx, raiz) {
     const o = cv.getActiveObject();
     if (!o) {
       c.appendChild(bColor('Fondo', cv.backgroundColor, (v, vivo) => { cv.backgroundColor = v || '#ffffff'; cv.requestRenderAll(); if (!vivo) tocar(); }));
-      c.appendChild(el('span', 'ed-ctx-t', `${W} × ${H} px`));
+      c.appendChild(bPop(`${W} × ${H} px`, 'Tamaño personalizado', (p) => tamPersonal(p, true), 'ed-tam-b'));
       c.appendChild(boton('ed-b', 'Cambiar tamaño', () => abrirPanel('fondo')));
       return;
     }
