@@ -1830,6 +1830,18 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 .det-top-acc { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .usr-acc { border: 1px solid var(--line, #ddd); border-radius: 12px; padding: 8px 12px 10px; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .usr-acc legend { font-size: 12px; letter-spacing: .04em; color: var(--muted); padding: 0 4px; } .usr-acc label { text-transform: none; letter-spacing: 0; color: inherit; display: flex; align-items: center; gap: 6px; font-size: 14px; }
+/* Usuario card opens from the "L" mark in the sidebar (desktop); on phones it stays in the Usuario view. */
+.usu-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .usu-cab h2 { margin: 0; }
+.usu-x { display: none; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 0; background: none; box-shadow: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+.usu-x:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.barra-marca.on { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--accent); }
+@media (min-width: 901px) {
+  body[data-vista] #sec-usuario[data-v] { display: none !important; }
+  body.usu-abierto[data-vista] #sec-usuario[data-v] { display: block !important; position: fixed; z-index: 950; left: 20px; top: 66px; width: min(440px, calc(100vw - 40px)); max-height: calc(100dvh - 86px); overflow-y: auto; margin: 0; box-shadow: 0 24px 60px rgba(15, 20, 40, .22), 0 2px 8px rgba(15, 20, 40, .08); animation: usuPop .16s ease-out; }
+  body.usu-abierto #sec-usuario .usu-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .usu-x { display: grid; place-items: center; }
+}
+@keyframes usuPop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
 .barra-marca { cursor: pointer; transition: transform .15s; } .barra-marca:hover { transform: scale(1.08); }
 .marca-pop { position: fixed; z-index: 9999; display: flex; gap: 8px; padding: 10px; background: var(--panel, #fff); border: 1px solid var(--line, #ddd); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
 .marca-pop button { width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; padding: 0; } .marca-pop button.on { box-shadow: 0 0 0 2px var(--panel, #fff), 0 0 0 4px #1c1c1e; }
@@ -1968,7 +1980,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
   </section>
 
 <section class="panel" id="sec-usuario" data-v="usuario" aria-labelledby="h-usuario">
-    <h2 id="h-usuario">Usuario</h2>
+    <div class="usu-cab"><h2 id="h-usuario">Usuario</h2><button type="button" class="usu-x" id="usu-cerrar" aria-label="Cerrar">×</button></div>
     <div class="usu-grid" id="usu-grid"></div>
   </section>
 <div class="fila-nuevo" id="fila-nuevo">
@@ -2607,13 +2619,12 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     });
     sw.appendChild(b);
   });
-  { const lg = document.querySelector('.barra-marca'); if (lg) { lg.removeAttribute('aria-hidden'); lg.setAttribute('role', 'button'); lg.tabIndex = 0; lg.title = 'Cambiar color';
-    const abrir = (e) => { e.stopPropagation(); if (invitado) return; let pop = document.querySelector('.marca-pop'); if (pop) { pop.remove(); return; }
-      pop = document.createElement('div'); pop.className = 'marca-pop';
-      BASE_COLORS.map((k) => [k, COLORS[k]]).forEach(([k, c]) => { const b = document.createElement('button'); b.type = 'button'; b.title = c.name; b.style.background = c.light[0]; if (k === colorKey) b.classList.add('on');
-        b.addEventListener('click', () => { const o = sw.querySelector(`[data-color="${k}"]`); if (o) o.click(); pop.remove(); }); pop.appendChild(b); });
-      document.body.appendChild(pop); const r = lg.getBoundingClientRect(); pop.style.left = r.left + 'px'; pop.style.top = (r.bottom + 8) + 'px';
-      setTimeout(() => document.addEventListener('click', function f(ev) { if (!pop.contains(ev.target)) { pop.remove(); document.removeEventListener('click', f); } }), 0); };
+  { const lg = document.querySelector('.barra-marca'); if (lg) { lg.removeAttribute('aria-hidden'); lg.setAttribute('role', 'button'); lg.tabIndex = 0; lg.title = 'Usuario';
+    const cerrarU = () => { document.body.classList.remove('usu-abierto'); lg.classList.remove('on'); };
+    const abrir = (e) => { e.stopPropagation(); e.preventDefault(); const ab = !document.body.classList.contains('usu-abierto'); document.body.classList.toggle('usu-abierto', ab); lg.classList.toggle('on', ab); };
+    document.addEventListener('click', (ev) => { if (!document.body.classList.contains('usu-abierto')) return; const su = document.getElementById('sec-usuario'); if (su && !su.contains(ev.target) && ev.target.isConnected) cerrarU(); });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && document.body.classList.contains('usu-abierto')) cerrarU(); });
+    { const x = document.getElementById('usu-cerrar'); if (x) x.addEventListener('click', cerrarU); }
     lg.addEventListener('click', abrir); lg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') abrir(e); }); } }
   applyColor();
   setTimeout(() => { try { renderUsuarios(); } catch (e) {} }, 0);
