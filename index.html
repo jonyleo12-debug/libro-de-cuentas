@@ -474,6 +474,42 @@ body.invitado .nota-msg-btn { display: none; }
 .nota-msg-txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; }
 .calc-btn { left: 70px; }
 .calc-btn svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,.15)); }
+.agenda-btn { left: 114px; } body.invitado .agenda-btn { display: none; }
+.nf-pane.ag-pane { display: block; overflow-y: auto; padding-right: 4px; }
+.ag-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.ag-cab h2 { margin: 0; line-height: 36px; }
+.ag-nav { display: flex; align-items: center; gap: 6px; margin-right: auto; margin-left: 8px; }
+.ag-nav b { min-width: 128px; text-align: center; font-weight: 600; }
+.ag-fl { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); box-shadow: none; color: var(--fg); font-size: 18px; line-height: 1; cursor: pointer; }
+.ag-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.ag-sem { text-align: center; font-size: 11px; letter-spacing: .08em; color: var(--muted); padding: 2px 0 4px; }
+.ag-d { min-height: 64px; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: none; cursor: pointer; text-align: left; font: 12px var(--font-body); color: var(--fg); min-width: 0; }
+.ag-d.fuera { opacity: .4; }
+.ag-d .n { font-size: 12.5px; font-weight: 600; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; }
+.ag-d.hoy .n { background: #e5484d; color: #fff; }
+.ag-d.sel { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
+.ag-d i { font-style: normal; font-size: 10.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; padding: 1px 4px; background: color-mix(in srgb, var(--c) 16%, transparent); color: color-mix(in srgb, var(--c) 75%, var(--fg)); }
+.ag-d i.mas { background: none; color: var(--muted); }
+.c-mio { --c: #3b6fd8; } .c-aud { --c: #e5484d; } .c-dil { --c: #8b5cf6; } .c-vis { --c: #16a34a; }
+.ag-dia { margin-top: 16px; }
+.ag-dia h3 { margin: 0 0 8px; font-size: 15px; }
+.ag-lista { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.ag-lista li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--c) 9%, var(--panel)); border-left: 3px solid var(--c); font-size: 14px; }
+.ag-lista li.vacio { background: none; border: 0; color: var(--muted); padding: 2px 0; }
+.ag-lista .h { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 44px; font-size: 13px; }
+.ag-lista .t { flex: 1; min-width: 0; }
+.ag-lista .t small { display: block; color: var(--muted); font-size: 12px; }
+.ag-lista li.hecho .t { text-decoration: line-through; opacity: .6; }
+.ag-lista input[type=checkbox] { margin: 0; }
+.ag-x { border: 0; background: none; box-shadow: none; color: var(--muted); cursor: pointer; padding: 2px 6px; font-size: 15px; }
+.ag-x.armado { color: #e5484d; font-size: 12px; }
+.ag-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.ag-form input { font: 14px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; min-width: 0; }
+.ag-form input[type=text] { flex: 1 1 100%; order: -1; } .ag-form input[type=time] { flex: 1 1 0; } .ag-form .btn { flex: none; }
+.ag-ley { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.ag-p { display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--c); margin-right: -6px; }
+@media (max-width: 640px) { .agenda-btn { left: 104px; } .ag-d { min-height: 48px; } .ag-d i { display: none; } .ag-d.tiene::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c, #3b6fd8); margin: 0 auto; } }
+
 body.invitado .calc-btn { display: none; }
 .dlg-calc { width: min(860px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
 .calc-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
@@ -566,10 +602,10 @@ body.invitado .fila-nuevo { grid-template-columns: minmax(0, 1fr); }
 #sec-notas .notas > .nota { scroll-snap-align: start; max-height: 340px; overflow-y: auto; }
 body.invitado #sec-notas .notas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); max-height: none; }
 #sec-notas .nota-bar { justify-content: flex-start; }
-.notas-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-.notas-cab .nota-para-l { min-width: 130px; margin: 0; flex: 1 1 0; max-width: 220px; display: block; }
-.notas-cab .libros-btn { position: static; width: 36px; height: 36px; border-radius: 50%; }
-.notas-cab .libros-btn svg { width: 36px; height: 36px; }
+.notas-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
+.notas-cab .nota-para-l { min-width: 84px; margin: 0; flex: 1 1 0; max-width: 220px; display: block; }
+.notas-cab .libros-btn { position: static; width: 33px; height: 33px; border-radius: 50%; }
+.notas-cab .libros-btn svg { width: 33px; height: 33px; }
 .notas-cab #notas-n { white-space: nowrap; font-size: 13px; }
 .notas-cab .nota-para-l[hidden] { display: none; }
 .notas-cab select { width: 100%; padding: 7px 12px; font-size: 14px; }
@@ -1952,7 +1988,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
   <section class="panel" id="sec-notas" aria-labelledby="h-notas" data-v="usuario">
    <div class="nf-in">
    <div class="nf-cara">
-    <div class="notas-cab"><h2 id="h-notas">Notas</h2><span class="nota-para-l" id="nota-para-l"><select id="nota-para" aria-label="Para quién es la nota" form="nota-form"></select></span><button type="button" class="nota-msg-btn" id="nota-msg-btn" title="Enviar un mensaje a otra cuenta (por correo)" aria-label="Enviar un mensaje a otra cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7.5l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="libros-btn" aria-label="Abrir biblioteca y repositorio" title="Biblioteca y repositorio"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--accent)"/><path fill="#fff" d="M10 13.2h1.6v13.2c2.6-.5 5.2-.2 7.6 1.1-2.6-.7-6-.8-9.2 0zM30 13.2h-1.6v13.2c-2.6-.5-5.2-.2-7.6 1.1 2.6-.7 6-.8 9.2 0z"/><path fill="#fff" d="M12.6 11.6c2.5-.4 4.9 0 6.9 1.3v13.4c-2-1.1-4.4-1.4-6.9-1.1zM27.4 11.6c-2.5-.4-4.9 0-6.9 1.3v13.4c2-1.1 4.4-1.4 6.9-1.1z"/></svg></button><button type="button" class="libros-btn calc-btn" id="calc-btn" aria-label="Calculadora de honorarios" title="Calculadora de honorarios"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f2b705"/><rect x="12.5" y="9.5" width="15" height="21" rx="2.6" fill="#fff"/><rect x="15" y="12" width="10" height="4.2" rx="1" fill="#f2b705"/><g fill="#f2b705"><circle cx="16.2" cy="20" r="1.25"/><circle cx="20" cy="20" r="1.25"/><circle cx="23.8" cy="20" r="1.25"/><circle cx="16.2" cy="23.8" r="1.25"/><circle cx="20" cy="23.8" r="1.25"/><circle cx="23.8" cy="23.8" r="1.25"/><circle cx="16.2" cy="27.4" r="1.25"/><circle cx="20" cy="27.4" r="1.25"/><circle cx="23.8" cy="27.4" r="1.25"/></g></svg></button><span class="sub" style="margin:0" id="nota-para-txt" hidden></span><span class="sub" style="display:inline;margin:0 0 0 auto" id="notas-n"></span></div>
+    <div class="notas-cab"><h2 id="h-notas">Notas</h2><span class="nota-para-l" id="nota-para-l"><select id="nota-para" aria-label="Para quién es la nota" form="nota-form"></select></span><button type="button" class="nota-msg-btn" id="nota-msg-btn" title="Enviar un mensaje a otra cuenta (por correo)" aria-label="Enviar un mensaje a otra cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7.5l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="libros-btn" aria-label="Abrir biblioteca y repositorio" title="Biblioteca y repositorio"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--accent)"/><path fill="#fff" d="M10 13.2h1.6v13.2c2.6-.5 5.2-.2 7.6 1.1-2.6-.7-6-.8-9.2 0zM30 13.2h-1.6v13.2c-2.6-.5-5.2-.2-7.6 1.1 2.6-.7 6-.8 9.2 0z"/><path fill="#fff" d="M12.6 11.6c2.5-.4 4.9 0 6.9 1.3v13.4c-2-1.1-4.4-1.4-6.9-1.1zM27.4 11.6c-2.5-.4-4.9 0-6.9 1.3v13.4c2-1.1 4.4-1.4 6.9-1.1z"/></svg></button><button type="button" class="libros-btn calc-btn" id="calc-btn" aria-label="Calculadora de honorarios" title="Calculadora de honorarios"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f2b705"/><rect x="12.5" y="9.5" width="15" height="21" rx="2.6" fill="#fff"/><rect x="15" y="12" width="10" height="4.2" rx="1" fill="#f2b705"/><g fill="#f2b705"><circle cx="16.2" cy="20" r="1.25"/><circle cx="20" cy="20" r="1.25"/><circle cx="23.8" cy="20" r="1.25"/><circle cx="16.2" cy="23.8" r="1.25"/><circle cx="20" cy="23.8" r="1.25"/><circle cx="23.8" cy="23.8" r="1.25"/><circle cx="16.2" cy="27.4" r="1.25"/><circle cx="20" cy="27.4" r="1.25"/><circle cx="23.8" cy="27.4" r="1.25"/></g></svg></button><button type="button" class="libros-btn agenda-btn" id="agenda-btn" aria-label="Agenda" title="Agenda"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#e5484d"/><rect x="10.5" y="11.5" width="19" height="18" rx="3" fill="#fff"/><path d="M10.5 14.5a3 3 0 0 1 3-3h13a3 3 0 0 1 3 3v2.5h-19z" fill="#ffd6d7"/><rect x="14.5" y="9" width="2.2" height="5" rx="1.1" fill="#fff"/><rect x="23.3" y="9" width="2.2" height="5" rx="1.1" fill="#fff"/><g fill="#e5484d"><rect x="13.5" y="19.5" width="3" height="2.6" rx=".6"/><rect x="18.5" y="19.5" width="3" height="2.6" rx=".6"/><rect x="23.5" y="19.5" width="3" height="2.6" rx=".6"/><rect x="13.5" y="24" width="3" height="2.6" rx=".6"/><rect x="18.5" y="24" width="3" height="2.6" rx=".6"/></g></svg></button><span class="sub" style="margin:0" id="nota-para-txt" hidden></span><span class="sub" style="display:inline;margin:0 0 0 auto" id="notas-n"></span></div>
     <form class="nota-form" id="nota-form">
       <div class="nota-caja" id="nota-caja">
         <textarea id="nota-txt" class="obs" rows="3" maxlength="2000" placeholder="Escribe una nota y presiona Enter… También puedes arrastrar documentos aquí." aria-label="Nueva nota" enterkeyhint="send"></textarea>
@@ -1971,6 +2007,18 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
       <label class="ghost bib-up"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Subir<input type="file" id="bib-file" multiple hidden></label>
     </div>
     <div class="nota-soltar" aria-hidden="true">Suelta el documento aquí</div>
+   </div>
+<div class="nf-pane ag-pane" id="agenda-pane" hidden>
+    <div class="ag-cab"><h2>Agenda</h2><div class="ag-nav"><button type="button" class="ag-fl" id="ag-ant" aria-label="Mes anterior">‹</button><b id="ag-mes"></b><button type="button" class="ag-fl" id="ag-sig" aria-label="Mes siguiente">›</button></div><button type="button" class="ghost nf-cerrar" id="ag-hoy">Hoy</button><button type="button" class="ghost nf-cerrar" id="ag-cerrar">Cerrar</button></div>
+    <div class="ag-cuerpo">
+      <div class="ag-grid" id="ag-grid"></div>
+      <div class="ag-dia">
+        <h3 id="ag-dia-t"></h3>
+        <ul class="ag-lista" id="ag-lista"></ul>
+        <form class="ag-form" id="ag-form"><input type="time" id="ag-hora" aria-label="Hora"><input type="text" id="ag-txt" maxlength="200" placeholder="Nuevo pendiente o cita…" aria-label="Nuevo evento"><button type="submit" class="btn">Agregar</button></form>
+        <p class="ag-ley"><span class="ag-p c-mio"></span>Tus eventos <span class="ag-p c-aud"></span>Audiencias <span class="ag-p c-dil"></span>Diligencias <span class="ag-p c-vis"></span>Visitas</p>
+      </div>
+    </div>
    </div>
 <div class="nf-pane dlg-usr dlg-calc" id="dlg-calc" aria-labelledby="calc-tit" hidden>
   <form id="calc-form">
@@ -7460,16 +7508,75 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   });
   // Library and fee calculator open in the right half of the Notas card, in place of "Acciones a revisar".
   function notasPanel(m) {
-    const sn = document.getElementById('sec-notas'), ps = { acc: $('acc-pane'), bib: $('biblio'), calc: $('dlg-calc') };
+    const sn = document.getElementById('sec-notas'), ps = { acc: $('acc-pane'), bib: $('biblio'), calc: $('dlg-calc'), ag: $('agenda-pane') };
+    if (m === 'ag') agAbrir();
     if (m === 'calc') calcLlenar();
     Object.entries(ps).forEach(([k, el]) => { el.hidden = k !== m; });
-    sn.querySelector('.notas-cab .libros-btn:not(.calc-btn)').classList.toggle('on', m === 'bib');
-    $('calc-btn').classList.toggle('on', m === 'calc');
+    sn.querySelector('.notas-cab .libros-btn:not(.calc-btn):not(.agenda-btn)').classList.toggle('on', m === 'bib');
+    $('calc-btn').classList.toggle('on', m === 'calc'); $('agenda-btn').classList.toggle('on', m === 'ag');
     sn.querySelector('.nf-acc').classList.toggle('abierto', m !== 'acc');
     if (m !== 'acc' && matchMedia('(max-width: 900px)').matches) ps[m].scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   const dlgCalc = { close: () => notasPanel('acc') };
   $('calc-btn').addEventListener('click', () => notasPanel($('dlg-calc').hidden ? 'calc' : 'acc'));
+  // Agenda: month calendar in the right half of the Notas card. Own events in col('agenda') {fecha, hora, texto, hecho, creado}; also shows audiencias/diligencias and property visits.
+  let agEventos = [], agSub = null, agMes = null, agSel = null;
+  const agYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const agMk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  function agItems(f) {
+    const out = [];
+    agEventos.filter((e) => e.fecha === f).forEach((e) => out.push({ k: 'mio', h: e.hora || '', t: e.texto || 'Sin título', ev: e }));
+    try { auds.forEach((a) => { const af = a.fecha || a.inicio.slice(0, 10); if (af !== f) return; const dil = claseDe(a) === 'diligencia'; let cn = a.caso; if (a.casoId) { const c = casos.find((q) => q.id === a.casoId); if (c) cn = c.nombre; } out.push({ k: dil ? 'dil' : 'aud', h: a.hora || a.inicio.slice(11, 16), t: (dil ? 'Diligencia' : 'Audiencia') + (a.tipo ? ': ' + a.tipo : ''), s: [cn, a.lugar].filter(Boolean).join(' · ') }); }); } catch (e) {}
+    try { visitas.forEach((v) => { if (v.fecha !== f) return; const p = lugares.find((q) => q.id === v.prop), q = interesados.find((x) => x.id === v.interesado); out.push({ k: 'vis', h: v.hora || '', t: 'Visita' + (p ? ': ' + (p.nombre || 'propiedad') : ''), s: [q && q.nombre, v.nota].filter(Boolean).join(' · '), hecho: !!v.hecha }); }); } catch (e) {}
+    return out.sort((a, b) => (a.h || '99').localeCompare(b.h || '99'));
+  }
+  function agPintar() {
+    const pane = $('agenda-pane'); if (!pane || pane.hidden || !agMes) return;
+    const y = agMes.getFullYear(), m = agMes.getMonth(), hoy = agYmd(new Date());
+    const may = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    $('ag-mes').textContent = may(agMes.toLocaleDateString('es-EC', { month: 'long' })) + ' ' + y;
+    const g = $('ag-grid'); g.replaceChildren(...['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d) => agMk('span', 'ag-sem', d)));
+    const ini = new Date(y, m, 1), off = (ini.getDay() + 6) % 7, semanas = Math.ceil((off + new Date(y, m + 1, 0).getDate()) / 7);
+    for (let i = 0; i < semanas * 7; i++) {
+      const d = new Date(y, m, 1 - off + i), f = agYmd(d), its = agItems(f);
+      const b = agMk('button', 'ag-d' + (d.getMonth() !== m ? ' fuera' : '') + (f === hoy ? ' hoy' : '') + (f === agSel ? ' sel' : '') + (its.length ? ' tiene c-' + its[0].k : '')); b.type = 'button';
+      b.append(agMk('span', 'n', String(d.getDate())));
+      its.slice(0, 2).forEach((it) => { const x = agMk('i', 'c-' + it.k, it.t); x.title = (it.h ? it.h + ' ' : '') + it.t; b.append(x); });
+      if (its.length > 2) b.append(agMk('i', 'mas', `+${its.length - 2} más`));
+      b.addEventListener('click', () => { agSel = f; if (d.getMonth() !== m) agMes = new Date(d.getFullYear(), d.getMonth(), 1); agPintar(); });
+      g.append(b);
+    }
+    const sd = new Date(agSel + 'T12:00:00');
+    $('ag-dia-t').textContent = may(sd.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' }));
+    const L = $('ag-lista'), its = agItems(agSel); L.replaceChildren();
+    if (!its.length) L.append(agMk('li', 'vacio', 'Nada para este día. Agrega algo abajo.'));
+    its.forEach((it) => {
+      const li = agMk('li', 'c-' + it.k + ((it.ev ? it.ev.hecho : it.hecho) ? ' hecho' : ''));
+      if (it.ev) { const c = agMk('input'); c.type = 'checkbox'; c.checked = !!it.ev.hecho; c.setAttribute('aria-label', 'Hecho'); c.addEventListener('change', () => { it.ev.hecho = c.checked; col('agenda').doc(it.ev.id).update({ hecho: c.checked }).catch(() => {}); agPintar(); }); li.append(c); }
+      li.append(agMk('span', 'h', it.h || '—'));
+      const t = agMk('span', 't', it.t); if (it.s) t.append(agMk('small', '', it.s)); li.append(t);
+      if (it.ev) { const x = agMk('button', 'ag-x', '×'); x.type = 'button'; x.title = 'Borrar'; x.addEventListener('click', () => { if (!x.classList.contains('armado')) { x.classList.add('armado'); x.textContent = 'Borrar'; setTimeout(() => { x.classList.remove('armado'); x.textContent = '×'; }, 2500); return; } agEventos = agEventos.filter((q) => q !== it.ev); col('agenda').doc(it.ev.id).delete().catch(() => {}); agPintar(); }); li.append(x); }
+      L.append(li);
+    });
+  }
+  function agAbrir() {
+    if (!agMes) { const h = new Date(); agMes = new Date(h.getFullYear(), h.getMonth(), 1); agSel = agYmd(h); }
+    if (!agSub) { try { agSub = col('agenda').onSnapshot((snap) => { agEventos = snap.docs.map((d) => { const x = d.data() || {}; return { id: d.id, fecha: String(x.fecha || ''), hora: String(x.hora || ''), texto: String(x.texto || ''), hecho: !!x.hecho }; }); agPintar(); }, () => {}); } catch (e) {} }
+    setTimeout(agPintar, 0);
+  }
+  $('agenda-btn').addEventListener('click', () => notasPanel($('agenda-pane').hidden ? 'ag' : 'acc'));
+  $('ag-cerrar').addEventListener('click', () => notasPanel('acc'));
+  $('ag-ant').addEventListener('click', () => { agMes = new Date(agMes.getFullYear(), agMes.getMonth() - 1, 1); agPintar(); });
+  $('ag-sig').addEventListener('click', () => { agMes = new Date(agMes.getFullYear(), agMes.getMonth() + 1, 1); agPintar(); });
+  $('ag-hoy').addEventListener('click', () => { const h = new Date(); agMes = new Date(h.getFullYear(), h.getMonth(), 1); agSel = agYmd(h); agPintar(); });
+  $('ag-form').addEventListener('submit', (e) => {
+    e.preventDefault(); const texto = $('ag-txt').value.trim(); if (!texto) { $('ag-txt').focus(); return; }
+    const r = col('agenda').doc(), ev = { fecha: agSel, hora: $('ag-hora').value || '', texto, hecho: false, creado: new Date().toISOString() };
+    r.set(ev).catch(() => setMsg('No se pudo guardar en la agenda. Revisa tu internet.', true));
+    if (!agEventos.some((q) => q.id === r.id)) agEventos.push({ id: r.id, ...ev });
+    $('ag-txt').value = ''; $('ag-hora').value = ''; agPintar(); $('ag-txt').focus();
+  });
+
   $('calc-cerrar').addEventListener('click', () => dlgCalc.close());
   $('calc-form').addEventListener('submit', (e) => e.preventDefault());
   $('calc-limpiar').addEventListener('click', () => { const d = calcDef(); calc = { ...d, tarifa: calc.tarifa, ant: calc.ant, gastosAnt: calc.gastosAnt, iva: calc.iva, redondear: calc.redondear }; calcGuardar(); calcLlenar(); });
@@ -7610,7 +7717,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   const mapNota = (d) => { const x = d.data() || {}; return { id: d.id, texto: String(x.texto || ''), para: String(x.para || ''), autor: String(x.autor || ''), autorNombre: String(x.autorNombre || ''), color: String(x.color || ''), creado: String(x.creado || ''), hecha: x.hecha === true, archivos: Array.isArray(x.archivos) ? x.archivos.filter((a) => a && a.url) : [], respuestas: Array.isArray(x.respuestas) ? x.respuestas.filter((r) => r && (r.texto || (Array.isArray(r.archivos) && r.archivos.length))) : [] }; };
   let respAbierta = null, respDraft = '';
   { const sn = document.getElementById('sec-notas');
-    sn.querySelector('.notas-cab .libros-btn:not(.calc-btn)').addEventListener('click', () => notasPanel($('biblio').hidden ? 'bib' : 'acc'));
+    sn.querySelector('.notas-cab .libros-btn:not(.calc-btn):not(.agenda-btn)').addEventListener('click', () => notasPanel($('biblio').hidden ? 'bib' : 'acc'));
     sn.querySelectorAll('.nf-cerrar').forEach((b) => b.addEventListener('click', () => notasPanel('acc'))); }
   // Library: models of lawsuits, laws and other reference documents shared with the team.
   const BIB_CATS = ['Modelos de demandas', 'Escritos y formatos', 'Normativa', 'Jurisprudencia', 'Otros'];
