@@ -1667,8 +1667,8 @@ body[data-vista] .fila-nuevo > #sec-notas { border-left: 0; }
 }
 body[data-vista="usuario"] #sec-notas .notas { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important; grid-auto-flow: row; overflow: visible; max-height: none; } body[data-vista="usuario"] #sec-notas, body[data-vista="usuario"] #fila-nuevo { min-width: 0; }
 body[data-vista="usuario"] #nota-form textarea, body[data-vista="usuario"] .nota-form textarea { height: 300px !important; min-height: 0; }
-@media (min-width: 901px) { body[data-vista="usuario"] #nota-form textarea, body[data-vista="usuario"] .nota-form textarea { height: max(600px, calc(100dvh - 200px)) !important; } }
-@media (min-width: 901px) { body[data-vista="usuario"] .ag-d { min-height: clamp(64px, calc((100dvh - 470px) / 6), 130px); } }
+@media (min-width: 901px) { body[data-vista="usuario"] #nota-form textarea, body[data-vista="usuario"] .nota-form textarea { height: max(480px, calc((100dvh - 200px) * .8)) !important; } }
+@media (min-width: 901px) { body[data-vista="usuario"] .ag-d { min-height: clamp(56px, calc((100dvh - 470px) * .8 / 6), 104px); } }
 #app.wrap { max-width: 1680px !important; margin-inline: auto; }
 #hero-color { display: none; }
 #sec-mapa { position: relative; padding-bottom: 58px; }
