@@ -1357,6 +1357,7 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 .dib-giro input { flex: 1; min-width: 80px; accent-color: var(--accent); box-shadow: none; padding: 0; }
 .dib-m2 { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink); }
 .dib-lot-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .dib-lot-ctl[hidden] { display: none; } #dib-lot-n { width: 4.5em; } .dib-lot-txt { font-size: 12.5px; }
+.lado-m { position: absolute; width: 0; height: 0; pointer-events: none; background: none; border: 0; } .lado-m b { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.92); color: #111; font: 700 11.5px/1.3 var(--font-body); font-variant-numeric: tabular-nums; box-shadow: 0 1px 3px rgba(0,0,0,.35); pointer-events: none; }
 .lote-gl { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 2px #000; } .lote-lbl { background: none; border: 0; } .lote-lbl b { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; padding: 3px 7px; border-radius: 8px; background: rgba(15,20,35,.7); color: #fff; font: 700 11px/1.15 var(--font-body); text-align: center; pointer-events: none; } .lote-lbl small { display: block; font-weight: 500; font-size: 10.5px; opacity: .9; } .leaflet-marker-icon.lote-lbl { pointer-events: none !important; }
 .lote-h { background: #fff; border: 2px solid var(--accent); border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: grab; }
 .dib-m2 input { width: 7.5em; padding: 6px 8px; font-variant-numeric: tabular-nums; }
@@ -3805,7 +3806,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const n = dibujo.pts.length, a = areaPoli(dibujo.pts);
     $('dib-txt').textContent = n < 3 ? (n ? `Toca el mapa para marcar cada esquina (${n} de al menos 3).` : 'Mantén presionado y arrastra para dibujar un rectángulo, o toca cada esquina.') : `${Math.round(a).toLocaleString('es-EC')} m² aprox. · ` + (dibujo.fijo ? `arrastra ${dibujo.zona ? 'la zona' : 'el terreno'} para ${dibujo.zona ? 'moverla' : 'moverlo'}, una esquina para cambiar su tamaño, o usa Girar.` : 'arrastra una esquina para ajustarla.');
     $('dib-m2-l').hidden = n < 3; if (document.activeElement !== $('dib-m2')) $('dib-m2').value = n >= 3 ? Math.round(a) : '';
-    dibLotes();
+    dibLotes(); dibLados();
     $('dib-ok').disabled = n > 0 && n < 3; $('dib-undo').disabled = !n; $('dib-undo').hidden = !!dibujo.fijo; $('dib-borrar').disabled = !n; $('dib-borrar').hidden = !!dibujo.fijo; $('dib-ok').hidden = !!dibujo.fijo; $('dib-cancel').hidden = !!dibujo.fijo;
   }
   // Resize from a corner: a rectangle keeps its shape (the opposite corner stays put); any other outline just moves that corner.
@@ -3839,11 +3840,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
           const m = new google.maps.Marker({ position: { lat, lng }, map: mapaG, draggable: true, icon: icono, zIndex: 20, title: 'Arrastra para agrandar o achicar', cursor: 'nwse-resize' });
           let ini = null;
           m.addListener('dragstart', () => { ini = dibujo.pts.map((q) => q.slice()); });
-          m.addListener('drag', (e) => { if (!ini || !e.latLng) return; const np = estirar(ini, i, e.latLng.lat(), e.latLng.lng()); dibujo.pts = np; pg.setPaths(np.map(([a, b]) => ({ lat: a, lng: b }))); mks.forEach((mm, j) => { if (j !== i) mm.setPosition({ lat: np[j][0], lng: np[j][1] }); }); });
+          m.addListener('drag', (e) => { if (!ini || !e.latLng) return; const np = estirar(ini, i, e.latLng.lat(), e.latLng.lng()); dibujo.pts = np; pg.setPaths(np.map(([a, b]) => ({ lat: a, lng: b }))); mks.forEach((mm, j) => { if (j !== i) mm.setPosition({ lat: np[j][0], lng: np[j][1] }); }); ladosPronto(); });
           m.addListener('dragend', () => { ini = null; dibujo.base = null; $('dib-giro').value = '0'; $('dib-grados').textContent = '0°'; dibPintar(); guardarZonaYa(); });
           dibujo.capa.push(m); return m;
         });
-        pg.addListener('drag', () => { pg.getPath().getArray().forEach((q, j) => { if (mks[j]) mks[j].setPosition(q); }); });
+        pg.addListener('drag', () => { pg.getPath().getArray().forEach((q, j) => { if (mks[j]) mks[j].setPosition(q); }); dibujo.pts = pg.getPath().getArray().map((q) => [q.lat(), q.lng()]); ladosPronto(); });
       }
       pg.addListener('click', (e) => { if (dibujo.fijo) return; if (e.vertex == null && e.latLng && pts.length < 3 && !dibujo.fijo) dibPunto(e.latLng.lat(), e.latLng.lng()); });
     } else if (motor === 'l' && mapaL) {
@@ -3856,14 +3857,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         const mk = L.marker(cen(), { draggable: true, keyboard: false, title: 'Arrastra para mover la zona', icon: L.divIcon({ className: 'dib-mover', html: '✥', iconSize: [26, 26] }) }).addTo(mapaL);
         let ini = null, desde = null;
         mk.on('dragstart', () => { ini = dibujo.pts.map((q) => q.slice()); desde = mk.getLatLng(); });
-        mk.on('drag', () => { const ll = mk.getLatLng(), dl = ll.lat - desde.lat, dg = ll.lng - desde.lng; dibujo.pts = ini.map(([a, b]) => [a + dl, b + dg]); poli.setLatLngs(dibujo.pts); });
+        mk.on('drag', () => { const ll = mk.getLatLng(), dl = ll.lat - desde.lat, dg = ll.lng - desde.lng; dibujo.pts = ini.map(([a, b]) => [a + dl, b + dg]); poli.setLatLngs(dibujo.pts); ladosPronto(); });
         mk.on('dragend', () => { dibujo.base = null; $('dib-giro').value = '0'; $('dib-grados').textContent = '0°'; dibTexto(); guardarZonaYa(); });
         dibujo.capa.push(mk);
         const esq = dibujo.pts.map((q, i) => {
           const m = L.marker(q, { draggable: true, keyboard: false, title: 'Arrastra para agrandar o achicar', icon: L.divIcon({ className: 'dib-vert dib-esq', html: '', iconSize: [14, 14] }) }).addTo(mapaL);
           let ini0 = null;
           m.on('dragstart', () => { ini0 = dibujo.pts.map((x) => x.slice()); });
-          m.on('drag', () => { if (!ini0) return; const ll = m.getLatLng(), np = estirar(ini0, i, ll.lat, ll.lng); dibujo.pts = np; poli.setLatLngs(np); esq.forEach((mm, j) => { if (j !== i) mm.setLatLng(np[j]); }); mk.setLatLng(cen()); });
+          m.on('drag', () => { if (!ini0) return; const ll = m.getLatLng(), np = estirar(ini0, i, ll.lat, ll.lng); dibujo.pts = np; poli.setLatLngs(np); esq.forEach((mm, j) => { if (j !== i) mm.setLatLng(np[j]); }); mk.setLatLng(cen()); ladosPronto(); });
           m.on('dragend', () => { ini0 = null; dibujo.base = null; $('dib-giro').value = '0'; $('dib-grados').textContent = '0°'; dibTexto(); guardarZonaYa(); });
           dibujo.capa.push(m); return m;
         });
@@ -3871,7 +3872,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       }
       if (!vivo && !dibujo.fijo) pts.forEach((q, i) => {
         const mk = L.marker(q, { draggable: true, keyboard: false, icon: L.divIcon({ className: 'dib-vert', html: '', iconSize: [14, 14] }) }).addTo(mapaL);
-        mk.on('drag', () => { const ll = mk.getLatLng(); dibujo.pts[i] = [ll.lat, ll.lng]; poli.setLatLngs(dibujo.pts); });
+        mk.on('drag', () => { const ll = mk.getLatLng(); dibujo.pts[i] = [ll.lat, ll.lng]; poli.setLatLngs(dibujo.pts); ladosPronto(); });
         mk.on('dragend', () => { dibujo.base = null; $('dib-giro').value = '0'; $('dib-grados').textContent = '0°'; dibTexto(); });
         dibujo.capa.push(mk);
       });
@@ -3957,7 +3958,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (!dibujo) return;
     if (zonaT) guardarZonaYa(true);
     const d = dibujo; dibujo = null; arrastre = null; mapaArrastrable(true);
-    try { d.capa.forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); (d.capaL || []).forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); } catch (e) {}
+    try { d.capa.forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); (d.capaL || []).forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); (d.capaM || []).forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); } catch (e) {}
     $('mapa-dib').hidden = true; $('mapa').classList.remove('marcando', 'dibujando'); if (mapaG) mapaG.setOptions({ draggableCursor: null }); $('capt-radio').classList.remove('activo');
     if (d.zona) {
       const pts = d.pts.length > 2 ? d.pts : [];
@@ -4021,6 +4022,27 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     });
   }
   function guardarLotes() { if (!dibujo || dibujo.zona) return; const x = lugares.find((p) => p.id === dibujo.id); if (!x) return; const l = dibujo.lotes ? { cortes: dibujo.lotes.cortes.slice(), dir: dibujo.lotes.dir } : null; if (dibujo.fijo) guardarCampo(x, { lotes: l }); }
+  // Length of each side in meters, written along the side like on a survey plan.
+  let LadoG = null, rafLados = 0;
+  const ladosPronto = () => { if (!rafLados) rafLados = requestAnimationFrame(() => { rafLados = 0; dibLados(); }); };
+  function dibLados() {
+    if (!dibujo) return;
+    (dibujo.capaM || []).forEach((o) => { try { o.setMap ? o.setMap(null) : o.remove(); } catch (e) {} }); dibujo.capaM = [];
+    const pts = dibujo.pts, n = pts.length; if (n < 2) return;
+    const lat0 = pts.reduce((a, q) => a + q[0], 0) / n, lng0 = pts.reduce((a, q) => a + q[1], 0) / n, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110540;
+    const html = (m, ang, nx, ny) => `<b style="transform:translate(-50%,-50%) translate(${(nx * 13).toFixed(1)}px,${(ny * 13).toFixed(1)}px) rotate(${ang.toFixed(1)}deg)">${m.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m</b>`;
+    for (let i = 0; i < (n > 2 ? n : 1); i++) {
+      const a = pts[i], b = pts[(i + 1) % n], ex = (b[1] - a[1]) * kx, ey = (b[0] - a[0]) * ky, m = Math.hypot(ex, ey); if (m < .05) continue;
+      let ang = Math.atan2(-ey, ex) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+      let nx = ey / m, ny = ex / m; // screen normal of (ex, -ey)
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cx = (lng0 - mid[1]) * kx, cy = -(lat0 - mid[0]) * ky; if (n > 2 && nx * cx + ny * cy > 0) { nx = -nx; ny = -ny; }
+      const h = html(m, ang, nx, ny);
+      if (motor === 'g' && mapaG) {
+        if (!LadoG) LadoG = class extends google.maps.OverlayView { constructor(p, h) { super(); this.p = p; this.h = h; } onAdd() { this.el = document.createElement('div'); this.el.className = 'lado-m'; this.el.innerHTML = this.h; this.getPanes().floatPane.appendChild(this.el); } draw() { const q = this.getProjection().fromLatLngToDivPixel(this.p); if (q) { this.el.style.left = q.x + 'px'; this.el.style.top = q.y + 'px'; } } onRemove() { this.el && this.el.remove(); } };
+        const o = new LadoG(new google.maps.LatLng(mid[0], mid[1]), h); o.setMap(mapaG); dibujo.capaM.push(o);
+      } else if (motor === 'l' && mapaL) dibujo.capaM.push(window.L.marker(mid, { interactive: false, keyboard: false, icon: window.L.divIcon({ className: 'lado-m', html: h, iconSize: [0, 0] }) }).addTo(mapaL));
+    }
+  }
   function dibLotes() {
     if (!dibujo) return;
     if (dibujo.capaL) { try { dibujo.capaL.forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); } catch (e) {} }
