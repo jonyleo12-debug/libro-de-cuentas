@@ -1847,6 +1847,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 /* Notes live in the green "Todas las notas" panel; the list under the box only keeps email message cards. */
 #sec-notas #notas > .nota:not(.nota-msg) { display: none !important; }
 #sec-notas #notas:not(:has(> .nota-msg)) { display: none !important; }
+.notas-cab .notas-btn { order: 1; } .notas-cab .agenda-btn { order: 2; } .notas-cab .libros-btn:not(.calc-btn):not(.agenda-btn):not(.notas-btn) { order: 3; } .notas-cab .calc-btn { order: 4; } .notas-cab #notas-n { order: 5; }
 .barra-marca { cursor: pointer; transition: transform .15s; } .barra-marca:hover { transform: scale(1.08); }
 .marca-pop { position: fixed; z-index: 9999; display: flex; gap: 8px; padding: 10px; background: var(--panel, #fff); border: 1px solid var(--line, #ddd); border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
 .marca-pop button { width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; padding: 0; } .marca-pop button.on { box-shadow: 0 0 0 2px var(--panel, #fff), 0 0 0 4px #1c1c1e; }
