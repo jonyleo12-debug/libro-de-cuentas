@@ -375,10 +375,10 @@ function pintarBase(ctx, raiz) {
     cv.on('object:scaling', (e) => { if (rec && e.target === rec.marco) limitarRecorte(); });
     cv.on('mouse:up', () => { if (guias) { guias = null; cv.requestRenderAll(); } });
     // Area tool: tap each corner, or press and drag on an empty drawing to get a rectangle.
-    cv.on('mouse:down', (e) => { if (modo !== 'area') return; const p = cv.getPointer(e.e); if (!dib.pts.length) dib.arr = { x: p.x, y: p.y, act: false }; else ponerPunto(p); });
-    cv.on('mouse:move', (e) => { if (modo !== 'area' || !dib) return; const p = cv.getPointer(e.e);
+    cv.on('mouse:down', (e) => { if (modo !== 'area') return; let p = cv.getPointer(e.e); if (!dib.pts.length) dib.arr = { x: p.x, y: p.y, act: false }; else { if (e.e.shiftKey) p = rectoEd(dib.pts, p); ponerPunto(p); } });
+    cv.on('mouse:move', (e) => { if (modo !== 'area' || !dib) return; let p = cv.getPointer(e.e);
       if (dib.arr) { if (!dib.arr.act && Math.hypot(p.x - dib.arr.x, p.y - dib.arr.y) < 8 / z) return; dib.arr.act = true; const a = dib.arr; dib.pts = [{ x: a.x, y: a.y }, { x: p.x, y: a.y }, { x: p.x, y: p.y }, { x: a.x, y: p.y }]; pintarDib(null); return; }
-      if (dib.pts.length) pintarDib(p); });
+      if (dib.pts.length) pintarDib(e.e.shiftKey ? rectoEd(dib.pts, p) : p); });
     cv.on('mouse:up', () => { if (modo !== 'area' || !dib || !dib.arr) return; const a = dib.arr; dib.arr = null;
       if (a.act) { const xs = dib.pts.map((q) => q.x), ys = dib.pts.map((q) => q.y); if (Math.max(...xs) - Math.min(...xs) > 4 && Math.max(...ys) - Math.min(...ys) > 4) terminarArea(); else { dib.pts = []; pintarDib(null); } }
       else ponerPunto({ x: a.x, y: a.y }); });
@@ -942,9 +942,11 @@ function pintarBase(ctx, raiz) {
   function empezarArea() {
     salirModos(); cv.discardActiveObject(); modo = 'area'; dib = { pts: [], tmp: [], ev: new Map() };
     cv.getObjects().forEach((o) => { dib.ev.set(o, o.evented); o.evented = false; }); cv.selection = false; cv.defaultCursor = 'crosshair'; cv.hoverCursor = 'crosshair';
-    ayuda('Mantén presionado y arrastra para un área rectangular, o toca cada esquina. Para cerrar, toca la primera esquina.', [['Terminar', terminarArea], ['Cancelar', () => salirModos()]]); pintarCtx();
+    ayuda('Mantén presionado y arrastra para un área rectangular, o toca cada esquina (con Shift, la línea sale recta). Para cerrar, toca la primera esquina.', [['Terminar', terminarArea], ['Cancelar', () => salirModos()]]); pintarCtx();
     if (innerWidth <= 900) abrirPanel(null);
   }
+  // Shift + click: straight line (same direction as the last side, or 45°/90° from it).
+  function rectoEd(pts, p) { const n = pts.length, P = pts[n - 1], vx = p.x - P.x, vy = p.y - P.y; if (!vx && !vy) return p; const ref = n > 1 ? Math.atan2(P.y - pts[n - 2].y, P.x - pts[n - 2].x) : 0, paso = Math.PI / 4, a = ref + Math.round((Math.atan2(vy, vx) - ref) / paso) * paso, d = vx * Math.cos(a) + vy * Math.sin(a); return { x: P.x + d * Math.cos(a), y: P.y + d * Math.sin(a) }; }
   function ponerPunto(p) {
     if (dib.pts.length >= 3 && Math.hypot(p.x - dib.pts[0].x, p.y - dib.pts[0].y) < 16 / z) { terminarArea(); return; }
     dib.pts.push({ x: p.x, y: p.y }); pintarDib(p);

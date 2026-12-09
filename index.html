@@ -1357,7 +1357,8 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 .dib-giro input { flex: 1; min-width: 80px; accent-color: var(--accent); box-shadow: none; padding: 0; }
 .dib-m2 { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink); }
 .dib-lot-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .dib-lot-ctl[hidden] { display: none; } #dib-lot-n { width: 4.5em; } .dib-lot-txt { font-size: 12.5px; }
-.lado-m { position: absolute; width: 0; height: 0; pointer-events: none; background: none; border: 0; } .lado-m b { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.92); color: #111; font: 700 11.5px/1.3 var(--font-body); font-variant-numeric: tabular-nums; box-shadow: 0 1px 3px rgba(0,0,0,.35); pointer-events: auto; cursor: text; } .lado-m b:hover { box-shadow: 0 0 0 2px var(--accent), 0 1px 3px rgba(0,0,0,.35); } .lado-m b.editando { padding: 2px 6px; box-shadow: 0 0 0 2px var(--accent); } .lado-m b input { width: 5.2em; padding: 1px 4px; border: 0; border-radius: 4px; background: #eef2fb; font: inherit; color: #111; box-shadow: none; }
+.lado-m { position: absolute; width: 0; height: 0; pointer-events: none; background: none; border: 0; } .lado-m b { position: absolute; left: 0; top: 0; white-space: nowrap; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.92); color: #111; font: 700 11.5px/1.3 var(--font-body); font-variant-numeric: tabular-nums; box-shadow: 0 1px 3px rgba(0,0,0,.35); pointer-events: auto; cursor: text; } .lado-m b:hover { box-shadow: 0 0 0 2px var(--accent), 0 1px 3px rgba(0,0,0,.35); } .lado-m b.editando { padding: 2px 6px; box-shadow: 0 0 0 2px var(--accent); } .lado-acc { display: flex; gap: 4px; margin-top: 4px; } .lado-acc button { padding: 3px 8px; border: 0; border-radius: 5px; background: var(--accent); color: #fff; font: 600 11px/1.4 var(--font-body); cursor: pointer; width: auto; } .lado-m b.editando { display: grid; justify-items: center; }
+.lado-m b input { width: 5.2em; padding: 1px 4px; border: 0; border-radius: 4px; background: #eef2fb; font: inherit; color: #111; box-shadow: none; }
 .lote-gl { text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 2px #000; } .lote-lbl { background: none; border: 0; } .lote-lbl b { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; padding: 3px 7px; border-radius: 8px; background: rgba(15,20,35,.7); color: #fff; font: 700 11px/1.15 var(--font-body); text-align: center; pointer-events: none; } .lote-lbl small { display: block; font-weight: 500; font-size: 10.5px; opacity: .9; } .leaflet-marker-icon.lote-lbl { pointer-events: none !important; }
 .lote-h { background: #fff; border: 2px solid var(--accent); border-radius: 50%; box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: grab; }
 .dib-m2 input { width: 7.5em; padding: 6px 8px; font-variant-numeric: tabular-nums; }
@@ -3804,7 +3805,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   function dibTexto() {
     const n = dibujo.pts.length, a = areaPoli(dibujo.pts);
-    $('dib-txt').textContent = n < 3 ? (n ? `Toca el mapa para marcar cada esquina (${n} de al menos 3).` : 'Mantén presionado y arrastra para dibujar un rectángulo, o toca cada esquina.') : `${Math.round(a).toLocaleString('es-EC')} m² aprox. · ` + (dibujo.fijo ? `arrastra ${dibujo.zona ? 'la zona' : 'el terreno'} para ${dibujo.zona ? 'moverla' : 'moverlo'}, una esquina para cambiar su tamaño, o usa Girar.` : 'arrastra una esquina para ajustarla.');
+    $('dib-txt').textContent = n < 3 ? (n ? `Toca el mapa para marcar cada esquina (${n} de al menos 3). Con Shift presionado, la línea sale recta.` : 'Mantén presionado y arrastra para dibujar un rectángulo, o toca cada esquina.') : `${Math.round(a).toLocaleString('es-EC')} m² aprox. · ` + (dibujo.fijo ? `arrastra ${dibujo.zona ? 'la zona' : 'el terreno'} para ${dibujo.zona ? 'moverla' : 'moverlo'}, una esquina para cambiar su tamaño, o usa Girar.` : 'arrastra una esquina para ajustarla.');
     $('dib-m2-l').hidden = n < 3; if (document.activeElement !== $('dib-m2')) $('dib-m2').value = n >= 3 ? Math.round(a) : '';
     dibLotes(); dibLados();
     $('dib-ok').disabled = n > 0 && n < 3; $('dib-undo').disabled = !n; $('dib-undo').hidden = !!dibujo.fijo; $('dib-borrar').disabled = !n; $('dib-borrar').hidden = !!dibujo.fijo; $('dib-ok').hidden = !!dibujo.fijo; $('dib-cancel').hidden = !!dibujo.fijo;
@@ -3900,7 +3901,16 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (fue) { sinClickHasta = Date.now() + 400; $('dib-giro').value = '0'; $('dib-grados').textContent = '0°'; if (rafDib) { cancelAnimationFrame(rafDib); rafDib = 0; } dibPintar(); if (dibujo && !dibujo.fijo && (!dibujo.zona || !dibujo.id)) guardarZonaYa(true); }
   }
   document.addEventListener('mouseup', () => { if (arrastre) setTimeout(dibFin, 0); });
-  function dibPunto(lat, lng) { if (!dibujo || dibujo.fijo) return; if (Date.now() < sinClickHasta) return; dibujo.pts.push([lat, lng]); dibujo.base = null; $('dib-giro').value = '0'; $('dib-grados').textContent = '0°'; dibPintar(); }
+  // Shift + click: the new corner snaps to a straight line (same direction as the last side, or 45°/90° from it).
+  let shiftOn = false; addEventListener('keydown', (e) => { if (e.key === 'Shift') shiftOn = true; }); addEventListener('keyup', (e) => { if (e.key === 'Shift') shiftOn = false; }); addEventListener('blur', () => { shiftOn = false; });
+  function recto(pts, lat, lng) {
+    const n = pts.length; if (!n) return [lat, lng]; const P = pts[n - 1], kx = Math.cos(P[0] * Math.PI / 180) * 111320, ky = 110540;
+    const vx = (lng - P[1]) * kx, vy = (lat - P[0]) * ky, L = Math.hypot(vx, vy); if (!L) return [lat, lng];
+    const ref = n > 1 ? Math.atan2((P[0] - pts[n - 2][0]) * ky, (P[1] - pts[n - 2][1]) * kx) : 0, paso = Math.PI / 4;
+    const a = ref + Math.round((Math.atan2(vy, vx) - ref) / paso) * paso, d = vx * Math.cos(a) + vy * Math.sin(a);
+    return [P[0] + d * Math.sin(a) / ky, P[1] + d * Math.cos(a) / kx];
+  }
+  function dibPunto(lat, lng) { if (!dibujo || dibujo.fijo) return; if (Date.now() < sinClickHasta) return; if (shiftOn) [lat, lng] = recto(dibujo.pts, lat, lng); dibujo.pts.push([lat, lng]); dibujo.base = null; $('dib-giro').value = '0'; $('dib-grados').textContent = '0°'; dibPintar(); }
   async function empezarDibujo(x, zona) {
     if (invitado) return;
     if (dibujo) terminarDibujo(false);
@@ -3908,7 +3918,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     setMarcando(false); ubicandoId = null;
     await iniciarMapa();
     if (zona) x = zona;
-    dibujo = { id: x.id, zona: !!zona, fijo: zona ? !!(zona.id && zona.poligono.length > 2) : x.poligono.length > 2, pts: x.poligono.map((q) => q.slice()), base: null, capa: [], capaL: [], lotes: !zona && x.lotes ? { cortes: x.lotes.cortes.slice(), dir: x.lotes.dir } : null };
+    dibujo = { id: x.id, zona: !!zona, fijo: zona ? !!(zona.id && zona.poligono.length > 2) : x.poligono.length > 2, pts: x.poligono.map((q) => q.slice()), base: null, capa: [], capaL: [], lotes: !zona && x.lotes ? { cortes: x.lotes.cortes.slice(), dir: x.lotes.dir } : null, juntas: !zona && x.juntas ? { ...x.juntas } : {} };
     $('dib-tit').textContent = zona ? 'Zona de captación' : 'Terreno: ' + (x.nombre || 'Sin título'); $('dib-giro').value = '0'; $('dib-grados').textContent = '0°';
     $('dib-nom').hidden = !zona; $('dib-nom').value = zona ? zona.nombre : ''; $('dib-usr-f').hidden = !zona; pintarUsuariosZona(zona ? zona.usuario : ''); $('capt-radio').classList.toggle('activo', !!zona);
     $('dib-borrar').textContent = zona && zona.id ? 'Borrar zona' : 'Borrar';
@@ -4026,17 +4036,27 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   let LadoG = null, rafLados = 0;
   const ladosPronto = () => { if (!rafLados) rafLados = requestAnimationFrame(() => { rafLados = 0; dibLados(); }); };
   // Tap a side's measure to type the real length: the side stretches from its first corner, and the next side moves with it (a rectangle stays a rectangle).
-  function prepLado(el, ls, m) {
+  function prepLado(el, ls, m, nl) {
     const b = el.querySelector('b'); if (!b || invitado) return; b.title = 'Toca para escribir la medida de este lado';
     ['pointerdown', 'mousedown', 'touchstart', 'dblclick', 'contextmenu'].forEach((ev) => b.addEventListener(ev, (e) => e.stopPropagation()));
     b.addEventListener('click', (e) => {
       e.stopPropagation(); e.preventDefault(); if (b.querySelector('input')) return;
       const inp = document.createElement('input'); inp.type = 'number'; inp.min = '0.1'; inp.step = 'any'; inp.inputMode = 'decimal'; inp.value = (Math.round(m * 100) / 100).toFixed(2); inp.setAttribute('aria-label', 'Metros de este lado');
-      b.textContent = ''; b.append(inp, ' m'); b.classList.add('editando'); inp.focus(); inp.select();
-      let hecho = false; const fin = (ok) => { if (hecho) return; hecho = true; const v = Number(String(inp.value).replace(',', '.')); if (ok && v > 0 && Math.abs(v - m) > .004) aplicarLado(ls, v); else dibLados(); };
+      b.textContent = ''; { const w = document.createElement('span'); w.append(inp, ' m'); b.append(w); } b.classList.add('editando'); b.style.transform = b.style.transform.replace(/rotate\([^)]*\)/, 'rotate(0deg)'); el.style.zIndex = '50';
+      // Join this side with the one before / after it, or split it back into its stretches.
+      const n = dibujo.pts.length, ia = ls[0], ib = (ls[ls.length - 1] + 1) % n, fila = document.createElement('span'); fila.className = 'lado-acc';
+      const acc = (txt, tit, fn) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = txt; x.title = tit; x.addEventListener('pointerdown', (e2) => { e2.preventDefault(); e2.stopPropagation(); }); x.addEventListener('mousedown', (e2) => { e2.preventDefault(); e2.stopPropagation(); }); x.addEventListener('click', (e2) => { e2.stopPropagation(); hecho = true; fn(); juntasCambiadas(); }); fila.appendChild(x); };
+      if (nl > 1) { acc('⇤ Unir', 'Sumar con el lado anterior', () => { (dibujo.juntas = dibujo.juntas || {})[ia] = 1; }); acc('Unir ⇥', 'Sumar con el lado siguiente', () => { (dibujo.juntas = dibujo.juntas || {})[ib] = 1; }); }
+      if (ls.length > 1) acc('Separar', 'Mostrar cada tramo por separado', () => { dibujo.juntas = dibujo.juntas || {}; ls.slice(1).forEach((i) => { dibujo.juntas[i] = 0; }); });
+      if (fila.children.length) b.appendChild(fila); inp.focus(); inp.select();
+      var hecho = false; const fin = (ok) => { if (hecho) return; hecho = true; const v = Number(String(inp.value).replace(',', '.')); if (ok && v > 0 && Math.abs(v - m) > .004) aplicarLado(ls, v); else dibLados(); };
       inp.addEventListener('keydown', (k) => { k.stopPropagation(); if (k.key === 'Enter') { k.preventDefault(); fin(true); } if (k.key === 'Escape') { k.preventDefault(); fin(false); } });
       inp.addEventListener('blur', () => fin(true)); ['click', 'pointerdown', 'mousedown'].forEach((ev) => inp.addEventListener(ev, (x) => x.stopPropagation()));
     });
+  }
+  function juntasCambiadas() {
+    if (!dibujo) return; dibLados();
+    if (!dibujo.zona && dibujo.fijo) { const x = lugares.find((pp) => pp.id === dibujo.id); if (x) guardarCampo(x, { juntas: { ...(dibujo.juntas || {}) } }); }
   }
   function aplicarLado(ls, meta) {
     if (!dibujo) return; const pts = dibujo.pts.map((q) => q.slice()), n = pts.length;
@@ -4062,7 +4082,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     // Consecutive segments that turn less than 30° form one side (a curved road edge), measured as one total, like on a survey plan.
     const ne = n > 2 ? n : 1, dirE = (i) => { const a = pts[i], b = pts[(i + 1) % n]; return Math.atan2((b[0] - a[0]) * ky, (b[1] - a[1]) * kx); };
     const giro = (i) => { let d = Math.abs(dirE(i) - dirE((i - 1 + n) % n)) * 180 / Math.PI; if (d > 180) d = 360 - d; return d; };
-    const cortes = []; if (ne > 1) for (let i = 0; i < n; i++) if (giro(i) >= 30) cortes.push(i);
+    const J = dibujo.juntas || {}, cortes = []; if (ne > 1) for (let i = 0; i < n; i++) { const g = giro(i), j = J[i]; if (j === 0 || (j !== 1 && g >= 40)) cortes.push(i); }
     const lados = []; if (ne === 1 || !cortes.length) for (let i = 0; i < ne; i++) lados.push([i]);
     else cortes.forEach((c, k) => { const fin = cortes[(k + 1) % cortes.length], ls = []; let i = c; do { ls.push(i); i = (i + 1) % n; } while (i !== fin); lados.push(ls); });
     for (const ls of lados) {
@@ -4072,7 +4092,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       let nx = ey / mc, ny = ex / mc; // screen normal of (ex, -ey)
       let r = m / 2, mid = A; for (const q of segs) { if (r <= q.m) { const t = q.m ? r / q.m : 0; mid = [q.a[0] + (q.b[0] - q.a[0]) * t, q.a[1] + (q.b[1] - q.a[1]) * t]; break; } r -= q.m; }
       const cx = (lng0 - mid[1]) * kx, cy = -(lat0 - mid[0]) * ky; if (n > 2 && nx * cx + ny * cy > 0) { nx = -nx; ny = -ny; }
-      const h = html(m, ang, nx, ny), prep = (el) => prepLado(el, ls, m);
+      const h = html(m, ang, nx, ny), prep = (el) => prepLado(el, ls, m, lados.length);
       if (motor === 'g' && mapaG) {
         if (!LadoG) LadoG = class extends google.maps.OverlayView { constructor(p, h, cb) { super(); this.p = p; this.h = h; this.cb = cb; } onAdd() { this.el = document.createElement('div'); this.el.className = 'lado-m'; this.el.innerHTML = this.h; try { google.maps.OverlayView.preventMapHitsAndGesturesFrom(this.el); } catch (e) {} this.getPanes().floatPane.appendChild(this.el); if (this.cb) this.cb(this.el); } draw() { const q = this.getProjection().fromLatLngToDivPixel(this.p); if (q) { this.el.style.left = q.x + 'px'; this.el.style.top = q.y + 'px'; } } onRemove() { this.el && this.el.remove(); } };
         const o = new LadoG(new google.maps.LatLng(mid[0], mid[1]), h, prep); o.setMap(mapaG); dibujo.capaM.push(o);
@@ -4178,7 +4198,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       box.appendChild(g);
     });
   }
-  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
+  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), juntas: v.juntas && typeof v.juntas === 'object' ? Object.fromEntries(Object.entries(v.juntas).filter(([k, j]) => /^\d+$/.test(k) && (j === 0 || j === 1))) : {}, orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
     dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [], recorrido: Array.isArray(v.recorrido) ? v.recorrido.filter((e) => e && e.url && e.id) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
@@ -8389,7 +8409,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (edCargado || document.body.dataset.vista !== 'foto' || !yoUid) return; edCargado = true;
       const sec = document.getElementById('sec-foto');
       if (invitado) { sec.innerHTML = '<p class="sub">Solo el dueño de la cuenta puede usar Edición de fotografías.</p>'; return; }
-      import('./editor.js?v=11').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
+      import('./editor.js?v=12').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
     };
     new MutationObserver(abrirEd).observe(document.body, { attributes: true, attributeFilter: ['data-vista', 'class'] });
     setTimeout(abrirEd, 0); const tEd = setInterval(() => { if (edCargado) clearInterval(tEd); else abrirEd(); }, 1500);
