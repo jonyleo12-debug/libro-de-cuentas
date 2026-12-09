@@ -7643,10 +7643,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
               n.archivos.forEach((x) => { if (x.ruta) deleteObject(sRef(storage, x.ruta)).catch(() => {}); }); ref(n).delete(); setMsg('Nota eliminada para siempre.');
             });
           } }
-        const k = card.querySelector('.nota-k'); if (k && n.borradaEn) { const sp = document.createElement('span'); sp.textContent = 'Borrada ' + new Date(n.borradaEn).toLocaleString('es-EC', { day: 'numeric', month: 'short' }); k.appendChild(sp); }
+        const k = card.querySelector('.nota-k'); if (k && n.borradaEn) { const sp = document.createElement('span'); const d = Math.max(0, Math.ceil((Date.parse(n.borradaEn) + 7 * 864e5 - Date.now()) / 864e5)); sp.textContent = d <= 1 ? 'Se elimina hoy' : `Se elimina en ${d} días`; sp.title = 'Borrada ' + new Date(n.borradaEn).toLocaleString('es-EC', { day: 'numeric', month: 'short' }); k.appendChild(sp); }
       }
       return card;
     }));
+    if (ntTab === 'borr') { const h = document.createElement('p'); h.className = 'nt-vacio'; h.textContent = 'Las notas borradas se eliminan para siempre a los 7 días.'; L.prepend(h); }
   }
   $('notas-btn').addEventListener('click', () => notasPanel($('notas-pane').hidden ? 'nt' : 'acc'));
   $('nt-cerrar').addEventListener('click', () => notasPanel('acc'));
@@ -7801,7 +7802,18 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     $('nota-para-l').hidden = false;
   }
   let notasTodas = [];
-  function juntarNotas() { const m = {}; Object.values(notasPor).forEach((arr) => arr.forEach((n) => { m[n.id] = n; })); notasTodas = Object.values(m); notas = notasTodas.filter((n) => !n.borrada); renderNotas(); }
+  function juntarNotas() { const m = {}; Object.values(notasPor).forEach((arr) => arr.forEach((n) => { m[n.id] = n; })); notasTodas = Object.values(m); notas = notasTodas.filter((n) => !n.borrada); purgarBorradas(); renderNotas(); }
+  // Deleted notes stay in "Borradas" for 7 days, then are removed for good (doc + files) the next time the app loads them.
+  const BORRADAS_DIAS = 7, purgadas = new Set();
+  function purgarBorradas() {
+    if (!libroRef) return; const lim = Date.now() - BORRADAS_DIAS * 864e5;
+    notasTodas.forEach((n) => {
+      if (!n.borrada || !n.borradaEn || purgadas.has(n.id)) return; const t = Date.parse(n.borradaEn); if (!(t < lim)) return;
+      if (invitado && n.autor !== yoUid) return; purgadas.add(n.id);
+      n.archivos.forEach((x) => { if (x.ruta) deleteObject(sRef(storage, x.ruta)).catch(() => {}); });
+      libroRef.collection('notas').doc(n.id).delete().catch(() => purgadas.delete(n.id));
+    });
+  }
   const mapNota = (d) => { const x = d.data() || {}; return { id: d.id, texto: String(x.texto || ''), para: String(x.para || ''), autor: String(x.autor || ''), autorNombre: String(x.autorNombre || ''), color: String(x.color || ''), creado: String(x.creado || ''), hecha: x.hecha === true, borrada: x.borrada === true, borradaEn: String(x.borradaEn || ''), hechaEn: String(x.hechaEn || ''), archivos: Array.isArray(x.archivos) ? x.archivos.filter((a) => a && a.url) : [], respuestas: Array.isArray(x.respuestas) ? x.respuestas.filter((r) => r && (r.texto || (Array.isArray(r.archivos) && r.archivos.length))) : [] }; };
   let respAbierta = null, respDraft = '';
   { const sn = document.getElementById('sec-notas');
