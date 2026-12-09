@@ -4031,11 +4031,19 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const pts = dibujo.pts, n = pts.length; if (n < 2) return;
     const lat0 = pts.reduce((a, q) => a + q[0], 0) / n, lng0 = pts.reduce((a, q) => a + q[1], 0) / n, kx = Math.cos(lat0 * Math.PI / 180) * 111320, ky = 110540;
     const html = (m, ang, nx, ny) => `<b style="transform:translate(-50%,-50%) translate(${(nx * 13).toFixed(1)}px,${(ny * 13).toFixed(1)}px) rotate(${ang.toFixed(1)}deg)">${m.toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m</b>`;
-    for (let i = 0; i < (n > 2 ? n : 1); i++) {
-      const a = pts[i], b = pts[(i + 1) % n], ex = (b[1] - a[1]) * kx, ey = (b[0] - a[0]) * ky, m = Math.hypot(ex, ey); if (m < .05) continue;
+    // Consecutive segments that turn less than 30° form one side (a curved road edge), measured as one total, like on a survey plan.
+    const ne = n > 2 ? n : 1, dirE = (i) => { const a = pts[i], b = pts[(i + 1) % n]; return Math.atan2((b[0] - a[0]) * ky, (b[1] - a[1]) * kx); };
+    const giro = (i) => { let d = Math.abs(dirE(i) - dirE((i - 1 + n) % n)) * 180 / Math.PI; if (d > 180) d = 360 - d; return d; };
+    const cortes = []; if (ne > 1) for (let i = 0; i < n; i++) if (giro(i) >= 30) cortes.push(i);
+    const lados = []; if (ne === 1 || !cortes.length) for (let i = 0; i < ne; i++) lados.push([i]);
+    else cortes.forEach((c, k) => { const fin = cortes[(k + 1) % cortes.length], ls = []; let i = c; do { ls.push(i); i = (i + 1) % n; } while (i !== fin); lados.push(ls); });
+    for (const ls of lados) {
+      const segs = ls.map((i) => { const a = pts[i], b = pts[(i + 1) % n]; return { a, b, m: Math.hypot((b[1] - a[1]) * kx, (b[0] - a[0]) * ky) }; }), m = segs.reduce((t, q) => t + q.m, 0); if (m < .05) continue;
+      const A = segs[0].a, B = segs[segs.length - 1].b, ex = (B[1] - A[1]) * kx, ey = (B[0] - A[0]) * ky, mc = Math.hypot(ex, ey) || 1;
       let ang = Math.atan2(-ey, ex) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-      let nx = ey / m, ny = ex / m; // screen normal of (ex, -ey)
-      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cx = (lng0 - mid[1]) * kx, cy = -(lat0 - mid[0]) * ky; if (n > 2 && nx * cx + ny * cy > 0) { nx = -nx; ny = -ny; }
+      let nx = ey / mc, ny = ex / mc; // screen normal of (ex, -ey)
+      let r = m / 2, mid = A; for (const q of segs) { if (r <= q.m) { const t = q.m ? r / q.m : 0; mid = [q.a[0] + (q.b[0] - q.a[0]) * t, q.a[1] + (q.b[1] - q.a[1]) * t]; break; } r -= q.m; }
+      const cx = (lng0 - mid[1]) * kx, cy = -(lat0 - mid[0]) * ky; if (n > 2 && nx * cx + ny * cy > 0) { nx = -nx; ny = -ny; }
       const h = html(m, ang, nx, ny);
       if (motor === 'g' && mapaG) {
         if (!LadoG) LadoG = class extends google.maps.OverlayView { constructor(p, h) { super(); this.p = p; this.h = h; } onAdd() { this.el = document.createElement('div'); this.el.className = 'lado-m'; this.el.innerHTML = this.h; this.getPanes().floatPane.appendChild(this.el); } draw() { const q = this.getProjection().fromLatLngToDivPixel(this.p); if (q) { this.el.style.left = q.x + 'px'; this.el.style.top = q.y + 'px'; } } onRemove() { this.el && this.el.remove(); } };
