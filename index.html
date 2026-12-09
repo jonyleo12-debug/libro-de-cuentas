@@ -1800,6 +1800,9 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 /* 360 tour: no loading box; the previous photo stays and fades out once the next one is ready. */
 .pnlm-load-box { display: none !important; }
 .pnlm-render-container > img { transition-timing-function: ease-in-out !important; }
+.f-prev { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgba(10,14,28,.82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); pointer-events: none; animation: fPrev .18s ease-out; } .f-prev img { max-width: 92vw; max-height: 88vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.5); object-fit: contain; }
+@keyframes fPrev { from { opacity: 0; transform: scale(.96); } }
+#p-fotos > li { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 </style>
 </head>
 <body>
@@ -5390,14 +5393,18 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // Reordenar fotos: arrastrar con el mouse, o mantener presionado y arrastrar en el celular
   (() => {
     const ul = $('p-fotos'); let arr = null;
-    const fin = () => { if (!arr) return; clearTimeout(arr.t); const a = arr; arr = null;
+    // Press and hold (without moving) shows the whole photo until you let go; moving after that drags it.
+    let prev = null;
+    const verPrev = () => { if (!arr || arr.ghost) return; const f = draft && draft.fotos[+arr.li.dataset.i]; if (!f) return; prev = document.createElement('div'); prev.className = 'f-prev'; const im = document.createElement('img'); im.src = f.url; im.alt = ''; prev.appendChild(im); (ul.closest('dialog') || document.body).appendChild(prev); arr.prev = true; };
+    const cerrarPrev = () => { if (prev) { prev.remove(); prev = null; } };
+    const fin = () => { if (!arr) return; clearTimeout(arr.t); clearTimeout(arr.tp); cerrarPrev(); const a = arr; arr = null;
       document.removeEventListener('pointermove', mover); document.removeEventListener('pointerup', soltar); document.removeEventListener('pointercancel', soltar); document.removeEventListener('touchmove', bloquear);
       if (a.ghost) { a.ghost.remove(); a.li.classList.remove('f-hueco'); ul.classList.remove('f-ordenando'); }
       return a; };
     const empezar = () => { const r = arr.li.getBoundingClientRect(); const g = arr.li.cloneNode(true); g.className = 'f-fantasma'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; arr.dx = arr.x - r.left; arr.dy = arr.y - r.top; g.style.transform = `translate(${r.left}px,${r.top}px)`; (ul.closest('dialog') || document.body).appendChild(g); arr.ghost = g; arr.li.classList.add('f-hueco'); ul.classList.add('f-ordenando'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {} };
     const bloquear = (e) => { if (arr && arr.ghost) e.preventDefault(); };
     function mover(e) { if (!arr) return; const d = Math.hypot(e.clientX - arr.x, e.clientY - arr.y);
-      if (!arr.ghost) { if (arr.toque) { if (d > 10) fin(); return; } if (d < 6) return; empezar(); }
+      if (!arr.ghost) { if (arr.toque && !arr.prev) { if (d > 10) fin(); return; } if (d < (arr.toque ? 10 : 6)) return; clearTimeout(arr.tp); cerrarPrev(); empezar(); }
       e.preventDefault(); arr.ghost.style.transform = `translate(${e.clientX - arr.dx}px,${e.clientY - arr.dy}px) scale(1.06)`;
       const sobre = document.elementFromPoint(e.clientX, e.clientY); const li = sobre && sobre.closest('#p-fotos > li');
       if (li && li !== arr.li && !li.classList.contains('subiendo')) { const r = li.getBoundingClientRect(); const antes = e.clientX < r.left + r.width / 2; ul.insertBefore(arr.li, antes ? li : li.nextSibling); }
@@ -5408,7 +5415,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       pintarDraft(); }
     ul.addEventListener('pointerdown', (e) => { const li = e.target.closest('li'); if (!li || li.dataset.i == null || e.target.closest('button') || e.button > 0) return;
       fin(); arr = { li, x: e.clientX, y: e.clientY, toque: e.pointerType !== 'mouse' };
-      if (arr.toque) arr.t = setTimeout(() => { if (arr) empezar(); }, 350); else e.preventDefault();
+      arr.tp = setTimeout(verPrev, 400); if (!arr.toque) e.preventDefault();
       document.addEventListener('pointermove', mover); document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar); document.addEventListener('touchmove', bloquear, { passive: false });
     });
     ul.addEventListener('contextmenu', (e) => { if (e.target.closest('li')) e.preventDefault(); });
