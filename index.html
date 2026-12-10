@@ -631,6 +631,15 @@ body.invitado #sec-notas .notas { grid-template-columns: repeat(auto-fill, minma
 .notas-cab .nota-para-l[hidden] { display: none; }
 .notas-cab select { width: 100%; padding: 7px 4px 7px 10px; font-size: 13.5px; }
 .nota-form { display: grid; gap: 10px; }
+.nota-rap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rap-b { --rc: #e5484d; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--rc); background: color-mix(in srgb, var(--rc) 8%, var(--panel)); color: var(--rc); border-radius: 999px; padding: 5px 12px; font: 600 12.5px var(--font-body); cursor: pointer; box-shadow: none; }
+.rap-b::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--rc); }
+.rap-b.on { background: var(--rc); color: #fff; } .rap-b.on::before { background: #fff; }
+.rap-b .rap-x { margin-left: 2px; opacity: 0; font-size: 14px; line-height: 1; } .rap-b:hover .rap-x { opacity: .7; }
+.rap-mas { border: 1.5px dashed var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 5px 11px; font: 600 12.5px var(--font-body); cursor: pointer; box-shadow: none; }
+.nota-etq { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: var(--rc); color: #fff; font-size: 10.5px; letter-spacing: .04em; }
+.nota.con-etq { box-shadow: inset 4px 0 0 var(--rc); }
+.acc-etq { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
 .nota-form textarea { resize: vertical; min-height: 70px; }
 #sec-notas .nota-form textarea { height: 190px; resize: none; padding-bottom: 46px; }
 .nota-caja { position: relative; }
@@ -2089,6 +2098,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
    <div class="nf-cara">
     <div class="notas-cab"><h2 id="h-notas">Notas</h2><span class="nota-para-l" id="nota-para-l"><select id="nota-para" aria-label="Para quién es la nota" form="nota-form"></select></span><button type="button" class="nota-msg-btn" id="nota-msg-btn" title="Enviar un mensaje a otra cuenta (por correo)" aria-label="Enviar un mensaje a otra cuenta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7.5l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="libros-btn" aria-label="Abrir biblioteca y repositorio" title="Biblioteca y repositorio"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--accent)"/><path fill="#fff" d="M10 13.2h1.6v13.2c2.6-.5 5.2-.2 7.6 1.1-2.6-.7-6-.8-9.2 0zM30 13.2h-1.6v13.2c-2.6-.5-5.2-.2-7.6 1.1 2.6-.7 6-.8 9.2 0z"/><path fill="#fff" d="M12.6 11.6c2.5-.4 4.9 0 6.9 1.3v13.4c-2-1.1-4.4-1.4-6.9-1.1zM27.4 11.6c-2.5-.4-4.9 0-6.9 1.3v13.4c2-1.1 4.4-1.4 6.9-1.1z"/></svg></button><button type="button" class="libros-btn calc-btn" id="calc-btn" aria-label="Calculadora de honorarios" title="Calculadora de honorarios"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f2b705"/><rect x="12.5" y="9.5" width="15" height="21" rx="2.6" fill="#fff"/><rect x="15" y="12" width="10" height="4.2" rx="1" fill="#f2b705"/><g fill="#f2b705"><circle cx="16.2" cy="20" r="1.25"/><circle cx="20" cy="20" r="1.25"/><circle cx="23.8" cy="20" r="1.25"/><circle cx="16.2" cy="23.8" r="1.25"/><circle cx="20" cy="23.8" r="1.25"/><circle cx="23.8" cy="23.8" r="1.25"/><circle cx="16.2" cy="27.4" r="1.25"/><circle cx="20" cy="27.4" r="1.25"/><circle cx="23.8" cy="27.4" r="1.25"/></g></svg></button><button type="button" class="libros-btn agenda-btn" id="agenda-btn" aria-label="Agenda" title="Agenda"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#e5484d"/><rect x="10.5" y="11.5" width="19" height="18" rx="3" fill="#fff"/><path d="M10.5 14.5a3 3 0 0 1 3-3h13a3 3 0 0 1 3 3v2.5h-19z" fill="#ffd6d7"/><rect x="14.5" y="9" width="2.2" height="5" rx="1.1" fill="#fff"/><rect x="23.3" y="9" width="2.2" height="5" rx="1.1" fill="#fff"/><g fill="#e5484d"><rect x="13.5" y="19.5" width="3" height="2.6" rx=".6"/><rect x="18.5" y="19.5" width="3" height="2.6" rx=".6"/><rect x="23.5" y="19.5" width="3" height="2.6" rx=".6"/><rect x="13.5" y="24" width="3" height="2.6" rx=".6"/><rect x="18.5" y="24" width="3" height="2.6" rx=".6"/></g></svg></button><button type="button" class="libros-btn notas-btn" id="notas-btn" aria-label="Todas las notas" title="Todas las notas"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#16a34a"/><path d="M12.5 10.5h11.5l4 4v13.5a2 2 0 0 1-2 2h-13.5a2 2 0 0 1-2-2v-15.5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M24 10.5v4h4" fill="#c9eed6"/><g stroke="#16a34a" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 17.5h11M14.5 21h11M14.5 24.5h7"/></g></svg></button><span class="sub" style="margin:0" id="nota-para-txt" hidden></span><span class="sub" style="display:inline;margin:0 0 0 auto" id="notas-n"></span></div>
     <form class="nota-form" id="nota-form">
+      <div class="nota-rap" id="nota-rap" role="group" aria-label="Acciones rápidas"></div>
       <div class="nota-caja" id="nota-caja">
         <textarea id="nota-txt" class="obs" rows="3" maxlength="2000" placeholder="Escribe una nota y presiona Enter… También puedes arrastrar documentos aquí." aria-label="Nueva nota" enterkeyhint="send"></textarea>
         <label class="nota-adj" id="nota-adj" title="Adjuntar documento" aria-label="Adjuntar documento"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><input type="file" id="nota-file" multiple></label>
@@ -8121,7 +8131,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       libroRef.collection('notas').doc(n.id).delete().catch(() => purgadas.delete(n.id));
     });
   }
-  const mapNota = (d) => { const x = d.data() || {}; return { id: d.id, texto: String(x.texto || ''), para: String(x.para || ''), autor: String(x.autor || ''), autorNombre: String(x.autorNombre || ''), color: String(x.color || ''), creado: String(x.creado || ''), hecha: x.hecha === true, borrada: x.borrada === true, borradaEn: String(x.borradaEn || ''), hechaEn: String(x.hechaEn || ''), archivos: Array.isArray(x.archivos) ? x.archivos.filter((a) => a && a.url) : [], respuestas: Array.isArray(x.respuestas) ? x.respuestas.filter((r) => r && (r.texto || (Array.isArray(r.archivos) && r.archivos.length))) : [] }; };
+  const mapNota = (d) => { const x = d.data() || {}; return { id: d.id, texto: String(x.texto || ''), para: String(x.para || ''), autor: String(x.autor || ''), autorNombre: String(x.autorNombre || ''), color: String(x.color || ''), creado: String(x.creado || ''), hecha: x.hecha === true, borrada: x.borrada === true, borradaEn: String(x.borradaEn || ''), hechaEn: String(x.hechaEn || ''), etq: x.etq && x.etq.t ? { t: String(x.etq.t).slice(0, 40), c: /^#[0-9a-f]{3,8}$/i.test(String(x.etq.c || '')) ? x.etq.c : '#e5484d' } : null, archivos: Array.isArray(x.archivos) ? x.archivos.filter((a) => a && a.url) : [], respuestas: Array.isArray(x.respuestas) ? x.respuestas.filter((r) => r && (r.texto || (Array.isArray(r.archivos) && r.archivos.length))) : [] }; };
   let respAbierta = null, respDraft = '';
   { const sn = document.getElementById('sec-notas');
     sn.querySelector('.notas-cab .libros-btn:not(.calc-btn):not(.agenda-btn):not(.notas-btn)').addEventListener('click', () => notasPanel($('biblio').hidden ? 'bib' : 'acc'));
@@ -8244,7 +8254,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         return li;
       }));
     }
-    grupo('Notas pendientes', notas.filter((n) => !n.hecha && (invitado ? n.para === yo : n.para === '' || n.para === 'dueno')).sort((a, b) => b.creado.localeCompare(a.creado)).map((n) => item(String(n.texto || '').split('\n')[0] || 'Nota con documento', peq(n.creado ? new Date(n.creado).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : ''))));
+    grupo('Notas pendientes', notas.filter((n) => !n.hecha && (invitado ? n.para === yo : n.para === '' || n.para === 'dueno')).sort((a, b) => b.creado.localeCompare(a.creado)).map((n) => { const li = item(String(n.texto || '').split('\n')[0] || 'Nota con documento', peq(n.creado ? new Date(n.creado).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '')); if (n.etq) { const d = document.createElement('i'); d.className = 'acc-etq'; d.style.background = n.etq.c; d.title = n.etq.t; li.firstChild.prepend(d); li.firstChild.title = n.etq.t + ' · ' + li.firstChild.title; } return li; }));
     const ahora = Date.now(), semana = ahora + 7 * 864e5;
     grupo('Audiencias y diligencias en 7 días', auds.filter((a) => { const t = Date.parse(a.inicio); return t >= ahora - 36e5 && t <= semana; }).sort((a, b) => a.inicio.localeCompare(b.inicio)).map((a) => { const d = new Date(a.inicio); return item(a.caso || a.tipo || 'Audiencia', peq(d.toLocaleDateString('es-EC', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }))); }));
     try {
@@ -8273,6 +8283,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (colorK && COLORS[colorK]) card.style.setProperty('--nc', COLORS[colorK].light[0]);
       const k = document.createElement('div'); k.className = 'nota-k';
       const kt = document.createElement('span'); kt.textContent = etiqueta; k.appendChild(kt);
+      if (n.etq) { card.classList.add('con-etq'); card.style.setProperty('--rc', n.etq.c); const et = document.createElement('span'); et.className = 'nota-etq'; et.textContent = n.etq.t; kt.after(et); }
       if (n.hecha) { const h = document.createElement('span'); h.textContent = 'Revisado ✓'; k.appendChild(h); }
       const esMia = invitado ? n.autor === yo : n.autor === 'dueno';
       const t = document.createElement('textarea'); t.className = 'nota-txt'; t.value = n.texto; t.rows = Math.min(12, Math.max(2, n.texto.split('\n').length));
@@ -8383,6 +8394,23 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     pintarParaNotas(); sel.value = 'mail:' + c; paraPrevio = sel.value; $('nota-txt').focus();
   }
   $('nota-msg-btn').addEventListener('click', () => { paraPrevio = $('nota-para').value; pedirCorreo(); });
+  // ── Acciones rápidas de la nota: etiquetas de color (Cliente atender, Importante, y las que agregues) ──
+  { const box = $('nota-rap'); const PAL = ['#e5484d', '#f59e0b', '#3b6fd8', '#16a34a', '#8b5cf6', '#db2777', '#0d9488', '#161C35'];
+    const DEF = [{ t: 'Cliente atender', c: '#e5484d' }, { t: 'Importante', c: '#f59e0b' }];
+    let lista = DEF, sel = -1, quitar = -1; try { const v = JSON.parse(localStorage.getItem('libro-notas-rap') || 'null'); if (Array.isArray(v)) lista = v.filter((x) => x && x.t).slice(0, 12); } catch (e) {}
+    const guardar = () => { try { localStorage.setItem('libro-notas-rap', JSON.stringify(lista)); } catch (e) {} };
+    function pintar() {
+      box.innerHTML = '';
+      lista.forEach((r, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'rap-b' + (sel === i ? ' on' : ''); b.style.setProperty('--rc', r.c); b.setAttribute('aria-pressed', String(sel === i)); b.title = 'Marca la nota como «' + r.t + '». Escribe y presiona Enter (o Enter sin texto para guardarla así).';
+        b.append(quitar === i ? '¿Quitar?' : r.t); const x = document.createElement('span'); x.className = 'rap-x'; x.textContent = '×'; x.title = 'Quitar este botón'; b.append(x);
+        b.addEventListener('click', (e) => { if (e.target === x || quitar === i) { if (quitar !== i) { quitar = i; pintar(); setTimeout(() => { if (quitar === i) { quitar = -1; pintar(); } }, 2500); return; } lista.splice(i, 1); quitar = -1; sel = -1; guardar(); pintar(); return; } sel = sel === i ? -1 : i; pintar(); $('nota-txt').focus(); });
+        box.append(b); });
+      if (lista.length < 12) { const m = document.createElement('button'); m.type = 'button'; m.className = 'rap-mas'; m.textContent = '+ Botón'; m.title = 'Crear otro botón rápido'; m.addEventListener('click', () => { const t = (prompt('Nombre del botón (ej.: Llamar, Pagar, Urgente)') || '').trim().slice(0, 30); if (!t) return; lista.push({ t, c: PAL.find((c) => !lista.some((r) => r.c === c)) || PAL[lista.length % PAL.length] }); guardar(); pintar(); }); box.append(m); }
+    }
+    window.__notaRap = () => (sel >= 0 && lista[sel] ? lista[sel] : null);
+    window.__notaRapLimpiar = () => { sel = -1; pintar(); };
+    pintar();
+  }
   $('nota-txt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('nota-form').requestSubmit(); } });
   // Documents attached to a new note upload right away; the note keeps the finished ones when it is sent.
   let notaAdj = [], respAdj = [];
@@ -8435,7 +8463,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     e.preventDefault();
     if (notaAdj.some((u) => !u.a)) { setMsg('Espera a que terminen de subir los documentos.', true); return; }
     const archivos = notaAdj.map((u) => u.a);
-    const texto = $('nota-txt').value.trim(); if ((!texto && !archivos.length) || !libroRef) return;
+    const rap = window.__notaRap ? window.__notaRap() : null;
+    const texto = $('nota-txt').value.trim() || (rap && !archivos.length ? rap.t : ''); if ((!texto && !archivos.length) || !libroRef) return;
     const yo = yoUid;
     const pv = $('nota-para').value;
     if (!invitado && pv.startsWith('mail:')) {
@@ -8447,6 +8476,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       ? { texto, para: 'dueno', autor: yo, autorNombre: invitado.nombre || '', color: invitado.color || '', creado: new Date().toISOString(), hecha: false }
       : { texto, para: $('nota-para').value || '', autor: 'dueno', autorNombre: '', color: '', creado: new Date().toISOString(), hecha: false };
     if (archivos.length) d.archivos = archivos;
+    if (rap) { d.etq = { t: rap.t, c: rap.c }; if (window.__notaRapLimpiar) window.__notaRapLimpiar(); }
     if (d.para === '__todos') { miembros.forEach((m) => libroRef.collection('notas').add({ ...d, para: m.id, todos: true })); $('nota-txt').value = ''; notaAdj = []; pintarAdjNota(); setMsg(`Nota enviada a todos (${miembros.length}).`); return; }
     libroRef.collection('notas').add(d);
     $('nota-txt').value = ''; notaAdj = []; pintarAdjNota();
