@@ -1787,7 +1787,7 @@ textarea.vp-in { resize: vertical; line-height: 1.5; }
 .pz-ia-nota.aviso { color: #b45309; }
 .pz-ana { border: 0; border-radius: 12px; padding: 10px 12px; font: 600 14px var(--font-body); color: #fff; background: linear-gradient(135deg, #6d5bd0, #3b6fd8); cursor: pointer; } .pz-ana:hover { filter: brightness(1.07); }
 .pz-iacol .chips { display: flex; flex-wrap: wrap; gap: 6px; } .pz-iacol .chips button { padding: 5px 11px; font-size: 12.5px; border-radius: 999px; }
-.pz-iaf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; } .pz-iaf textarea { resize: vertical; min-height: 42px; font: 13.5px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; } .pz-iaf .btn { padding: 8px 12px; }
+.pz-iaf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; } .pz-iaf textarea { resize: vertical; min-height: 42px; font: 13.5px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; } .pz-iaf .btn { padding: 0 18px; border-radius: 12px; height: auto; align-self: stretch; box-shadow: none; } .pz-iaf textarea { min-height: 120px; resize: none; font-size: 14px; }
 .pz-caja.modo-guion .pz-area.con-guion .pz-iacol { overflow: hidden; }
 .pz-chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 2px; }
 .pz-cvacio { display: grid; gap: 10px; justify-items: start; }
@@ -4852,7 +4852,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         lista.append(bu);
       });
       col3.append(lista);
-      const f = mk('form', 'pz-iaf'); const ta = mk('textarea'); ta.rows = 2; ta.placeholder = 'Escribe a la IA… (ej.: hazlo más emocional, usa los datos del PDF, crea una portada)'; ta.maxLength = 2000; ta.value = libre;
+      const f = mk('form', 'pz-iaf'); const ta = mk('textarea'); ta.rows = 5; ta.placeholder = 'Escribe a la IA… (ej.: hazlo más emocional, usa los datos del PDF, crea una portada)'; ta.maxLength = 2000; ta.value = libre;
       ta.addEventListener('input', () => { libre = ta.value; }); ta.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
       const env = mk('button', 'btn', corriendo ? '…' : 'Enviar'); env.type = 'submit'; env.disabled = corriendo; f.append(ta, env);
       f.addEventListener('submit', (e) => { e.preventDefault(); const q = ta.value.trim(); if (!q || corriendo) return; libre = ''; enviar(q); }); col3.append(f);
