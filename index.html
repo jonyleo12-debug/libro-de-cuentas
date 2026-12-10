@@ -928,6 +928,7 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 .mk-nuevo i { font-style: normal; font-size: 30px; line-height: 1; } .mk-nuevo small { color: var(--muted); font-weight: 400; font-size: 12.5px; }
 @media (hover: none) { .mk-card .mk-acc { opacity: 1; } }
 .pz-nom { font-size: 15px; margin: 0 4px; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pz-volver { font-weight: 600; } #pz-nueva { display: none; }
+#mk-tabs { display: none !important; }
 .mk-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); justify-self: start; flex-wrap: wrap; }
 .mk-tabs button { border: 0; background: none; box-shadow: none; padding: 7px 14px; border-radius: 999px; font: 600 13px var(--font-body); color: var(--muted); cursor: pointer; }
 .mk-tabs button[aria-selected="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
@@ -1787,7 +1788,7 @@ textarea.vp-in { resize: vertical; line-height: 1.5; }
 .pz-ia.apagado { background: var(--panel); color: #6d5bd0; box-shadow: inset 0 0 0 1px color-mix(in srgb, #6d5bd0 40%, var(--line)); }
 @media (max-width: 1100px) { .pz-caja.modo-guion .pz-area.con-guion, .pz-caja.modo-guion .pz-area.con-guion.sin-ia { grid-template-columns: minmax(0, 1fr); } .pz-caja.modo-guion .pz-area.con-guion .pz-docs, .pz-caja.modo-guion .pz-area.con-guion .pz-iacol { height: auto; max-height: none; } .pz-caja.modo-guion .pz-area.con-guion .pz-iacol { order: 3; } }
 .pz-caja.modo-vid .pz-guion { display: none !important; } .pz-caja.modo-vid .pz-area.con-guion { grid-template-columns: minmax(0, 1fr); } .pz-caja.modo-vid .esc { display: none !important; }
-.pz-guion { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; height: clamp(420px, 70vh, 760px); }
+.pz-guion { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; height: clamp(420px, 70vh, 760px); }
 .pz-guion label { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .pz-guion textarea { resize: none; width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 16px; padding: 14px; font: inherit; font-size: 14.5px; line-height: 1.6; background: var(--panel); color: inherit; }
 .pz-gcab { display: flex; align-items: center; justify-content: space-between; }
@@ -1819,6 +1820,17 @@ textarea.vp-in { resize: vertical; line-height: 1.5; }
 .pz-gwrap textarea { background: transparent !important; overflow-y: scroll; z-index: 1; }
 .pz-guion-bg { color: transparent; overflow: visible; pointer-events: none; height: auto !important; bottom: auto !important; right: auto !important; will-change: transform; }
 .pz-guion-bg mark { color: transparent; border-radius: 3px; padding: 0; }
+.pz-rt { display: none; }
+.pz-caja.modo-guion .pz-gwrap textarea, .pz-caja.modo-guion .pz-guion-bg { display: none !important; }
+.pz-caja.modo-guion .pz-rt { display: block; position: absolute; inset: 0; overflow-y: auto; padding: 14px 16px; font-size: 14.5px; line-height: 1.6; overflow-wrap: break-word; outline: none; color: var(--fg); }
+.pz-rt > div:first-child { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+.pz-fmt { display: none; }
+.pz-caja.modo-guion .pz-fmt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.pz-fb { border: 0; background: transparent; box-shadow: none; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; font: 15px var(--font-body); color: var(--fg); cursor: pointer; } .pz-fb:hover { background: var(--accent-soft); } .pz-fb.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--line); }
+.pz-fb.pz-fsw { min-width: 0; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); } .pz-fb.pz-fsw:hover { transform: scale(1.12); background: var(--c); }
+.pz-fb.pz-fsw.res { border-radius: 6px; } .pz-fb.pz-fsw.nada { background: linear-gradient(135deg, transparent 45%, #e5484d 45% 55%, transparent 55%), var(--panel); }
+.pz-fb.pz-fquitar { font-size: 12.5px; text-decoration: line-through; color: var(--muted); }
+.pz-fsep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
 .pz-vbtn { position: absolute; z-index: 3; border: 0; border-radius: 999px; padding: 6px 12px; background: #1f2328; color: #fff; font: 600 12.5px inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
 .pz-enl { position: absolute; right: -11px; top: 50%; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: #fff; border: 2px solid #1f2328; cursor: crosshair; z-index: 2; opacity: 0; transition: opacity .15s, transform .15s; }
 .pz-enl::after { content: '+'; position: absolute; inset: 0; display: grid; place-items: center; font: 700 14px/1 sans-serif; color: #1f2328; }
@@ -2263,7 +2275,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
       </div>
       <p class="pz-estado" id="pz-estado" role="status"></p>
       <div class="pz-vacia" id="pz-vacia">Crea tu primer video: en <b>Guiones</b> escribes lo que se dice y sus escenas, y en <b>Videos</b> armas la pizarra con las tomas e imágenes de referencia.<br><button type="button" class="btn" id="pz-nueva2">+ Crear video</button></div>
-      <div class="pz-area" id="pz-area"><aside class="pz-docs" id="pz-docs"></aside><aside class="pz-guion" id="pz-guion" hidden><div class="pz-gcab"><label for="pz-guion-t">Guion</label><span class="pz-gbtns"><button type="button" class="pz-ia" id="pz-ia" title="Mostrar u ocultar la columna de IA">✨ IA</button><button type="button" class="pz-grabar" id="pz-grabar">● Grabar</button></span></div><div class="pz-gwrap"><div class="pz-guion-bg" id="pz-guion-bg" aria-hidden="true"></div><textarea id="pz-guion-t" placeholder="Escribe aquí el guion del video: lo que se dice en cada escena, diálogos, textos en pantalla…"></textarea><button type="button" class="pz-vbtn" id="pz-vbtn" hidden>🔗 Vincular a un plano</button></div><small id="pz-guion-e"></small></aside><aside class="pz-iacol" id="pz-iacol"></aside><div class="pz-zona" id="pz-zona" tabindex="0" aria-label="Pizarra: doble clic crea una nota, Cmd+V pega imágenes" hidden>
+      <div class="pz-area" id="pz-area"><aside class="pz-docs" id="pz-docs"></aside><aside class="pz-guion" id="pz-guion" hidden><div class="pz-gcab"><label for="pz-guion-t">Guion</label><span class="pz-gbtns"><button type="button" class="pz-ia" id="pz-ia" title="Mostrar u ocultar la columna de IA">✨ IA</button><button type="button" class="pz-grabar" id="pz-grabar">● Grabar</button></span></div><div class="pz-fmt" id="pz-fmt" role="toolbar" aria-label="Formato del guion"></div><div class="pz-gwrap"><div class="pz-rt" id="pz-guion-rt" contenteditable="true" spellcheck="true" aria-label="Guion"></div><div class="pz-guion-bg" id="pz-guion-bg" aria-hidden="true"></div><textarea id="pz-guion-t" placeholder="Escribe aquí el guion del video: lo que se dice en cada escena, diálogos, textos en pantalla…"></textarea><button type="button" class="pz-vbtn" id="pz-vbtn" hidden>🔗 Vincular a un plano</button></div><small id="pz-guion-e"></small></aside><aside class="pz-iacol" id="pz-iacol"></aside><div class="pz-zona" id="pz-zona" tabindex="0" aria-label="Pizarra: doble clic crea una nota, Cmd+V pega imágenes" hidden>
         <div class="pz-mundo" id="pz-mundo"><svg class="pz-lineas" id="pz-lineas" aria-hidden="true"></svg><div id="pz-items"></div></div>
       </div></div>
       <div class="pz-planos" id="pz-planos" hidden><span class="pz-planos-t">Planos · arrástralos a la pizarra o tócalos</span><div class="pz-planos-l" id="pz-planos-l"></div></div>
@@ -4360,7 +4372,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function suscribirMkt() {
     if (invitado) return;
     try { col('pizarras').onSnapshot((snap) => {
-      pizarras = snap.docs.map((d) => { const v = d.data() || {}; return { id: d.id, nombre: String(v.nombre || 'Pizarra'), creado: String(v.creado || ''), items: Array.isArray(v.items) ? v.items : [], lineas: Array.isArray(v.lineas) ? v.lineas : [], tipo: v.tipo === 'vid' ? 'vid' : 'img', guion: String(v.guion || ''), escenas: Array.isArray(v.escenas) ? v.escenas : [], docs: Array.isArray(v.docs) ? v.docs.filter((x) => x && x.id) : [], actualizado: String(v.actualizado || '') }; }).sort((a, b) => a.creado.localeCompare(b.creado)); pzTodas = pizarras; pizarras = pzTodas.filter((p) => p.tipo === pzTipo());
+      pizarras = snap.docs.map((d) => { const v = d.data() || {}; return { id: d.id, nombre: String(v.nombre || 'Pizarra'), creado: String(v.creado || ''), items: Array.isArray(v.items) ? v.items : [], lineas: Array.isArray(v.lineas) ? v.lineas : [], tipo: v.tipo === 'vid' ? 'vid' : 'img', guion: String(v.guion || ''), guionHtml: String(v.guionHtml || ''), escenas: Array.isArray(v.escenas) ? v.escenas : [], docs: Array.isArray(v.docs) ? v.docs.filter((x) => x && x.id) : [], actualizado: String(v.actualizado || '') }; }).sort((a, b) => a.creado.localeCompare(b.creado)); pzTodas = pizarras; pizarras = pzTodas.filter((p) => p.tipo === pzTipo());
       if (!pzId || !pizarras.some((p) => p.id === pzId)) { let g = ''; try { g = localStorage.getItem('libro-pizarra-' + negocio) || ''; } catch (e) {} pzId = (pizarras.find((p) => p.id === g) || pizarras[0] || {}).id || null; pz = null; }
       const p = pizarras.find((q) => q.id === pzId);
       if (p && !pzSucio && !pzEditando && !pzArr) pz = JSON.parse(JSON.stringify(p));
@@ -4393,7 +4405,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const nE = (p.escenas || []).length, meta = [nE ? `${nE} escena${nE > 1 ? 's' : ''}` : '', mkFecha(p.actualizado || p.creado)].filter(Boolean).join(' · ');
       const nb = el('b'); nb.textContent = p.nombre; const sm = el('small'); sm.textContent = meta;
       const acc = el('div', 'mk-acc'), ren = el('span', '', '✎'), del = el('span', '', '🗑'); ren.title = 'Cambiar nombre'; del.title = 'Borrar';
-      ren.addEventListener('click', (e) => { e.stopPropagation(); const n = (prompt('Nuevo nombre', p.nombre) || '').trim(); if (!n || n === p.nombre) return; p.nombre = n.slice(0, 60); col('pizarras').doc(p.id).update({ nombre: p.nombre }); mkInicioPintar(); });
+      ren.addEventListener('click', (e) => { e.stopPropagation(); const n = (prompt('Nuevo nombre', p.nombre) || '').trim(); if (!n || n === p.nombre) return; const viejo = p.nombre; p.nombre = n.slice(0, 60); col('pizarras').doc(p.id).update({ nombre: p.nombre, ...(window.__pzTituloDatos ? window.__pzTituloDatos(p, viejo, p.nombre) : {}) }); mkInicioPintar(); });
       let t0 = 0; del.addEventListener('click', (e) => { e.stopPropagation(); if (!del.classList.contains('armado')) { del.classList.add('armado'); del.textContent = 'Borrar'; clearTimeout(t0); t0 = setTimeout(() => { del.classList.remove('armado'); del.textContent = '🗑'; }, 3000); return; }
         col('pizarras').doc(p.id).delete(); pizarras = pizarras.filter((q) => q !== p); if (pzId === p.id) { pzId = null; pz = null; } mkInicioPintar(); avisoDeshacer('Se borró el guion · ⌘Z para deshacer'); });
       acc.append(ren, del); c.append(mini, acc, nb, sm);
@@ -4405,7 +4417,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function pzGuionPintar() {
     const g = $('pz-guion'), t = $('pz-guion-t'); if (!g) return;
     const p = pizarras.find((q) => q.id === pzId); g.hidden = !(p && pzTipo() === 'vid'); $('pz-area').classList.toggle('con-guion', !g.hidden); if ($('pz-planos')) $('pz-planos').hidden = g.hidden;
-    if (p && document.activeElement !== t) t.value = p.guion || ''; pzGuionMarcas(); escCargar(); if (window.__pzDocsPintar) window.__pzDocsPintar();
+    if (p && document.activeElement !== t) t.value = p.guion || ''; pzGuionMarcas(); escCargar(); if (window.__pzRtCargar) window.__pzRtCargar(); if (window.__pzDocsPintar) window.__pzDocsPintar();
   }
   function pzPintarMenu() { pzGuionPintar();
     const s = $('pz-sel'); if (!s) return;
@@ -4692,7 +4704,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const nueva = async () => {
       const n = (prompt('Nombre del video (por ejemplo: Video Casa Rentera, Terreno de 3 hectáreas)', 'Nuevo video') || '').trim(); if (!n) return;
       const r = col('pizarras').doc(); const d = { nombre: n.slice(0, 60), creado: new Date().toISOString(), items: [], lineas: [], tipo: pzTipo() };
-      r.set(d); pizarras.push({ id: r.id, ...d }); pzId = r.id; pz = JSON.parse(JSON.stringify({ id: r.id, ...d })); try { localStorage.setItem('libro-pizarra-' + negocio, pzId); } catch (er) {} pzVista = { x: 40, y: 40, z: 1 }; mkAbierto = true; mkVista(); pzPintarMenu(); pzPintar(); setTimeout(() => { if (mkTab === 'guion') $('pz-guion-t').focus(); }, 60);
+      r.set(d); pizarras.push({ id: r.id, ...d }); pzId = r.id; pz = JSON.parse(JSON.stringify({ id: r.id, ...d })); try { localStorage.setItem('libro-pizarra-' + negocio, pzId); } catch (er) {} pzVista = { x: 40, y: 40, z: 1 }; mkAbierto = true; mkVista(); pzPintarMenu(); pzPintar(); setTimeout(() => { if (mkTab === 'guion') { const r0 = $('pz-guion-rt'); r0.focus(); const rg = document.createRange(); rg.selectNodeContents(r0); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); } }, 60);
     };
     mkNuevo = nueva;
     $('pz-volver').addEventListener('click', () => mkIrInicio());
@@ -4831,8 +4843,82 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     window.__pzDocsPintar = () => { if (pzId !== ultPz) { ultPz = pzId; res = null; previo = null; avisoD = ''; borrarId = ''; } const foco = document.activeElement; if (!(foco && dz.contains(foco) && foco.tagName === 'INPUT')) pintarDocs(); if (!corriendo && !(foco && col3.contains(foco))) pintarIA(); };
     window.__pzDocsPintar();
   }
+  // ── Guion con formato (negrita, cursiva, subrayado, colores). La primera línea es el título del video. El textarea oculto guarda el texto plano. ──
+  { const rt = $('pz-guion-rt'), t = $('pz-guion-t'), fb = $('pz-fmt'); let desdeRt = false, tn = 0;
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const deTexto = (txt) => String(txt || '').split('\n').map((l) => `<div>${l ? esc(l) : '<br>'}</div>`).join('');
+    const OK = { DIV: 1, P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SPAN: 1, FONT: 1 };
+    function limpiar(html) {
+      const tp = document.createElement('template'); tp.innerHTML = String(html || '');
+      const walk = (n) => [...n.childNodes].forEach((c) => {
+        if (c.nodeType === 3) return;
+        if (c.nodeType !== 1) { c.remove(); return; }
+        if (!OK[c.tagName]) { if (/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META)$/.test(c.tagName)) c.remove(); else { walk(c); c.replaceWith(...c.childNodes); } return; }
+        const st = c.style || {}, col = st.color || (c.tagName === 'FONT' ? c.getAttribute('color') || '' : ''), bg = st.backgroundColor || '', fw = st.fontWeight || '', fs = st.fontStyle || '', td = st.textDecorationLine || st.textDecoration || '';
+        [...c.attributes].forEach((a) => c.removeAttribute(a.name));
+        if (col) c.style.color = col; if (bg) c.style.backgroundColor = bg; if (fw) c.style.fontWeight = fw; if (fs) c.style.fontStyle = fs; if (/underline/.test(td)) c.style.textDecoration = 'underline';
+        walk(c);
+      });
+      walk(tp.content); return tp.innerHTML;
+    }
+    function texto(raiz) {
+      const ls = []; let cur = '';
+      const walk = (n) => n.childNodes.forEach((c) => {
+        if (c.nodeType === 3) { cur += c.nodeValue; return; }
+        if (c.nodeType !== 1) return;
+        if (c.tagName === 'BR') { ls.push(cur); cur = ''; return; }
+        if (c.tagName === 'DIV' || c.tagName === 'P') { if (cur) { ls.push(cur); cur = ''; } walk(c); const u = c.lastChild; if (!(u && u.nodeType === 1 && u.tagName === 'BR')) { ls.push(cur); cur = ''; } return; }
+        walk(c);
+      });
+      walk(raiz || rt); if (cur) ls.push(cur);
+      return ls.join('\n').replace(/ /g, ' ');
+    }
+    const aux = document.createElement('div');
+    const textoDe = (html) => { aux.innerHTML = html; return texto(aux); };
+    const pAct = () => pizarras.find((q) => q.id === pzId);
+    window.__pzRtHtml = () => limpiar(rt.innerHTML);
+    window.__pzRtCargar = () => {
+      const p = pAct(); if (!p || document.activeElement === rt) return;
+      const g = String(p.guion || ''), nom = String(p.nombre || '').trim();
+      let html = p.guionHtml ? limpiar(p.guionHtml) : ''; if (!html || textoDe(html) !== g) html = deTexto(g);
+      if (nom && g.split('\n')[0].trim() !== nom) html = `<div>${esc(nom)}</div>` + (g ? html : '<div><br></div>');
+      if (rt.innerHTML !== html) rt.innerHTML = html;
+      t.value = texto();
+    };
+    // Title line → video name
+    function titulo() {
+      clearTimeout(tn); const id = pzId;
+      tn = setTimeout(() => { const p = pizarras.find((q) => q.id === id); if (!p || pzId !== id) return; const n = (texto().split('\n')[0] || '').trim().slice(0, 60); if (!n || n === p.nombre) return; p.nombre = n; col('pizarras').doc(id).update({ nombre: n }).catch(() => {}); const lb = $('pz-nom'); if (lb) lb.textContent = n; }, 900);
+    }
+    window.__pzTituloDatos = (p, viejo, nuevo) => {
+      const ls = String(p.guion || '').split('\n'); if (ls[0].trim() !== String(viejo || '').trim()) return {};
+      ls[0] = nuevo; const g = ls.join('\n'); let h = '';
+      if (p.guionHtml) { aux.innerHTML = limpiar(p.guionHtml); const d = aux.firstElementChild; if (d && texto(d).trim() === String(viejo).trim()) { d.textContent = nuevo; h = aux.innerHTML; } }
+      p.guion = g; p.guionHtml = h; if (p.id === pzId) { rt.innerHTML = h || deTexto(g); t.value = g; }
+      return { guion: g, guionHtml: h };
+    };
+    try { document.execCommand('defaultParagraphSeparator', false, 'div'); } catch (e) {}
+    rt.addEventListener('input', () => {
+      if (!rt.firstElementChild && rt.textContent) { const tx = texto(); rt.innerHTML = deTexto(tx); const r = document.createRange(); r.selectNodeContents(rt); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      desdeRt = true; t.value = texto(); t.dispatchEvent(new Event('input', { bubbles: true })); desdeRt = false; titulo(); estado();
+    });
+    t.addEventListener('input', () => { if (!desdeRt) rt.innerHTML = deTexto(t.value); });
+    rt.addEventListener('keydown', (e) => e.stopPropagation());
+    rt.addEventListener('paste', (e) => { const tx = e.clipboardData && e.clipboardData.getData('text/plain'); if (tx == null) return; e.preventDefault(); document.execCommand('insertText', false, tx); });
+    // Toolbar
+    const TXT = [['#1f2328', 'Negro'], ['#e5484d', 'Rojo'], ['#FF8A3D', 'Naranja'], ['#d4a017', 'Amarillo'], ['#16a34a', 'Verde'], ['#3b6fd8', 'Azul'], ['#8b5cf6', 'Morado'], ['#161C35', 'Azul marino']];
+    const RES = [['#fff3a3', 'Resaltar amarillo'], ['#c9f2d0', 'Resaltar verde'], ['#cfe3ff', 'Resaltar azul'], ['#ffd6e0', 'Resaltar rosado']];
+    const cmd = (c, v, css) => { rt.focus(); try { document.execCommand('styleWithCSS', false, !!css); } catch (e) {} document.execCommand(c, false, v); rt.dispatchEvent(new Event('input', { bubbles: true })); };
+    const bt = (html, tit, fn, cls) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'pz-fb' + (cls ? ' ' + cls : ''); x.innerHTML = html; x.title = tit; x.setAttribute('aria-label', tit); x.addEventListener('mousedown', (e) => e.preventDefault()); x.addEventListener('click', fn); return x; };
+    const bB = bt('<b>B</b>', 'Negrita (⌘B)', () => cmd('bold')), bI = bt('<i>I</i>', 'Cursiva (⌘I)', () => cmd('italic')), bU = bt('<u>U</u>', 'Subrayado (⌘U)', () => cmd('underline'));
+    const sep = () => { const s = document.createElement('span'); s.className = 'pz-fsep'; return s; };
+    const sw = (c, tit, fn, cls) => { const x = bt('', tit, fn, 'pz-fsw ' + (cls || '')); x.style.setProperty('--c', c); return x; };
+    fb.append(bB, bI, bU, sep(), ...TXT.map(([c, n]) => sw(c, 'Color ' + n.toLowerCase(), () => cmd('foreColor', c, true))), sep(), ...RES.map(([c, n]) => sw(c, n, () => cmd('hiliteColor', c, true), 'res')), sw('transparent', 'Quitar resaltado', () => cmd('hiliteColor', 'transparent', true), 'res nada'), sep(), bt('Tx', 'Quitar formato', () => cmd('removeFormat'), 'pz-fquitar'));
+    function estado() { if (document.activeElement !== rt) return; [[bB, 'bold'], [bI, 'italic'], [bU, 'underline']].forEach(([x, c]) => { let on = false; try { on = document.queryCommandState(c); } catch (e) {} x.classList.toggle('on', on); }); }
+    document.addEventListener('selectionchange', estado);
+  }
     { let tg = 0; const t = $('pz-guion-t');
-      t.addEventListener('input', () => { clearTimeout(tg); $('pz-guion-e').textContent = 'Guardando…'; const id = pzId, val = t.value; tg = setTimeout(() => { const p = pizarras.find((q) => q.id === id); if (p) { p.guion = val; p.actualizado = new Date().toISOString(); } col('pizarras').doc(id).update({ guion: val, actualizado: new Date().toISOString() }).then(() => { $('pz-guion-e').textContent = 'Guardado'; }).catch(() => { $('pz-guion-e').textContent = 'No se pudo guardar'; }); }, 700); });
+      t.addEventListener('input', () => { clearTimeout(tg); $('pz-guion-e').textContent = 'Guardando…'; const id = pzId, val = t.value, html = window.__pzRtHtml ? window.__pzRtHtml() : ''; tg = setTimeout(() => { const p = pizarras.find((q) => q.id === id); if (p) { p.guion = val; p.guionHtml = html; p.actualizado = new Date().toISOString(); } col('pizarras').doc(id).update({ guion: val, guionHtml: html, actualizado: new Date().toISOString() }).then(() => { $('pz-guion-e').textContent = 'Guardado'; }).catch(() => { $('pz-guion-e').textContent = 'No se pudo guardar'; }); }, 700); });
       t.addEventListener('keydown', (e) => e.stopPropagation());
       t.addEventListener('input', pzGuionMarcas); window.addEventListener('resize', pzGuionSync); new ResizeObserver(pzGuionSync).observe(t); t.addEventListener('scroll', () => { pzGuionSync(); $('pz-vbtn').hidden = true; });
       const vb = $('pz-vbtn');
@@ -4875,7 +4961,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       z.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('text/plano')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
       z.addEventListener('drop', (e) => { const v = e.dataTransfer.getData('text/plano'); if (!v) return; e.preventDefault(); const [k, n] = v.split('|'); poner(k, n, pzPunto(e.clientX, e.clientY)); }); }
     $('pz-nueva').addEventListener('click', nueva); $('pz-nueva2').addEventListener('click', nueva);
-    $('pz-ren').addEventListener('click', () => { const p = pizarras.find((q) => q.id === pzId); if (!p) return; const n = (prompt('Nuevo nombre', p.nombre) || '').trim(); if (!n || n === p.nombre) return; p.nombre = n.slice(0, 60); col('pizarras').doc(p.id).update({ nombre: p.nombre }); pzPintarMenu(); });
+    $('pz-ren').addEventListener('click', () => { const p = pizarras.find((q) => q.id === pzId); if (!p) return; const n = (prompt('Nuevo nombre', p.nombre) || '').trim(); if (!n || n === p.nombre) return; const viejo = p.nombre; p.nombre = n.slice(0, 60); col('pizarras').doc(p.id).update({ nombre: p.nombre, ...(window.__pzTituloDatos ? window.__pzTituloDatos(p, viejo, p.nombre) : {}) }); pzPintarMenu(); });
     $('pz-del').addEventListener('click', () => {
       const p = pizarras.find((q) => q.id === pzId); if (!p) return;
       if (!confirm(`¿Borrar "${p.nombre}" con su guion, escenas y pizarra?`)) return;
@@ -5177,7 +5263,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // ── Marketing: campaigns, where clients come from, monthly summary and a posting calendar ──
   const CANALES = ['Facebook', 'Instagram', 'TikTok', 'WhatsApp', 'Google', 'YouTube', 'Volantes', 'Radio o TV', 'Letrero', 'Referidos', 'Otro'];
   let campanas = [], publicaciones = [], mkTab = 'pizarra', mkPendiente = false;
-  try { mkTab = localStorage.getItem('libro-mk-tab') || 'guion'; } catch (e) {} if (mkTab !== 'vid') mkTab = 'guion';
+  try { mkTab = localStorage.getItem('libro-mk-tab') || 'guion'; } catch (e) {} mkTab = 'guion';
   const nomCampana = (id) => { const c = campanas.find((x) => x.id === id); return c ? c.nombre || 'Campaña sin nombre' : ''; };
   const canalDe = (o) => { o = String(o || ''); if (o.startsWith('c:')) { const c = campanas.find((x) => x.id === o.slice(2)); return c ? c.canal || 'Otro' : ''; } return o; };
   // "¿Cómo nos conoció?" select: campaigns first, then plain channels.
