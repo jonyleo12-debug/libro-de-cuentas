@@ -931,7 +931,8 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 #mk-tabs, #esc { display: none !important; }
 #pz-ren, #pz-del { display: none !important; }
 .pz-bar > .pz-gbtns { margin-left: auto; }
-.pz-caja.modo-guion .pz-gcab { min-height: 0; }
+.pz-caja.modo-guion .pz-gcab, .pz-caja.modo-guion #pz-guion-e { display: none !important; }
+.pz-caja.modo-guion .pz-guion { grid-template-rows: auto minmax(0, 1fr); }
 .mk-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); justify-self: start; flex-wrap: wrap; }
 .mk-tabs button { border: 0; background: none; box-shadow: none; padding: 7px 14px; border-radius: 999px; font: 600 13px var(--font-body); color: var(--muted); cursor: pointer; }
 .mk-tabs button[aria-selected="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
@@ -4937,7 +4938,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   { const gb = document.querySelector('.pz-gbtns'); if (gb && $('pz-bar')) $('pz-bar').append(gb); } // IA y Grabar arriba a la derecha
     { let tg = 0; const t = $('pz-guion-t');
-      t.addEventListener('input', () => { clearTimeout(tg); $('pz-guion-e').textContent = 'Guardando…'; const id = pzId, val = t.value, html = window.__pzRtHtml ? window.__pzRtHtml() : ''; tg = setTimeout(() => { const p = pizarras.find((q) => q.id === id); if (p) { p.guion = val; p.guionHtml = html; p.actualizado = new Date().toISOString(); } col('pizarras').doc(id).update({ guion: val, guionHtml: html, actualizado: new Date().toISOString() }).then(() => { $('pz-guion-e').textContent = 'Guardado'; }).catch(() => { $('pz-guion-e').textContent = 'No se pudo guardar'; }); }, 700); });
+      t.addEventListener('input', () => { clearTimeout(tg); $('pz-guion-e').textContent = 'Guardando…'; const id = pzId, val = t.value, html = window.__pzRtHtml ? window.__pzRtHtml() : ''; tg = setTimeout(() => { const p = pizarras.find((q) => q.id === id); if (p) { p.guion = val; p.guionHtml = html; p.actualizado = new Date().toISOString(); } col('pizarras').doc(id).update({ guion: val, guionHtml: html, actualizado: new Date().toISOString() }).then(() => { $('pz-guion-e').textContent = 'Guardado'; }).catch(() => { $('pz-guion-e').textContent = 'No se pudo guardar'; setMsg('No se pudo guardar el guion. Revisa tu conexión.', true); }); }, 700); });
       t.addEventListener('keydown', (e) => e.stopPropagation());
       t.addEventListener('input', pzGuionMarcas); window.addEventListener('resize', pzGuionSync); new ResizeObserver(pzGuionSync).observe(t); t.addEventListener('scroll', () => { pzGuionSync(); $('pz-vbtn').hidden = true; });
       const vb = $('pz-vbtn');
