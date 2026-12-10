@@ -4837,8 +4837,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (!col3) return; col3.innerHTML = ''; const conectado = !!(window.__iaLista && window.__iaLista());
       const cab = mk('div', 'pz-dcab'); cab.append(mk('h4', '', '✨ IA')); if (chatDe().length) { const nv = b('Nuevo chat', () => { if (corriendo) return; chats[pzId] = []; pintarIA(); }, 'ghost pz-inuevo'); cab.append(nv); } col3.append(cab);
       const lista = mk('div', 'pz-chat');
-      if (!conectado) { const n = mk('div', 'pz-cvacio'); n.append(mk('p', 'pz-ia-nota', 'Conecta tu IA para escribirle aquí.')); n.append(b('Conectar IA', () => $('ia-btn').click(), 'btn')); lista.append(n); }
-      else if (!chatDe().length) {
+      if (!chatDe().length) {
         const nd = docsDe().length; lista.append(mk('p', 'pz-ia-nota', 'Escríbeme qué quieres: cambio tu guion' + (nd ? `, uso tus ${nd} documento${nd > 1 ? 's' : ''}` : '') + ' o creo imágenes.'));
         const ch = mk('div', 'chips'); RAPIDOS.forEach(([n, q]) => ch.append(b(n, () => enviar(q)))); lista.append(ch);
       }
