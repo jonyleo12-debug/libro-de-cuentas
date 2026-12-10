@@ -1788,6 +1788,18 @@ textarea.vp-in { resize: vertical; line-height: 1.5; }
 .pz-ana { border: 0; border-radius: 12px; padding: 10px 12px; font: 600 14px var(--font-body); color: #fff; background: linear-gradient(135deg, #6d5bd0, #3b6fd8); cursor: pointer; } .pz-ana:hover { filter: brightness(1.07); }
 .pz-iacol .chips { display: flex; flex-wrap: wrap; gap: 6px; } .pz-iacol .chips button { padding: 5px 11px; font-size: 12.5px; border-radius: 999px; }
 .pz-iaf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; } .pz-iaf textarea { resize: vertical; min-height: 42px; font: 13.5px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; } .pz-iaf .btn { padding: 8px 12px; }
+.pz-caja.modo-guion .pz-area.con-guion .pz-iacol { overflow: hidden; }
+.pz-chat { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 2px; }
+.pz-cvacio { display: grid; gap: 10px; justify-items: start; }
+.pz-msg { display: grid; gap: 6px; max-width: 92%; }
+.pz-msg.yo { align-self: flex-end; } .pz-msg.ia { align-self: flex-start; }
+.pz-mtxt { white-space: pre-wrap; font-size: 13.5px; line-height: 1.5; padding: 9px 12px; border-radius: 14px; overflow-wrap: anywhere; }
+.pz-msg.yo .pz-mtxt { background: #3b6fd8; color: #fff; border-bottom-right-radius: 4px; }
+.pz-msg.ia .pz-mtxt { background: color-mix(in srgb, #6d5bd0 8%, var(--panel)); border: 1px solid color-mix(in srgb, #6d5bd0 20%, var(--line)); border-bottom-left-radius: 4px; }
+.pz-mtxt.carga { color: var(--muted); font-style: italic; } .pz-mtxt.err { color: #b45309; }
+.pz-msg .ia-hecho { margin-top: 0; }
+.pz-mimg { width: 100%; max-height: 380px; object-fit: contain; background: var(--accent-soft); border-radius: 12px; border: 1px solid var(--line); }
+.pz-inuevo { padding: 3px 10px; font-size: 12px; }
 .pz-ia-out { display: grid; gap: 8px; } .pz-iacol .pz-ia-res { max-height: none; }
 .pz-ia.apagado { background: var(--panel); color: #6d5bd0; box-shadow: inset 0 0 0 1px color-mix(in srgb, #6d5bd0 40%, var(--line)); }
 @media (max-width: 1100px) { .pz-caja.modo-guion .pz-area.con-guion, .pz-caja.modo-guion .pz-area.con-guion.sin-ia { grid-template-columns: minmax(0, 1fr); } .pz-caja.modo-guion .pz-area.con-guion .pz-docs, .pz-caja.modo-guion .pz-area.con-guion .pz-iacol { height: auto; max-height: none; } .pz-caja.modo-guion .pz-area.con-guion .pz-iacol { order: 3; } }
@@ -4801,56 +4813,78 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }
     window.__pzDocsMaterial = () => (mkAbierto && pzAct() ? material(20000) : null);
 
-    // ── IA column ──
-    let ultimo = null, previo = null, corriendo = false, res = null, libre = '';
-    const PIDE = [['Mejorar la redacción', 'Mejora la redacción del guion: más claro, natural y fácil de decir frente a cámara. Mantén la idea y la duración.'],
-      ['Otro enfoque', 'Reescribe el guion con un enfoque distinto (otro ángulo creativo, otra forma de contar la historia), manteniendo el mismo objetivo.'],
-      ['Más corto (30 s)', 'Acórtalo para que dure unos 30 segundos hablado, quedándote con lo más fuerte.'],
-      ['Más persuasivo', 'Hazlo más persuasivo y emocional, con un llamado a la acción claro al final (agendar visita por WhatsApp).'],
-      ['Gancho fuerte', 'Cambia el inicio por un gancho muy fuerte para los primeros 3 segundos y ajusta el resto para que fluya.'],
-      ['Separar en escenas', 'Organízalo en escenas con este formato exacto por cada una: una línea con el NOMBRE DE LA ESCENA (inicio-fin s, plano) por ejemplo "GANCHO (0-3 s, a cámara)", y debajo lo que se dice y lo que se ve.']];
-    const ANALIZA = 'Analiza el guion comparándolo con los documentos de referencia. Responde en texto simple (sin Markdown) con: 1) Qué está bien. 2) Qué falta o no coincide con los documentos (datos, precios, características, tono). 3) De 3 a 6 mejoras concretas y numeradas. No reescribas el guion todavía.';
-    const SYS = 'Eres guionista de videos cortos para redes sociales (Reels, TikTok, YouTube Shorts) de Beltrán Inmobiliaria, una inmobiliaria de Puyo, Pastaza, Ecuador. Escribes en español de Ecuador, cercano y profesional. Usa los documentos de referencia del usuario (datos de propiedades, ideas, ejemplos, imágenes) como fuente: respeta sus datos y no inventes precios ni características que no estén ahí. Salvo que te pidan un análisis, responde SOLO con el guion final listo para usar: sin explicaciones antes ni después, sin comillas, sin Markdown (nada de ** ni #). Si el guion original tiene partes como "GANCHO (0-3 s)", conserva ese formato.';
+    // ── IA column: chat. You write what you want; it changes the guion (with Deshacer), answers questions or creates images. ──
+    const chats = {}; let corriendo = false, libre = '';
+    const chatDe = () => (chats[pzId] = chats[pzId] || []);
+    const RAPIDOS = [['🔍 Analizar guion y documentos', 'Analiza mi guion comparándolo con los documentos de referencia: qué está bien, qué falta o no coincide (datos, precios, características, tono) y de 3 a 6 mejoras concretas. No lo cambies todavía.'],
+      ['Mejorar la redacción', 'Mejora la redacción del guion: más claro, natural y fácil de decir frente a cámara.'],
+      ['Otro enfoque', 'Reescribe el guion con otro enfoque creativo, con el mismo objetivo.'],
+      ['Más corto (30 s)', 'Acorta el guion para que dure unos 30 segundos hablado.'],
+      ['Gancho fuerte', 'Cambia el inicio por un gancho muy fuerte para los primeros 3 segundos.'],
+      ['Separar en escenas', 'Organiza el guion en escenas con el formato "NOMBRE (inicio-fin s, plano)" y debajo lo que se dice y lo que se ve.'],
+      ['🖼 Crear una imagen', 'Crea una imagen de portada para este video, vertical 9:16, con el estilo de Beltrán Inmobiliaria.']];
+    const SYS = ['Eres el asistente de guiones de Beltrán Inmobiliaria (inmobiliaria de Puyo, Pastaza, Ecuador) dentro de su app. Hablas en español de Ecuador, cercano y profesional, en texto simple sin Markdown (nada de ** ni #). Escribe guiones para videos cortos de redes sociales (Reels, TikTok, Shorts).',
+      'Usa los documentos de referencia del usuario como fuente: respeta sus datos y no inventes precios ni características que no estén ahí.',
+      'PUEDES CAMBIAR EL GUION: si el usuario pide escribirlo, mejorarlo, corregirlo, acortarlo, cambiar el enfoque o cualquier cambio, responde con una o dos frases de lo que hiciste y luego el guion COMPLETO nuevo entre estas marcas, cada una sola en su línea:', '<<<GUION', '(guion completo)', '>>>',
+      'La primera línea del guion es el título del video: consérvala igual salvo que pida cambiar el título. La app reemplaza el guion y el usuario puede deshacerlo.',
+      'PUEDES CREAR IMÁGENES: si pide una imagen, foto, portada o miniatura, responde con una frase y luego, cada una sola en su línea:', '<<<IMAGEN', '(descripción detallada de la imagen en español: escena, estilo, luz, colores, formato vertical u horizontal; sin texto escrito dentro de la imagen salvo que lo pida)', '>>>',
+      'Para preguntas, opiniones o análisis responde normal y breve, sin marcas.'].join('\n');
+    const limpiar = (r) => String(r || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '');
+    const bloque = (txt, n) => { const m = new RegExp('<<<' + n + '\\s*\\n?([\\s\\S]*?)(?:\\n?>>>|$)').exec(txt); return m ? m[1].replace(/^```\w*\n?|```$/g, '').trim() : ''; };
+    const sinBloques = (txt) => txt.replace(/<<<(GUION|IMAGEN)[\s\S]*?(>>>|$)/g, '').replace(/\n{3,}/g, '\n\n').trim();
     const ponerValor = (v) => { t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); };
-    function poner(v) { previo = t.value; ponerValor(v); pintarIA(); setMsg('Listo: la IA cambió tu guion. Puedes deshacerlo.'); }
     function pintarIA() {
-      if (!col3) return; col3.innerHTML = '';
-      const cab = mk('div', 'pz-dcab'); cab.append(mk('h4', '', '✨ IA')); col3.append(cab);
-      if (!(window.__iaLista && window.__iaLista())) { col3.append(mk('p', 'pz-ia-nota', 'Primero conecta tu IA: toca el botón «Asistente» abajo a la derecha y elige Conectar IA.')); return; }
-      const nd = docsDe().length; col3.append(mk('p', 'pz-ia-nota', nd ? `Usa tu guion y ${nd} documento${nd > 1 ? 's' : ''} de referencia.` : 'Usa tu guion. Sube documentos a la izquierda para que los tome en cuenta.'));
-      const ana = b('🔍 Analizar guion y documentos', () => pedir(ANALIZA, true), 'pz-ana'); col3.append(ana);
-      const ch = mk('div', 'chips'); PIDE.forEach(([n, q]) => ch.append(b(n, () => pedir(q)))); col3.append(ch);
-      const f = mk('form', 'pz-iaf'); const ta = mk('textarea'); ta.rows = 2; ta.placeholder = 'O dime qué cambiar… (ej.: enfócalo en familias jóvenes, usa los datos del PDF)'; ta.maxLength = 600; ta.value = libre;
-      ta.addEventListener('input', () => { libre = ta.value; }); ta.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
-      const env = mk('button', 'btn', 'Enviar'); env.type = 'submit'; f.append(ta, env);
-      f.addEventListener('submit', (e) => { e.preventDefault(); const q = ta.value.trim(); if (q) { libre = ''; pedir(q); } }); col3.append(f);
-      const out = mk('div', 'pz-ia-out');
-      if (res && res.estado === 'carga') out.append(mk('div', 'pz-ia-res carga', res.analisis ? 'Analizando…' : 'Escribiendo…'));
-      if (res && res.estado === 'error') out.append(mk('p', 'pz-ia-nota aviso', res.texto));
-      if (res && res.estado === 'ok') {
-        if (res.nota) out.append(mk('p', 'pz-ia-nota aviso', res.nota));
-        out.append(mk('div', 'pz-ia-res', res.texto)); const acc = mk('div', 'pz-ia-acc');
-        if (res.analisis) acc.append(b('Aplicar estas mejoras', () => pedir('Reescribe el guion aplicando estas mejoras:\n' + res.texto), 'btn'));
-        else acc.append(b('Otra versión', () => ultimo && pedir(ultimo.q, ultimo.a)), b('Agregar debajo', () => poner(t.value.trim() ? t.value.replace(/\s*$/, '') + '\n\n' + res.texto : res.texto)), b('Reemplazar mi guion', () => poner(res.texto), 'btn'));
-        out.append(acc);
+      if (!col3) return; col3.innerHTML = ''; const conectado = !!(window.__iaLista && window.__iaLista());
+      const cab = mk('div', 'pz-dcab'); cab.append(mk('h4', '', '✨ IA')); if (chatDe().length) { const nv = b('Nuevo chat', () => { if (corriendo) return; chats[pzId] = []; pintarIA(); }, 'ghost pz-inuevo'); cab.append(nv); } col3.append(cab);
+      const lista = mk('div', 'pz-chat');
+      if (!conectado) { const n = mk('div', 'pz-cvacio'); n.append(mk('p', 'pz-ia-nota', 'Conecta tu IA para escribirle aquí.')); n.append(b('Conectar IA', () => $('ia-btn').click(), 'btn')); lista.append(n); }
+      else if (!chatDe().length) {
+        const nd = docsDe().length; lista.append(mk('p', 'pz-ia-nota', 'Escríbeme qué quieres: cambio tu guion' + (nd ? `, uso tus ${nd} documento${nd > 1 ? 's' : ''}` : '') + ' o creo imágenes.'));
+        const ch = mk('div', 'chips'); RAPIDOS.forEach(([n, q]) => ch.append(b(n, () => enviar(q)))); lista.append(ch);
       }
-      if (previo != null) { const d = mk('p', 'pz-ia-nota'); d.append('¿No te gustó el cambio? '); const u = b('Deshacer', () => { const v = previo; previo = null; ponerValor(v); pintarIA(); setMsg('Se recuperó tu guion anterior.'); }); u.style.padding = '2px 10px'; d.append(u); out.append(d); }
-      col3.append(out);
+      chatDe().forEach((m) => {
+        const bu = mk('div', 'pz-msg ' + m.de); if (m.texto) bu.append(mk('div', 'pz-mtxt', m.texto));
+        if (m.carga) bu.append(mk('div', 'pz-mtxt carga', m.carga));
+        if (m.error) bu.append(mk('div', 'pz-mtxt err', m.error));
+        if (m.guion) { const h = mk('div', 'ia-hecho'); h.append(m.deshecho ? 'Cambio deshecho' : '✓ Se cambió el guion'); h.append(b(m.deshecho ? 'Volver a aplicar' : 'Deshacer', () => { if (m.deshecho) { m.antes = t.value; ponerValor(m.guion); m.deshecho = false; } else { ponerValor(m.antes); m.deshecho = true; } pintarIA(); })); bu.append(h); }
+        if (m.img) { const im = mk('img', 'pz-mimg'); im.src = `data:${m.img.mime};base64,${m.img.b64}`; im.alt = 'Imagen creada por la IA'; bu.append(im); const acc = mk('div', 'pz-ia-acc');
+          acc.append(b(m.guardada ? '✓ En Documentos' : 'Guardar en Documentos', () => { if (m.guardada) return; m.guardada = true; const bin = atob(m.img.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); agregar([new File([u8], `Imagen IA ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }).replace(':', '-')}.${m.img.mime.includes('jpeg') ? 'jpg' : 'png'}`, { type: m.img.mime })]); pintarIA(); }));
+          acc.append(b('Descargar', () => { const a = document.createElement('a'); a.href = im.src; a.download = 'imagen-ia.' + (m.img.mime.includes('jpeg') ? 'jpg' : 'png'); a.click(); })); bu.append(acc); }
+        lista.append(bu);
+      });
+      col3.append(lista);
+      const f = mk('form', 'pz-iaf'); const ta = mk('textarea'); ta.rows = 2; ta.placeholder = 'Escribe a la IA… (ej.: hazlo más emocional, usa los datos del PDF, crea una portada)'; ta.maxLength = 2000; ta.value = libre;
+      ta.addEventListener('input', () => { libre = ta.value; }); ta.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } });
+      const env = mk('button', 'btn', corriendo ? '…' : 'Enviar'); env.type = 'submit'; env.disabled = corriendo; f.append(ta, env);
+      f.addEventListener('submit', (e) => { e.preventDefault(); const q = ta.value.trim(); if (!q || corriendo) return; libre = ''; enviar(q); }); col3.append(f);
+      requestAnimationFrame(() => { lista.scrollTop = lista.scrollHeight; });
+      return ta;
     }
-    async function pedir(q, analisis) {
-      if (corriendo) return; const g = t.value.trim(); const nom = (pzAct() || {}).nombre || '';
+    async function enviar(q) {
+      if (corriendo) return;
+      if (!(window.__iaLista && window.__iaLista())) { $('ia-btn').click(); return; }
+      const ch = chatDe(), id = pzId; ch.push({ de: 'yo', texto: q }); const r = { de: 'ia', carga: 'Pensando…' }; ch.push(r); corriendo = true; pintarIA();
+      const g = t.value.trim(), nom = (pzAct() || {}).nombre || '';
       const m = material(window.__iaLigero && window.__iaLigero() ? 24000 : 40000);
-      let msg = `Instrucción: ${q}\n\nTítulo del video: ${nom || 'Video para redes'}\n\n` + (g ? `Guion actual:\n${g}` : 'Aún no hay guion escrito: escribe uno nuevo.');
-      if (m.txt) msg += `\n\n=== DOCUMENTOS DE REFERENCIA ===\n${m.txt}`; else if (analisis) msg += '\n\n(No hay documentos de referencia: analiza solo el guion.)';
-      ultimo = { q, a: analisis }; corriendo = true; res = { estado: 'carga', analisis }; pintarIA();
-      const limpiar = (r) => String(r || '').replace(/^```\w*\n?|```$/g, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '').trim();
+      const hist = ch.slice(0, -2).slice(-8).map((x) => (x.de === 'yo' ? 'Usuario: ' : 'IA: ') + String(x.texto || x.error || '').slice(0, 1500)).join('\n');
+      let msg = `Título del video: ${nom || 'Video para redes'}\n\nGuion actual:\n${g || '(vacío)'}`;
+      if (m.txt) msg += `\n\n=== DOCUMENTOS DE REFERENCIA ===\n${m.txt}`;
+      if (hist) msg += `\n\n=== CONVERSACIÓN ANTERIOR ===\n${hist}`;
+      msg += `\n\n=== PEDIDO DEL USUARIO ===\n${q}`;
       try {
-        let r, nota = '';
-        try { r = await window.__iaTexto(SYS, msg, m.imgs, 8000); }
-        catch (e1) { if (!m.imgs.length) throw e1; r = await window.__iaTexto(SYS, msg.replace(/\(imagen adjunta n\.º \d+\)/g, '(imagen no enviada)'), [], 8000); nota = 'Tu IA no puede ver imágenes: se usaron solo los textos y tus notas.'; }
-        r = limpiar(r); if (!r) throw new Error('La IA no devolvió texto. Prueba otra vez.'); res = { estado: 'ok', texto: r, analisis, nota };
-      } catch (e) { res = { estado: 'error', texto: (e && e.message) || 'No se pudo hablar con la IA.' }; }
-      corriendo = false; pintarIA();
+        let resp;
+        try { resp = await window.__iaTexto(SYS, msg, m.imgs, 8000); }
+        catch (e1) { if (!m.imgs.length) throw e1; resp = await window.__iaTexto(SYS, msg.replace(/\(imagen adjunta n\.º \d+\)/g, '(imagen no enviada)'), [], 8000); }
+        resp = limpiar(resp); delete r.carga;
+        const ng = bloque(resp, 'GUION'), pi = bloque(resp, 'IMAGEN');
+        r.texto = sinBloques(resp) || (ng ? 'Listo, cambié el guion.' : pi ? 'Creando la imagen…' : '');
+        if (ng && pzId === id) { let nuevo = ng; const tit = (t.value.split('\n')[0] || '').trim(); if (tit && (nuevo.split('\n')[0] || '').trim() !== tit && !/t[íi]tulo/i.test(q)) nuevo = tit + '\n' + nuevo; r.antes = t.value; r.guion = nuevo; ponerValor(nuevo); }
+        if (pi) { r.carga = 'Creando la imagen…'; pintarIA();
+          try { r.img = await window.__iaImagen(pi); } catch (e2) { r.error = (e2 && e2.message) || 'No se pudo crear la imagen.'; }
+          delete r.carga; }
+        if (!r.texto && !r.img && !r.error) r.error = 'La IA no devolvió texto. Prueba otra vez.';
+      } catch (e) { delete r.carga; r.error = (e && e.message) || 'No se pudo hablar con la IA.'; }
+      corriendo = false; if (pzId === id) { const ta = pintarIA(); if (ta) ta.focus(); }
     }
     // ✨ IA button shows/hides the right column
     const leerIA = () => { try { return localStorage.getItem('libro-pz-ia') !== '0'; } catch (e) { return true; } };
@@ -4859,7 +4893,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     aplicarVis();
     [dz, col3].forEach((x) => x.addEventListener('keydown', (e) => e.stopPropagation()));
     let ultPz = null;
-    window.__pzDocsPintar = () => { if (pzId !== ultPz) { ultPz = pzId; res = null; previo = null; avisoD = ''; borrarId = ''; } const foco = document.activeElement; if (!(foco && dz.contains(foco) && foco.tagName === 'INPUT')) pintarDocs(); if (!corriendo && !(foco && col3.contains(foco))) pintarIA(); };
+    window.__pzDocsPintar = () => { if (pzId !== ultPz) { ultPz = pzId; avisoD = ''; borrarId = ''; libre = ''; } const foco = document.activeElement; if (!(foco && dz.contains(foco) && foco.tagName === 'INPUT')) pintarDocs(); if (!corriendo && !(foco && col3.contains(foco))) pintarIA(); };
     window.__pzDocsPintar();
   }
   // ── Guion con formato (negrita, cursiva, subrayado, colores). La primera línea es el título del video. El textarea oculto guarda el texto plano. ──
@@ -8664,7 +8698,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         if (!k) { est.textContent = 'Pega tu clave de API.'; key.focus(); return; }
         iaCfg.prov = sel.value; iaCfg.claves[sel.value] = k; iaCfg.modelos[sel.value] = mod.value.trim() || IA_PROV[sel.value].modelo;
         if (!guardarCfg(iaCfg)) est.textContent = 'Este navegador no permite guardar la clave; funcionará hasta que cierres la página.';
-        pintarSub(); iaVista = 'chat'; pintar(); txt.focus();
+        pintarSub(); iaVista = 'chat'; pintar(); txt.focus(); if (window.__pzDocsPintar) window.__pzDocsPintar();
       });
       f.append(t, lp, lk, lm, ayuda, acts, est);
       cuerpo.replaceChildren(f);
@@ -8847,14 +8881,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     window.__iaImagen = async (prompt, img) => {
       const kg = iaCfg.claves.gemini, ko = iaCfg.claves.openai;
       const prefer = iaCfg.prov === 'openai' && ko ? 'openai' : kg ? 'gemini' : ko ? 'openai' : '';
-      if (!prefer) throw new Error('Para editar fotos con IA necesitas una clave de Gemini (gratis en Google AI Studio) u OpenAI. Agrégala en Asistente → Conectar IA; tu IA actual (' + (IA_PROV[iaCfg.prov] ? IA_PROV[iaCfg.prov].corto : 'ninguna') + ') no edita imágenes.');
+      if (!prefer) throw new Error('Para crear o editar imágenes con IA necesitas una clave de Gemini (gratis en Google AI Studio) u OpenAI. Agrégala en Asistente → Conectar IA; tu IA actual (' + (IA_PROV[iaCfg.prov] ? IA_PROV[iaCfg.prov].corto : 'ninguna') + ') no edita imágenes.');
       if (prefer === 'gemini') {
         let ult = null;
         for (const mo of ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-2.0-flash-preview-image-generation']) {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mo}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kg },
-            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inlineData: { mimeType: img.mime, data: img.b64 } }, { text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } }) });
+            body: JSON.stringify({ contents: [{ role: 'user', parts: img ? [{ inlineData: { mimeType: img.mime, data: img.b64 } }, { text: prompt }] : [{ text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } }) });
           if (res.status === 404) { ult = res; continue; }
-          if (!res.ok) { let det = ''; try { det = ((await res.json()).error || {}).message || ''; } catch (e) {} throw new Error(res.status === 429 ? 'Gemini dice que llegaste al límite de edición de imágenes por ahora (el plan gratuito tiene un cupo pequeño). Prueba más tarde.' : 'Gemini no pudo editar la foto: ' + (det || res.status)); }
+          if (!res.ok) { let det = ''; try { det = ((await res.json()).error || {}).message || ''; } catch (e) {} throw new Error(res.status === 429 ? 'Gemini dice que llegaste al límite de edición de imágenes por ahora (el plan gratuito tiene un cupo pequeño). Prueba más tarde.' : 'Gemini no pudo crear la imagen: ' + (det || res.status)); }
           const d = await res.json(), parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
           const p = parts.find((x) => (x.inlineData || x.inline_data) && (x.inlineData || x.inline_data).data);
           if (!p) throw new Error('Gemini no devolvió una imagen. Prueba describiendo el cambio de otra forma.');
@@ -8862,6 +8896,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         }
         throw new Error('Tu clave de Gemini no tiene acceso al modelo de imágenes.' + (ult ? '' : ''));
       }
+      if (!img) { const res = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', headers: { authorization: 'Bearer ' + ko, 'content-type': 'application/json' }, body: JSON.stringify({ model: 'gpt-image-1', prompt, size: /vertical|9:16/i.test(prompt) ? '1024x1536' : /horizontal|16:9/i.test(prompt) ? '1536x1024' : '1024x1024' }) });
+        if (!res.ok) { let det = ''; try { det = ((await res.json()).error || {}).message || ''; } catch (e) {} throw new Error('OpenAI no pudo crear la imagen: ' + (det || res.status)); }
+        const d = await res.json(); const b = d.data && d.data[0] && d.data[0].b64_json; if (!b) throw new Error('OpenAI no devolvió una imagen.'); return { mime: 'image/png', b64: b }; }
       const bin = atob(img.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       const fd = new FormData(); fd.append('model', 'gpt-image-1'); fd.append('prompt', prompt); fd.append('image', new Blob([u8], { type: img.mime }), 'foto.png');
       const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { authorization: 'Bearer ' + ko }, body: fd });
