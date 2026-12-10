@@ -163,7 +163,7 @@ const CSS = `
 .ed-filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ed-lienzo { position: relative; display: flex; overflow: auto; padding: 0; background: color-mix(in srgb, var(--fg) 7%, var(--bg)); min-height: 0; }
 .ed-hoja { position: relative; flex: none; line-height: 0; } .ed-hoja .canvas-container { z-index: 1; }
-.ed-grid { position: absolute; z-index: 2; pointer-events: none; } .ed-grid svg { display: block; width: 100%; height: 100%; } .ed-grid-b.on { background: var(--accent-soft, #e8eefc); color: var(--accent, #1f6b57); }
+.ed-grid { position: absolute; z-index: 2; pointer-events: none; } .ed-grid svg { display: block; width: 100%; height: 100%; } .ed-grid-pt { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.45), 0 1px 4px rgba(0,0,0,.35); } .ed-grid-b.on { background: var(--accent-soft, #e8eefc); color: var(--accent, #1f6b57); }
 .ed-gop { display: grid; gap: 4px; } .ed-gop button { text-align: left; justify-content: flex-start; } .ed-gop button.on { font-weight: 700; }
 .ed-pag { position: absolute; z-index: 0; background: #fff; box-shadow: 0 10px 34px rgba(0,0,0,.2); pointer-events: none; }
 .ed-ayuda { position: absolute; left: 50%; bottom: 16px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 8px 8px 8px 14px; border-radius: 12px; background: #161c35; color: #fff; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
@@ -440,8 +440,7 @@ function pintarBase(ctx, raiz) {
     let out = '';
     xs.forEach((x) => { out += l(x, 0, x, H, 'rgba(0,0,0,.35)', 2.2) + l(x, 0, x, H, 'rgba(255,255,255,.85)', 1); });
     ys.forEach((y) => { out += l(0, y, W, y, 'rgba(0,0,0,.35)', 2.2) + l(0, y, W, y, 'rgba(255,255,255,.85)', 1); });
-    out += l(W / 2, 0, W / 2, H, '#e5484d', 1.2, '6 5') + l(0, H / 2, W, H / 2, '#e5484d', 1.2, '6 5');
-    g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+    g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${out}</svg><span class="ed-grid-pt"></span>`;
   }
   $('#ed-grid-b').addEventListener('click', (e) => pop(e.currentTarget, (p) => {
     p.appendChild(el('b', 'ed-pop-t', 'Cuadrícula para guiarte'));

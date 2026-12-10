@@ -9089,7 +9089,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (edCargado || document.body.dataset.vista !== 'foto' || !yoUid) return; edCargado = true;
       const sec = document.getElementById('sec-foto');
       if (invitado) { sec.innerHTML = '<p class="sub">Solo el dueño de la cuenta puede usar Edición de fotografías.</p>'; return; }
-      import('./editor.js?v=16').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
+      import('./editor.js?v=17').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
     };
     new MutationObserver(abrirEd).observe(document.body, { attributes: true, attributeFilter: ['data-vista', 'class'] });
     setTimeout(abrirEd, 0); const tEd = setInterval(() => { if (edCargado) clearInterval(tEd); else abrirEd(); }, 1500);
