@@ -37,6 +37,7 @@ const ICONOS = {
 };
 const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
 const ICO = {
+  grilla: 'M4 4h16v16H4zM9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16',
   ia: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9zM5.5 15.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z',
   plantillas: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', fotos: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
   texto: 'M5 6V4.5h14V6M12 4.5v15M9 19.5h6', elementos: 'M7 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM14 3h7v7h-7zM7 13l4.5 8h-9zM17.5 13.5v7M14 17h7',
@@ -162,6 +163,8 @@ const CSS = `
 .ed-filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .ed-lienzo { position: relative; display: flex; overflow: auto; padding: 0; background: color-mix(in srgb, var(--fg) 7%, var(--bg)); min-height: 0; }
 .ed-hoja { position: relative; flex: none; line-height: 0; } .ed-hoja .canvas-container { z-index: 1; }
+.ed-grid { position: absolute; z-index: 2; pointer-events: none; } .ed-grid svg { display: block; width: 100%; height: 100%; } .ed-grid-b.on { background: var(--accent-soft, #e8eefc); color: var(--accent, #1f6b57); }
+.ed-gop { display: grid; gap: 4px; } .ed-gop button { text-align: left; justify-content: flex-start; } .ed-gop button.on { font-weight: 700; }
 .ed-pag { position: absolute; z-index: 0; background: #fff; box-shadow: 0 10px 34px rgba(0,0,0,.2); pointer-events: none; }
 .ed-ayuda { position: absolute; left: 50%; bottom: 16px; z-index: 5; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 8px 8px 8px 14px; border-radius: 12px; background: #161c35; color: #fff; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
 .ed-ayuda[hidden] { display: none; } .ed-ayuda .ed-b:not(.ed-prim) { background: rgba(255,255,255,.12); border-color: transparent; color: #fff; }
@@ -262,7 +265,7 @@ function pintarBase(ctx, raiz) {
         <span class="ed-est" id="ed-est"></span><span class="ed-esp"></span>
         <button type="button" class="ed-b ed-ic" id="ed-undo" title="Deshacer (⌘Z)" aria-label="Deshacer">${svg(ICO.deshacer)}</button>
         <button type="button" class="ed-b ed-ic" id="ed-redo" title="Rehacer (⌘⇧Z)" aria-label="Rehacer">${svg(ICO.rehacer)}</button>
-        <div class="ed-zoom"><button type="button" class="ed-b ed-ic" id="ed-zm" aria-label="Alejar">${svg(ICO.menos)}</button><button type="button" class="ed-b ed-zv" id="ed-zv" title="Ajustar a la pantalla">100%</button><button type="button" class="ed-b ed-ic" id="ed-zp" aria-label="Acercar">${svg(ICO.mas)}</button></div>
+        <div class="ed-zoom"><button type="button" class="ed-b ed-ic" id="ed-zm" aria-label="Alejar">${svg(ICO.menos)}</button><button type="button" class="ed-b ed-zv" id="ed-zv" title="Ajustar a la pantalla">100%</button><button type="button" class="ed-b ed-ic" id="ed-zp" aria-label="Acercar">${svg(ICO.mas)}</button></div><button type="button" class="ed-b ed-grid-b" id="ed-grid-b" title="Cuadrícula para guiarte (no sale en la descarga)">${svg(ICO.grilla)}Cuadrícula</button>
         <button type="button" class="ed-b" id="ed-reemp" title="Reemplazar la foto original en la propiedad">${svg(ICO.reemp)}<span>Reemplazar en la propiedad</span></button>
         <button type="button" class="ed-b ed-prim" id="ed-desc">${svg(ICO.descargar)}<span>Descargar</span></button>
       </div>
@@ -270,7 +273,7 @@ function pintarBase(ctx, raiz) {
       <div class="ed-cuerpo">
         <nav class="ed-rail" id="ed-rail"></nav>
         <div class="ed-panel" id="ed-panel" hidden><div class="ed-panel-cab"><b id="ed-panel-tit"></b><button type="button" class="ed-b ed-ic" id="ed-panel-x" aria-label="Cerrar panel">${svg(ICO.cerrar)}</button></div><div class="ed-pc" id="ed-pc"></div></div>
-        <div class="ed-lienzo" id="ed-lienzo"><div class="ed-hoja" id="ed-hoja"><div class="ed-pag" id="ed-pag"></div><canvas id="ed-cv"></canvas></div><div class="ed-ayuda" id="ed-ayuda" hidden></div><div class="ed-soltar">Suelta aquí tus fotos</div></div>
+        <div class="ed-lienzo" id="ed-lienzo"><div class="ed-hoja" id="ed-hoja"><div class="ed-pag" id="ed-pag"></div><canvas id="ed-cv"></canvas><div class="ed-grid" id="ed-grid" hidden></div></div><div class="ed-ayuda" id="ed-ayuda" hidden></div><div class="ed-soltar">Suelta aquí tus fotos</div></div>
       </div>
       <input type="file" id="ed-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
     </div></div>`;
@@ -421,8 +424,31 @@ function pintarBase(ctx, raiz) {
     cv.setDimensions({ width: cw, height: ch }); cv.setViewportTransform([z, 0, 0, z, ox, oy]);
     const pg = $('#ed-pag'); Object.assign(pg.style, { left: ox + 'px', top: oy + 'px', width: Math.round(W * z) + 'px', height: Math.round(H * z) + 'px' });
     if (!zAuto) { lz.scrollLeft = (cw - lz.clientWidth) / 2; lz.scrollTop = (ch - lz.clientHeight) / 2; }
-    $('#ed-zv').textContent = Math.round(z * 100) + '%'; cv.requestRenderAll();
+    $('#ed-zv').textContent = Math.round(z * 100) + '%'; cv.requestRenderAll(); pintarGrilla();
   }
+  // ── Guide grid over the page: on screen only, never exported ──
+  let grilla = ''; try { grilla = localStorage.getItem('libro-ed-grid') || ''; } catch (e) {}
+  const GRILLAS = [['', 'Sin cuadrícula'], ['tercios', 'Tercios (regla de 3)'], ['cuad', 'Cuadrícula'], ['fina', 'Cuadrícula fina'], ['centro', 'Solo el centro']];
+  function pintarGrilla() {
+    const g = $('#ed-grid'), pg = $('#ed-pag'), bt = $('#ed-grid-b'); if (!g || !pg) return;
+    if (bt) bt.classList.toggle('on', !!grilla); g.hidden = !grilla; if (!grilla) return;
+    Object.assign(g.style, { left: pg.style.left, top: pg.style.top, width: pg.style.width, height: pg.style.height });
+    const xs = [], ys = [];
+    if (grilla === 'tercios') { xs.push(W / 3, W * 2 / 3); ys.push(H / 3, H * 2 / 3); }
+    if (grilla === 'cuad' || grilla === 'fina') { const paso = Math.min(W, H) / (grilla === 'fina' ? 16 : 8); for (let x = W / 2 % paso; x < W; x += paso) if (x > 0.5) xs.push(x); for (let y = H / 2 % paso; y < H; y += paso) if (y > 0.5) ys.push(y); }
+    const l = (x1, y1, x2, y2, c, w, d) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ''} vector-effect="non-scaling-stroke"/>`;
+    let out = '';
+    xs.forEach((x) => { out += l(x, 0, x, H, 'rgba(0,0,0,.35)', 2.2) + l(x, 0, x, H, 'rgba(255,255,255,.85)', 1); });
+    ys.forEach((y) => { out += l(0, y, W, y, 'rgba(0,0,0,.35)', 2.2) + l(0, y, W, y, 'rgba(255,255,255,.85)', 1); });
+    out += l(W / 2, 0, W / 2, H, '#e5484d', 1.2, '6 5') + l(0, H / 2, W, H / 2, '#e5484d', 1.2, '6 5');
+    g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+  }
+  $('#ed-grid-b').addEventListener('click', (e) => pop(e.currentTarget, (p) => {
+    p.appendChild(el('b', 'ed-pop-t', 'Cuadrícula para guiarte'));
+    const box = el('div', 'ed-gop');
+    GRILLAS.forEach(([k, n]) => { const b = boton('ed-b' + (grilla === k ? ' on' : ''), (grilla === k ? '✓ ' : '') + n, () => { grilla = k; try { localStorage.setItem('libro-ed-grid', k); } catch (er) {} pintarGrilla(); [...box.children].forEach((x, i) => { const on = GRILLAS[i][0] === k; x.classList.toggle('on', on); x.textContent = (on ? '✓ ' : '') + GRILLAS[i][1]; }); }); box.appendChild(b); });
+    p.append(box, el('small', 'ed-pop-t', 'Solo se ve aquí: no sale en la foto descargada.'));
+  }));
   $('#ed-zp').addEventListener('click', () => ajustarZoom(z * 1.25));
   $('#ed-zm').addEventListener('click', () => ajustarZoom(z / 1.25));
   $('#ed-zv').addEventListener('click', () => ajustarZoom());
