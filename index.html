@@ -4745,7 +4745,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const cab = mk('div', 'pz-dcab'); cab.append(mk('h4', '', 'Documentos'), mk('small', '', `${docsDe().length}/${MAX_DOCS}`)); dz.append(cab);
       const inp = mk('input'); inp.type = 'file'; inp.multiple = true; inp.hidden = true; inp.id = 'pz-docs-file'; inp.accept = '.pdf,.docx,.txt,.md,.csv,image/*,video/*,audio/*';
       inp.addEventListener('change', () => { const fs = [...inp.files]; inp.value = ''; agregar(fs); });
-      const sub = b('＋ Subir archivos', () => inp.click(), 'pz-dsub'); dz.append(inp, sub);
+      const sub = b('＋ Subir archivos', () => inp.click(), 'pz-dsub'); sub.title = 'También puedes arrastrarlos aquí o pegarlos con ⌘V'; dz.append(inp, sub);
       const lista = mk('div', 'pz-dlista');
       docsDe().forEach((d) => {
         const it = mk('div', 'pz-doc'); const fila = mk('div', 'pz-dfila');
@@ -4759,14 +4759,29 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         lista.append(it);
       });
       if (subiendo) lista.append(mk('div', 'pz-doc carga', `Subiendo y leyendo ${subiendo} archivo${subiendo > 1 ? 's' : ''}…`));
-      if (!docsDe().length && !subiendo) lista.append(mk('p', 'pz-dvacio', 'Arrastra aquí PDF, Word, textos, fotos o videos de referencia (ideas, datos de la propiedad, guiones que te gustan…).'));
       dz.append(lista);
       if (avisoD) dz.append(mk('p', 'pz-ia-nota aviso', avisoD));
-      dz.append(mk('p', 'pz-ia-nota', 'La IA lee PDF, Word y textos; ve las imágenes; de los videos y audios solo lee la descripción que escribas.'));
     }
-    dz.addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); dz.classList.add('sobre'); } });
-    dz.addEventListener('dragleave', (e) => { if (!dz.contains(e.relatedTarget)) dz.classList.remove('sobre'); });
-    dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('sobre'); const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])]; if (fs.length) agregar(fs); });
+    const conArch = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    const enGuiones = () => mkAbierto && document.body.dataset.vista === 'mkt' && area.classList.contains('con-guion') && !$('pz-caja').hidden;
+    let hondo = 0;
+    area.addEventListener('dragenter', (e) => { if (!conArch(e) || !enGuiones()) return; hondo++; dz.classList.add('sobre'); });
+    area.addEventListener('dragover', (e) => { if (!conArch(e) || !enGuiones()) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; dz.classList.add('sobre'); });
+    area.addEventListener('dragleave', (e) => { if (!conArch(e)) return; hondo = Math.max(0, hondo - 1); if (!hondo) dz.classList.remove('sobre'); });
+    area.addEventListener('drop', (e) => { if (!conArch(e) || !enGuiones()) return; e.preventDefault(); e.stopPropagation(); hondo = 0; dz.classList.remove('sobre'); const fs = [...e.dataTransfer.files]; if (fs.length) agregar(fs); }, true);
+    window.__pzDocsAgregar = (fs) => agregar(fs);
+    dz.tabIndex = 0;
+    let nPeg = 0;
+    document.addEventListener('paste', (e) => {
+      if (!enGuiones() || !e.clipboardData) return;
+      const fs = [...e.clipboardData.files]; const a = document.activeElement;
+      const enDocs = dz.contains(a) || dz.matches(':hover');
+      if (fs.length && (enDocs || !(a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))) || a === $('pz-guion-rt'))) { e.preventDefault(); e.stopPropagation(); agregar(fs.map((f) => (f.name && f.name !== 'image.png') ? f : new File([f], `Imagen pegada ${new Date().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`, { type: f.type }))); return; }
+      if (enDocs && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) { const tx = (e.clipboardData.getData('text/plain') || '').trim(); if (!tx) return; e.preventDefault();
+        if (docsDe().length + subiendo >= MAX_DOCS) { avisoD = `Máximo ${MAX_DOCS} documentos por guion.`; pintarDocs(); return; }
+        nPeg++; const d = { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nombre: (tx.split('\n')[0].slice(0, 40) || 'Texto pegado') + (tx.length > 40 ? '…' : ''), tipo: 'txt', tam: tx.length, nota: '', texto: tx.slice(0, 15000), creado: new Date().toISOString() };
+        guardarDocs(docsDe().concat(d)); }
+    }, true);
     // Material for the AI: texts + image thumbnails of the reference documents
     function material(tope) {
       let txt = '', usados = 0; const imgs = [];
