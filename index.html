@@ -8631,6 +8631,32 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [...imgs.map((f) => ({ inlineData: { mimeType: f.mime, data: f.b64 } })), { text: texto }] }] }) });
       if (!res.ok) throw await errorDe(res); const d = await res.json(); return ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).filter((x) => x.text && !x.thought).map((x) => x.text).join('');
     };
+    // Photo editing with an image model: Gemini (free key from AI Studio) or OpenAI gpt-image-1. Uses whichever of those keys the user saved.
+    window.__iaImagen = async (prompt, img) => {
+      const kg = iaCfg.claves.gemini, ko = iaCfg.claves.openai;
+      const prefer = iaCfg.prov === 'openai' && ko ? 'openai' : kg ? 'gemini' : ko ? 'openai' : '';
+      if (!prefer) throw new Error('Para editar fotos con IA necesitas una clave de Gemini (gratis en Google AI Studio) u OpenAI. Agrégala en Asistente → Conectar IA; tu IA actual (' + (IA_PROV[iaCfg.prov] ? IA_PROV[iaCfg.prov].corto : 'ninguna') + ') no edita imágenes.');
+      if (prefer === 'gemini') {
+        let ult = null;
+        for (const mo of ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-2.0-flash-preview-image-generation']) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mo}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kg },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ inlineData: { mimeType: img.mime, data: img.b64 } }, { text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } }) });
+          if (res.status === 404) { ult = res; continue; }
+          if (!res.ok) { let det = ''; try { det = ((await res.json()).error || {}).message || ''; } catch (e) {} throw new Error(res.status === 429 ? 'Gemini dice que llegaste al límite de edición de imágenes por ahora (el plan gratuito tiene un cupo pequeño). Prueba más tarde.' : 'Gemini no pudo editar la foto: ' + (det || res.status)); }
+          const d = await res.json(), parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+          const p = parts.find((x) => (x.inlineData || x.inline_data) && (x.inlineData || x.inline_data).data);
+          if (!p) throw new Error('Gemini no devolvió una imagen. Prueba describiendo el cambio de otra forma.');
+          const q = p.inlineData || p.inline_data; return { mime: q.mimeType || q.mime_type || 'image/png', b64: q.data };
+        }
+        throw new Error('Tu clave de Gemini no tiene acceso al modelo de imágenes.' + (ult ? '' : ''));
+      }
+      const bin = atob(img.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const fd = new FormData(); fd.append('model', 'gpt-image-1'); fd.append('prompt', prompt); fd.append('image', new Blob([u8], { type: img.mime }), 'foto.png');
+      const res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { authorization: 'Bearer ' + ko }, body: fd });
+      if (!res.ok) { let det = ''; try { det = ((await res.json()).error || {}).message || ''; } catch (e) {} throw new Error('OpenAI no pudo editar la foto: ' + (det || res.status)); }
+      const d = await res.json(); const b = d.data && d.data[0] && d.data[0].b64_json; if (!b) throw new Error('OpenAI no devolvió una imagen.');
+      return { mime: 'image/png', b64: b };
+    };
     async function errorDe(res) {
       let det = ''; try { const j = await res.json(); det = (j.error && (j.error.message || j.error.type)) || ''; } catch (e) {}
       const s = res.status;
@@ -8779,12 +8805,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       reemplazarFotos: async (id, cambios) => { const x = lugares.find((l) => l.id === id), fotos = ((x && x.fotos) || []).slice(); cambios.forEach((c) => { const i = fotos.findIndex((q) => q && q.url === c.vieja); if (i >= 0) fotos[i] = { ...fotos[i], url: c.f.url, ruta: c.f.ruta }; }); await col('lugares').doc(id).update({ fotos }); },
       msg: (t, err) => setMsg(t, err),
       aviso: (t) => avisoDeshacer(t),
+      iaImagen: (q, img) => window.__iaImagen(q, img),
     };
     const abrirEd = () => {
       if (edCargado || document.body.dataset.vista !== 'foto' || !yoUid) return; edCargado = true;
       const sec = document.getElementById('sec-foto');
       if (invitado) { sec.innerHTML = '<p class="sub">Solo el dueño de la cuenta puede usar Edición de fotografías.</p>'; return; }
-      import('./editor.js?v=14').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
+      import('./editor.js?v=15').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
     };
     new MutationObserver(abrirEd).observe(document.body, { attributes: true, attributeFilter: ['data-vista', 'class'] });
     setTimeout(abrirEd, 0); const tEd = setInterval(() => { if (edCargado) clearInterval(tEd); else abrirEd(); }, 1500);

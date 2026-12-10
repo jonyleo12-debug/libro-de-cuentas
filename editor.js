@@ -37,6 +37,7 @@ const ICONOS = {
 };
 const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
 const ICO = {
+  ia: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9zM5.5 15.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z',
   plantillas: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z', fotos: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
   texto: 'M5 6V4.5h14V6M12 4.5v15M9 19.5h6', elementos: 'M7 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM14 3h7v7h-7zM7 13l4.5 8h-9zM17.5 13.5v7M14 17h7',
   delimitar: 'M4 8 9 4l11 5-3 11-11-2z', fondo: 'M5 13 12 6l6 6-7 7zM12 6 9.5 3.5M19 15s2 2.4 2 3.5a2 2 0 0 1-4 0c0-1.1 2-3.5 2-3.5z',
@@ -103,6 +104,8 @@ const CSS = `
 .ed-txt-in { width: 190px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); font-weight: 500; font-size: 14px; font-family: inherit; }
 .ed-fuente-b span { font-size: 15px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 .ed-cuerpo { display: grid; grid-template-columns: 78px auto minmax(0, 1fr); min-height: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); }
+.ed-ia-ta { width: 100%; box-sizing: border-box; font: 14px var(--font-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; resize: vertical; }
+.ed-ia-ej { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .ed-chip { padding: 5px 10px !important; font-size: 12.5px !important; border-radius: 999px !important; }
 .ed-rail { display: flex; flex-direction: column; gap: 2px; padding: 8px 6px; border-right: 1px solid var(--line); overflow-y: auto; }
 .ed-rail-b { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px 8px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-weight: 500; font-size: 11px; font-family: inherit; cursor: pointer; }
 .ed-rail-b svg { width: 22px; height: 22px; } .ed-rail-b:hover { background: var(--accent-soft); color: var(--fg); } .ed-rail-b.act { background: var(--accent-soft); color: var(--accent); }
@@ -370,7 +373,7 @@ function pintarBase(ctx, raiz) {
       tSost = setTimeout(() => { if (!o.isEditing || !cv._currentTransform || cv._currentTransform.target !== o) return; o.exitEditing(); o.selected = true; cv.setCursor('move'); cv.requestRenderAll(); }, 350); });
     cv.on('mouse:move', (e) => { if (tSost && pSost) { const q = cv.getPointer(e.e, true); if (Math.hypot(q.x - pSost.x, q.y - pSost.y) > 6) { clearTimeout(tSost); tSost = null; } } });
     cv.on('mouse:up', () => { clearTimeout(tSost); tSost = null; }); cv.on('text:editing:exited', () => { pintarCtx(); tocar(); });
-    ['selection:created', 'selection:updated', 'selection:cleared'].forEach((ev) => cv.on(ev, () => { if (modo === 'puntos' && dib && cv.getActiveObject() !== dib.obj) salirPuntos(); pintarCtx(); if (panelAct === 'ajustes' || panelAct === 'fotos') pintarPanel(); else refrescarCapas(); }));
+    ['selection:created', 'selection:updated', 'selection:cleared'].forEach((ev) => cv.on(ev, () => { if (modo === 'puntos' && dib && cv.getActiveObject() !== dib.obj) salirPuntos(); pintarCtx(); if (panelAct === 'ajustes' || panelAct === 'fotos' || panelAct === 'ia') pintarPanel(); else refrescarCapas(); }));
     cv.on('object:moving', (e) => { if (rec && e.target === rec.marco) { limitarRecorte(); return; } ajustarGuias(e.target); });
     cv.on('object:scaling', (e) => { if (rec && e.target === rec.marco) limitarRecorte(); });
     cv.on('mouse:up', () => { if (guias) { guias = null; cv.requestRenderAll(); } });
@@ -729,8 +732,110 @@ function pintarBase(ctx, raiz) {
     q.addEventListener('input', pintar); pintar(); caja.append(q, l); return caja;
   }
 
+  // ───────── IA: the app's Asistente can see and change the open design; photos can be edited with an image model (Gemini / OpenAI). ─────────
+  const r0 = (n) => Math.round(n);
+  function capaInfo(o, i) {
+    const b = o.getBoundingRect(true, true), t = o.insignia ? 'etiqueta' : o.type === 'textbox' || o.type === 'text' ? 'texto' : o.type === 'image' ? 'foto' : o.area ? 'área' : o.icono ? 'ícono' : o.linea ? 'línea' : o.type;
+    const p = [`[${i}] ${t}`]; if (o.nombre) p.push(`nombre «${o.nombre}»`);
+    const tx = o.insignia ? o.insignia.texto : o.text; if (tx) p.push(`texto «${String(tx).slice(0, 160).replace(/\n/g, ' / ')}»`);
+    p.push(`x ${r0(b.left)}, y ${r0(b.top)}, ancho ${r0(b.width)}, alto ${r0(b.height)}`);
+    const col = o.insignia ? o.insignia.color : typeof o.fill === 'string' ? o.fill : ''; if (col) p.push(`color ${col}`);
+    if (o.insignia) p.push(`fondo ${o.insignia.fondo}`);
+    if (o.fontFamily) p.push(`letra ${o.fontFamily} ${r0(o.fontSize * (o.scaleY || 1))}px${o.fontWeight === 'bold' || o.fontWeight >= 600 ? ' negrita' : ''}`);
+    if (o.visible === false) p.push('oculta'); if (o.bloq) p.push('bloqueada');
+    return p.join(' · ');
+  }
+  function describirIA() {
+    if (!cv || !dis || $('#ed-app').hidden) return null;
+    const objs = cv.getObjects(), act = cv.getActiveObject();
+    return [`Tiene abierto en el editor el diseño «${dis.nombre}» de ${W} × ${H} px, fondo ${cv.backgroundColor || '#ffffff'}.${act ? ' Capa seleccionada: [' + objs.indexOf(act) + '].' : ''}`,
+      'Capas de atrás hacia adelante (x, y = esquina superior izquierda en px del diseño):', ...(objs.length ? objs.map(capaInfo) : ['(sin capas)']),
+      'Marca Beltrán: azul marino #161c35, blanco hielo #f6f7fb, papaya #ff8a3d (solo detalles). Letras disponibles: Montserrat, Bebas Neue, Poppins, Playfair Display, Cormorant Garamond, Oswald, Raleway, Lora, Anton, Great Vibes, Dancing Script, Outfit, Inter.',
+      'PUEDES CAMBIAR ESTE DISEÑO: si te pide añadir, cambiar, mover, quitar textos, etiquetas o formas, o cambiar colores o letras, responde con una frase de lo que hiciste y después un JSON entre estas marcas, cada una sola en su línea:',
+      '<<<DISENO', '{"acciones":[ ... ]}', '>>>',
+      'Acciones posibles (usa solo estas, números en px del diseño):',
+      '{"tipo":"texto","texto":"...","x":0,"y":0,"ancho":800,"tam":64,"color":"#ffffff","letra":"Montserrat","negrita":true,"alinear":"center"}',
+      '{"tipo":"etiqueta","texto":"SE VENDE","x":0,"y":0,"tam":80,"color":"#ffffff","fondo":"#ff8a3d"}',
+      '{"tipo":"forma","x":0,"y":0,"ancho":400,"alto":120,"color":"#161c35","radio":0,"opacidad":1}',
+      '{"tipo":"editar","capa":3,"texto":"...","color":"#hex","fondo":"#hex","tam":60,"letra":"...","negrita":true,"x":0,"y":0,"opacidad":1,"visible":true}  (pon solo lo que cambia)',
+      '{"tipo":"borrar","capa":3}', '{"tipo":"orden","capa":3,"a":"frente"|"atras"}', '{"tipo":"fondo","color":"#hex"}',
+      'Deja márgenes de al menos 5% del ancho, no tapes lo importante de la foto, y que los textos se lean (texto claro sobre fondo oscuro o al revés). Si la petición es solo una opinión, responde normal sin marcas.'].join('\n');
+  }
+  async function aplicarIA(obj) {
+    if (!cv || $('#ed-app').hidden) throw new Error('editor cerrado');
+    const acc = Array.isArray(obj) ? obj : obj && Array.isArray(obj.acciones) ? obj.acciones : []; if (!acc.length) throw new Error('sin acciones');
+    const j0 = estado(), objs = cv.getObjects().slice(), num = (v, d) => (Number.isFinite(+v) ? +v : d), hex = (v, d) => (/^#[0-9a-f]{3,8}$/i.test(String(v || '').trim()) ? String(v).trim() : d);
+    const k1 = u(); let hechos = 0; const nuevos = [];
+    const lugar = (o, a) => { if (a.x == null && a.y == null) return; o.setCoords(); const b = o.getBoundingRect(true, true); o.set({ left: o.left + (num(a.x, b.left) - b.left), top: o.top + (num(a.y, b.top) - b.top) }); o.setCoords(); };
+    for (const a of acc) {
+      if (!a || typeof a !== 'object') continue;
+      const t = String(a.tipo || '').toLowerCase();
+      if (t === 'texto') {
+        const f = FUENTES.some((x) => x[0] === a.letra) ? a.letra : 'Montserrat'; await asegurarFuente(f);
+        const o = texto(String(a.texto || 'Texto'), { fontFamily: f, fontSize: num(a.tam, 48 * k1), fill: hex(a.color, NAVY), width: Math.min(W, num(a.ancho, W * .8)), textAlign: ['left', 'center', 'right'].includes(a.alinear) ? a.alinear : 'center', fontWeight: a.negrita ? 'bold' : 'normal' });
+        o.set({ left: num(a.x, (W - o.width) / 2), top: num(a.y, H * .1) }); cv.add(o); nuevos.push(o); hechos++;
+      } else if (t === 'etiqueta') {
+        await asegurarFuente('Bebas Neue');
+        const g = insignia(String(a.texto || 'SE VENDE'), { fs: num(a.tam, 70 * k1), color: hex(a.color, '#ffffff'), fondo: hex(a.fondo, PAPAYA) });
+        cv.add(g); g.setCoords(); const b = g.getBoundingRect(true, true); lugar(g, { x: num(a.x, (W - b.width) / 2), y: num(a.y, H * .08) }); nuevos.push(g); hechos++;
+      } else if (t === 'forma') {
+        const rr = num(a.radio, 0), o = new F.Rect({ left: num(a.x, 0), top: num(a.y, 0), width: Math.max(4, num(a.ancho, 300)), height: Math.max(4, num(a.alto, 120)), rx: rr, ry: rr, fill: hex(a.color, NAVY), opacity: Math.max(0, Math.min(1, num(a.opacidad, 1))) });
+        cv.add(o); nuevos.push(o); hechos++;
+      } else if (t === 'fondo') { cv.backgroundColor = hex(a.color, cv.backgroundColor); hechos++; }
+      else if (['editar', 'borrar', 'orden'].includes(t)) {
+        const o = objs[num(a.capa, -1)]; if (!o || !cv.getObjects().includes(o)) continue;
+        if (o.bloq) { ctx.msg('La IA no cambió una capa bloqueada.'); continue; }
+        if (t === 'borrar') { cv.remove(o); hechos++; continue; }
+        if (t === 'orden') { if (a.a === 'atras') cv.sendToBack(o); else cv.bringToFront(o); hechos++; continue; }
+        if (o.insignia) { const c = {}; if (a.texto != null) c.texto = String(a.texto); if (a.color) c.color = hex(a.color, o.insignia.color); if (a.fondo) c.fondo = hex(a.fondo, o.insignia.fondo); if (a.tam) c.fs = num(a.tam, o.insignia.fs);
+          let n = o; if (Object.keys(c).length) { cargando = true; n = rehacerInsignia(o, c); cargando = false; } lugar(n, a); if (a.opacidad != null) n.set({ opacity: num(a.opacidad, 1) }); if (a.visible != null) n.set({ visible: !!a.visible }); hechos++; continue; }
+        const c = {};
+        if (a.texto != null && (o.type === 'textbox' || o.type === 'text')) c.text = String(a.texto);
+        if (a.color) c.fill = hex(a.color, o.fill);
+        if (a.tam && o.fontSize) c.fontSize = num(a.tam, o.fontSize) / (o.scaleY || 1);
+        if (a.letra && o.fontFamily && FUENTES.some((x) => x[0] === a.letra)) { await asegurarFuente(a.letra); c.fontFamily = a.letra; }
+        if (a.negrita != null && o.fontFamily) c.fontWeight = a.negrita ? 'bold' : 'normal';
+        if (a.fondo && (o.type === 'textbox' || o.type === 'text')) c.backgroundColor = hex(a.fondo, '');
+        if (a.opacidad != null) c.opacity = Math.max(0, Math.min(1, num(a.opacidad, 1)));
+        if (a.visible != null) c.visible = !!a.visible;
+        cambiar(o, c, true); lugar(o, a); hechos++;
+      }
+    }
+    if (!hechos) throw new Error('nada');
+    cv.discardActiveObject(); if (nuevos.length === 1) cv.setActiveObject(nuevos[0]); cv.requestRenderAll(); guardarPaso(); refrescarCapas(); pintarCtx();
+    return async () => { await cargarEstado(j0); guardarPaso(); };
+  }
+  window.__edIA = { describir: describirIA, aplicar: aplicarIA };
+  let iaTxt = '', iaNota = '', iaOcupado = false;
+  function pintarIA(pc) {
+    pc.appendChild(titulo('Cambiar el diseño con IA'));
+    pc.appendChild(el('p', 'ed-nota', 'Abre el <b>Asistente</b> y pídele lo que quieras: «añade SE VENDE arriba», «pon el precio abajo en una etiqueta», «cambia los textos a blanco». Él ve tu diseño y lo cambia aquí. Si no te gusta, usa ⌘Z o «Deshacer».'));
+    pc.appendChild(boton('ed-b ed-prim ed-ancho', svg(ICO.ia) + 'Abrir el Asistente', () => { const b = document.getElementById('ia-btn'); if (b) b.click(); }));
+    pc.appendChild(titulo('Editar la foto con IA'));
+    const a = cv.getActiveObject(), img = a && a.type === 'image' ? a : null;
+    if (!img) { pc.appendChild(el('p', 'ed-nota', 'Selecciona una foto del diseño y aquí podrás pedirle a la IA que le añada o le cambie algo: «pon muebles modernos», «cielo azul despejado», «césped verde en el jardín»…')); return; }
+    pc.appendChild(el('p', 'ed-nota', 'Describe qué añadir o cambiar en la foto seleccionada. La foto nueva queda como una capa encima y la original se oculta (puedes verla en Capas).'));
+    const ta = el('textarea', 'ed-ia-ta'); ta.rows = 3; ta.maxLength = 600; ta.placeholder = 'Ej.: añade muebles modernos en la sala, sin cambiar las paredes ni las ventanas'; ta.value = iaTxt; ta.addEventListener('input', () => { iaTxt = ta.value; }); ta.addEventListener('keydown', (e) => e.stopPropagation()); pc.appendChild(ta);
+    const ej = el('div', 'ed-ia-ej'); ['Cielo azul despejado', 'Césped verde y cuidado', 'Amoblar con estilo moderno', 'Más luz y colores vivos', 'Quitar objetos sueltos'].forEach((t) => ej.appendChild(boton('ed-b ed-chip', escH(t), () => { ta.value = t; iaTxt = t; ta.focus(); }))); pc.appendChild(ej);
+    const nota = el('p', 'ed-nota'); nota.textContent = iaNota; const decir = (t) => { iaNota = t; nota.textContent = t; }; const go = boton('ed-b ed-prim ed-ancho', svg(ICO.ia) + 'Generar con IA', async () => {
+      const q = ta.value.trim(); if (!q) { ta.focus(); return; } if (!ctx.iaImagen) { decir('Esta versión de la app no tiene edición de fotos con IA.'); return; }
+      if (iaOcupado) return; iaOcupado = true; go.disabled = true; decir('La IA está editando la foto… puede tardar hasta un minuto.');
+      try {
+        const m = Math.min(1, 1536 / Math.max(img.width * img.scaleX, img.height * img.scaleY)) / (img.scaleX || 1);
+        const url = img.toDataURL({ format: 'png', multiplier: Math.max(.05, m * (img.scaleX || 1)) });
+        const r = await ctx.iaImagen(q + '. Mantén el mismo encuadre, la misma perspectiva y la arquitectura real; que se vea como una fotografía real.', { mime: 'image/png', b64: url.split(',')[1] });
+        const nueva = await imgP(`data:${r.mime};base64,${r.b64}`); if (!nueva) throw new Error('La imagen de la IA no se pudo abrir.');
+        const bw = img.width * img.scaleX, bh = img.height * img.scaleY, c = img.getCenterPoint(), i = cv.getObjects().indexOf(img);
+        cubrir(nueva, bw, bh); nueva.set({ angle: img.angle || 0, nombre: 'Foto con IA' }); nueva.setPositionByOrigin(c, 'center', 'center'); nueva.setCoords();
+        img.set({ visible: false }); cv.insertAt(nueva, i + 1); cv.setActiveObject(nueva); cv.requestRenderAll(); guardarPaso(); refrescarCapas();
+        decir('Listo. Si no te gusta, usa ⌘Z o pídeselo otra vez con otras palabras.'); if (panelAct === 'ia') pintarPanel();
+      } catch (e) { decir((e && e.message) || 'No se pudo editar la foto.'); }
+      iaOcupado = false; go.disabled = false;
+    });
+    pc.append(go, nota);
+  }
   // ───────── Side panels ─────────
-  const RAIL = [['plantillas', 'Plantillas'], ['fotos', 'Fotos'], ['texto', 'Texto'], ['elementos', 'Elementos'], ['delimitar', 'Delimitar'], ['fondo', 'Fondo'], ['ajustes', 'Ajustes'], ['capas', 'Capas']];
+  const RAIL = [['plantillas', 'Plantillas'], ['fotos', 'Fotos'], ['texto', 'Texto'], ['elementos', 'Elementos'], ['delimitar', 'Delimitar'], ['fondo', 'Fondo'], ['ajustes', 'Ajustes'], ['capas', 'Capas'], ['ia', 'IA']];
   function pintarRail() { const r = $('#ed-rail'); r.innerHTML = ''; RAIL.forEach(([k, n]) => { const b = boton('ed-rail-b' + (panelAct === k ? ' act' : ''), svg(ICO[k]) + `<span>${n}</span>`, () => abrirPanel(panelAct === k ? null : k)); b.dataset.p = k; r.appendChild(b); }); }
   function abrirPanel(k) { if (k === 'capas' && modo) salirModos(); panelAct = k; $('#ed-panel').hidden = !k; pintarRail(); if (k) pintarPanel(); setTimeout(() => { if (zAuto && cv) ajustarZoom(); }, 30); }
   $('#ed-panel-x').addEventListener('click', () => abrirPanel(null));
@@ -765,6 +870,7 @@ function pintarBase(ctx, raiz) {
       const gl = el('div', 'ed-grid-f'); LOGOS.forEach((l) => gl.appendChild(boton('ed-mini ed-logo' + (l.oscuro ? ' osc' : ''), `<img src="${l.u}" alt="">`, () => agregarImagen(l.u), l.n))); pc.appendChild(gl);
     }
     if (k === 'capas') pintarCapas(pc);
+    if (k === 'ia') pintarIA(pc);
     if (k === 'texto') {
       const k1 = u();
       pc.appendChild(boton('ed-txt-b t1', 'Añadir un título', () => poner(texto('Título', { fontFamily: 'Bebas Neue', fontSize: 140 * k1, textAlign: 'center', width: W * .8, charSpacing: 30 }))));
