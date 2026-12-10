@@ -353,6 +353,7 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent
 .sat-up { border: 0; background: none; box-shadow: none; padding: 0 4px; height: 100%; color: #5b4bb7; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font: inherit; font-size: 11.5px; font-weight: 700; border-radius: 8px; }
 .sat-up:hover { background: color-mix(in srgb, #5b4bb7 10%, transparent); }
 .sat-up svg { width: 16px; height: 16px; flex: none; }
+.bib-lista .bib-cli { display: flex; justify-content: space-between; gap: 8px; margin: 10px 2px 2px; } .bib-lista .bib-cli:first-child { margin-top: 0; } .bib-lista .bib-cli span { font-weight: 500; text-transform: none; letter-spacing: 0; }
 .arch-grupo { margin: 4px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 .arch-grupo:not(:first-child) { margin-top: 14px; }
 .arch-grupo span { font-weight: 500; letter-spacing: 0; text-transform: none; }
@@ -8133,8 +8134,29 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   $('bib-busca').addEventListener('input', (e) => { bibBusca = e.target.value; renderBiblio(); });
   function renderBiblio() {
     const tabs = $('bib-tabs'); if (!tabs) return;
-    const cuenta = (k) => biblio.filter((d) => !k || d.categoria === k).length;
-    tabs.replaceChildren(...['', ...BIB_CATS].filter((k) => !k || cuenta(k)).map((k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost' + (bibTab === k ? ' on' : ''); b.textContent = (k || 'Todos') + ` (${cuenta(k)})`; b.setAttribute('aria-pressed', String(bibTab === k)); b.addEventListener('click', () => { bibTab = k; if (k) $('bib-cat').value = k; renderBiblio(); }); return b; }));
+    const CASOS_T = 'Casos', conArch = (casos || []).filter((c) => Array.isArray(c.archivos) && c.archivos.length), nCasos = conArch.reduce((s, c) => s + c.archivos.length, 0);
+    const cuenta = (k) => (k === CASOS_T ? nCasos : biblio.filter((d) => !k || d.categoria === k).length);
+    tabs.replaceChildren(...['', ...BIB_CATS, CASOS_T].filter((k) => !k || cuenta(k)).map((k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost' + (bibTab === k ? ' on' : ''); b.textContent = (k || 'Todos') + ` (${cuenta(k)})`; b.setAttribute('aria-pressed', String(bibTab === k)); b.addEventListener('click', () => { bibTab = k; if (k && k !== CASOS_T) $('bib-cat').value = k; renderBiblio(); }); return b; }));
+    if (bibTab === CASOS_T && nCasos) {
+      // Files uploaded in each case's Detalle, grouped by client (read-only here; they are managed from the case).
+      const qc = window.__normBusca ? window.__normBusca(bibBusca) : bibBusca.toLowerCase(), nb = (x) => (window.__normBusca ? window.__normBusca(x) : String(x).toLowerCase());
+      const out = [];
+      conArch.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).forEach((c) => {
+        const l = c.archivos.filter((a) => !qc || nb(c.nombre + ' ' + a.nombre + ' ' + (a.causa || '')).includes(qc)).sort((a, b) => String(b.subido || '').localeCompare(String(a.subido || '')));
+        if (!l.length) return;
+        const h = document.createElement('div'); h.className = 'arch-grupo bib-cli'; h.textContent = c.nombre; const k = document.createElement('span'); k.textContent = l.length + (l.length === 1 ? ' archivo' : ' archivos'); h.appendChild(k); out.push(h);
+        l.forEach((a) => {
+          const it = document.createElement('div'); it.className = 'bib-it'; const t = tipoArchivo(a.nombre, a.tipo);
+          const ic = document.createElement('a'); ic.className = 'arch-ic t-' + t; ic.href = a.url; ic.target = '_blank'; ic.rel = 'noopener'; ic.tabIndex = -1; ic.setAttribute('aria-hidden', 'true');
+          if (t === 'img') { const im = document.createElement('img'); im.src = a.url; im.alt = ''; im.loading = 'lazy'; ic.appendChild(im); } else ic.textContent = { pdf: 'PDF', doc: 'WORD', xls: 'EXCEL', aud: 'AUDIO' }[t] || 'ARCH';
+          const nm = document.createElement('span'); nm.className = 'bib-nom'; const ln = document.createElement('a'); ln.href = a.url; ln.target = '_blank'; ln.rel = 'noopener'; ln.textContent = a.nombre; ln.title = a.nombre;
+          const sm = document.createElement('small'); sm.textContent = [a.causa ? 'Causa ' + a.causa : '', tamTexto(a.tam), a.subido ? new Date(a.subido).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
+          nm.append(ln, sm); it.append(ic, nm); out.push(it);
+        });
+      });
+      if (!out.length) { const p = document.createElement('p'); p.className = 'bib-vacio'; p.textContent = 'No hay documentos que coincidan.'; out.push(p); }
+      $('bib-lista').replaceChildren(...out); return;
+    }
     if (bibTab && !cuenta(bibTab)) bibTab = '';
     const q = window.__normBusca ? window.__normBusca(bibBusca) : bibBusca.toLowerCase();
     const xs = biblio.filter((d) => (!bibTab || d.categoria === bibTab) && (!q || (window.__normBusca ? window.__normBusca(d.nombre + ' ' + d.categoria) : (d.nombre + ' ' + d.categoria).toLowerCase()).includes(q))).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
