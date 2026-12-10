@@ -929,6 +929,9 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 @media (hover: none) { .mk-card .mk-acc { opacity: 1; } }
 .pz-nom { font-size: 15px; margin: 0 4px; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pz-volver { font-weight: 600; } #pz-nueva { display: none; }
 #mk-tabs, #esc { display: none !important; }
+#pz-ren, #pz-del { display: none !important; }
+.pz-bar > .pz-gbtns { margin-left: auto; }
+.pz-caja.modo-guion .pz-gcab { min-height: 0; }
 .mk-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); justify-self: start; flex-wrap: wrap; }
 .mk-tabs button { border: 0; background: none; box-shadow: none; padding: 7px 14px; border-radius: 999px; font: 600 13px var(--font-body); color: var(--muted); cursor: pointer; }
 .mk-tabs button[aria-selected="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
@@ -1825,7 +1828,7 @@ textarea.vp-in { resize: vertical; line-height: 1.5; }
 .pz-caja.modo-guion .pz-rt { display: block; position: absolute; inset: 0; overflow-y: auto; padding: 14px 16px; font-size: 14.5px; line-height: 1.6; overflow-wrap: break-word; outline: none; color: var(--fg); }
 .pz-rt > div:first-child { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
 .pz-fmt { display: none; }
-.pz-caja.modo-guion .pz-fmt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.pz-caja.modo-guion .pz-fmt { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .pz-fb { border: 0; background: transparent; box-shadow: none; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; font: 15px var(--font-body); color: var(--fg); cursor: pointer; } .pz-fb:hover { background: var(--accent-soft); } .pz-fb.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--line); }
 .pz-fb.pz-fsw { min-width: 0; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); } .pz-fb.pz-fsw:hover { transform: scale(1.12); background: var(--c); }
 .pz-fb.pz-fsw.res { border-radius: 6px; } .pz-fb.pz-fsw.nada { background: linear-gradient(135deg, transparent 45%, #e5484d 45% 55%, transparent 55%), var(--panel); }
@@ -4932,6 +4935,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     function estado() { if (document.activeElement !== rt) return; [[bB, 'bold'], [bI, 'italic'], [bU, 'underline']].forEach(([x, c]) => { let on = false; try { on = document.queryCommandState(c); } catch (e) {} x.classList.toggle('on', on); }); }
     document.addEventListener('selectionchange', estado);
   }
+  { const gb = document.querySelector('.pz-gbtns'); if (gb && $('pz-bar')) $('pz-bar').append(gb); } // IA y Grabar arriba a la derecha
     { let tg = 0; const t = $('pz-guion-t');
       t.addEventListener('input', () => { clearTimeout(tg); $('pz-guion-e').textContent = 'Guardando…'; const id = pzId, val = t.value, html = window.__pzRtHtml ? window.__pzRtHtml() : ''; tg = setTimeout(() => { const p = pizarras.find((q) => q.id === id); if (p) { p.guion = val; p.guionHtml = html; p.actualizado = new Date().toISOString(); } col('pizarras').doc(id).update({ guion: val, guionHtml: html, actualizado: new Date().toISOString() }).then(() => { $('pz-guion-e').textContent = 'Guardado'; }).catch(() => { $('pz-guion-e').textContent = 'No se pudo guardar'; }); }, 700); });
       t.addEventListener('keydown', (e) => e.stopPropagation());
