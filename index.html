@@ -208,6 +208,29 @@ img { max-width: 100%; }
 :root[data-theme="dark"] {
   --bg: #1b1c1f; --panel: #212226; --fg: #ececee; --muted: #9a9aa2; --line: #2e3035;
   --ink: #0f1012; --ink-fg: #f5f5f7; --sh-hi: #292a2f; --sh-lo: #121315; }
+/* Beltrán Inmobiliaria: same palette as the website (marino #161C35, blanco hielo #F6F7FB, papaya #FF8A3D only on buttons and details). */
+:root.tema-beltran { --papaya: #ff8a3d;
+  --bg: #eceef4; --panel: #f6f7fb; --fg: #161c35; --muted: #6d7390; --line: #dfe2eb;
+  --ink: #161c35; --ink-fg: #f6f7fb; --sh-hi: #ffffff; --sh-lo: #cfd3e0; }
+@media (prefers-color-scheme: dark) { :root.tema-beltran:not([data-theme="light"]) {
+  --bg: #0e1326; --panel: #161c35; --fg: #f6f7fb; --muted: #b7bbca; --line: #262e4d;
+  --ink: #0b1024; --ink-fg: #f6f7fb; --sh-hi: #1d2545; --sh-lo: #090d1c; } }
+:root.tema-beltran[data-theme="dark"] {
+  --bg: #0e1326; --panel: #161c35; --fg: #f6f7fb; --muted: #b7bbca; --line: #262e4d;
+  --ink: #0b1024; --ink-fg: #f6f7fb; --sh-hi: #1d2545; --sh-lo: #090d1c; }
+.tema-beltran .barra-it[aria-current="page"]::before { background: var(--papaya) !important; }
+.tema-beltran .barra-marca { box-shadow: inset 0 -3px 0 var(--papaya); }
+@media (prefers-color-scheme: dark) { :root.tema-beltran:not([data-theme="light"]) .tone { --t1: #0b1024; --t2: #1b2241; } :root.tema-beltran:not([data-theme="light"]) .barra-marca { color: #161c35; } }
+:root.tema-beltran[data-theme="dark"] .tone { --t1: #0b1024; --t2: #1b2241; } :root.tema-beltran[data-theme="dark"] .barra-marca { color: #161c35; }
+.tema-beltran .ia-btn { background: var(--papaya) !important; color: #fff !important; }
+.tema-beltran .pz-chat-env, .tema-beltran #nota-form button[type="submit"] { background: var(--papaya) !important; color: #fff !important; }
+.tema-beltran :focus-visible { outline-color: var(--papaya); }
+.swatch-beltran { position: relative; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .barra-logo .hero-mes-btn { color: var(--fg) !important; } }
+:root[data-theme="dark"] .barra-logo .hero-mes-btn { color: var(--fg) !important; }
+.color-fijo-l { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 12.5px; color: var(--muted); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.color-fijo-l input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+body.invitado .color-fijo-l { display: none; }
 
 body { font-size: 15px; letter-spacing: -.005em; }
 .fondo { position: fixed; inset: -100px; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
@@ -2730,9 +2753,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     rosado:   { name: 'Rosado',   light: ['#c2367e', '#fbe4f0'], dark: ['#f08cc0', '#3a2030'] },
     verde:   { name: 'Verde',   light: ['#1f6b57', '#e3efea'], dark: ['#5cbf9f', '#1d3029'] },
     tomate:   { name: 'Tomate',   light: ['#e0561f', '#fde8de'], dark: ['#ff8a5c', '#3a2419'] },
+    beltran:  { name: 'Beltrán Inmobiliaria', light: ['#161c35', '#e3e6f0'], dark: ['#9eabdc', '#232b4d'] },
   }, { get(t, k) { if (typeof k === 'string' && !t[k] && /^c-[0-9a-f]{6}$/.test(k)) t[k] = mkColor(k); return t[k]; },
        has(t, k) { return (typeof k === 'string' && /^c-[0-9a-f]{6}$/.test(k)) || k in t; } });
-  const BASE_COLORS = ['azul', 'rojo', 'morado', 'rosado', 'verde', 'tomate'];
+  const BASE_COLORS = ['azul', 'rojo', 'morado', 'rosado', 'verde', 'tomate', 'beltran'];
+  let colorFijo = '';
   let colorKey = 'azul';
   try { let k = localStorage.getItem('libro-color'); if (k === 'amarillo') k = 'tomate'; if (k && COLORS[k]) colorKey = k; } catch (e) {}
   const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
@@ -2740,21 +2765,35 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const c = COLORS[colorKey][isDark() ? 'dark' : 'light'];
     const st = document.documentElement.style;
     st.setProperty('--accent', c[0]); st.setProperty('--in', c[0]); st.setProperty('--accent-soft', c[1]);
+    document.documentElement.classList.toggle('tema-beltran', colorKey === 'beltran');
+    document.documentElement.classList.toggle('color-fijo', !!colorFijo);
+    { const fx = document.getElementById('color-fijo'); if (fx) fx.checked = !!colorFijo; }
     document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === colorKey)));
     try { localStorage.setItem('libro-color', colorKey); } catch (e) {}
   }
   const sw = document.getElementById('colores');
   BASE_COLORS.map((k) => [k, COLORS[k]]).forEach(([k, c]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'swatch'; b.dataset.color = k; b.title = c.name; b.setAttribute('aria-label', 'Color ' + c.name);
-    b.style.background = c.light[0];
+    b.type = 'button'; b.className = 'swatch' + (k === 'beltran' ? ' swatch-beltran' : ''); b.dataset.color = k; b.title = c.name; b.setAttribute('aria-label', 'Color ' + c.name);
+    b.style.background = k === 'beltran' ? 'conic-gradient(from 210deg, #161c35 0 300deg, #ff8a3d 300deg 360deg)' : c.light[0];
     b.addEventListener('click', async () => {
       if (invitado) return;
+      if (colorFijo && k !== colorFijo) { setMsg('El color está fijado para todos. Desmarca «Fijar para todos» para cambiarlo.', true); return; }
       colorKey = k; applyColor();
       if (libroRef) { try { await libroRef.set({ color: k }); } catch (e) {} }
     });
     sw.appendChild(b);
   });
+  { const lb = document.createElement('label'); lb.className = 'color-fijo-l'; lb.title = 'Todos los usuarios verán este color y no podrán cambiarlo';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'color-fijo';
+    lb.append(cb, ' Fijar este color para todos los usuarios'); sw.after(lb);
+    cb.addEventListener('change', async () => {
+      if (invitado || !libroRef) { cb.checked = !!colorFijo; return; }
+      colorFijo = cb.checked ? colorKey : ''; applyColor();
+      try { await libroRef.set({ colorFijo: colorFijo || deleteField() }, { merge: true }); } catch (e) {}
+      miembros.forEach((m) => { db.doc('accesos/' + m.id).update({ colorFijo: colorFijo || deleteField() }).catch(() => {}); });
+      setMsg(colorFijo ? `Listo: todos los usuarios usarán el color ${COLORS[colorFijo].name}.` : 'Cada usuario vuelve a usar su propio color.');
+    }); }
   { const lg = document.querySelector('.barra-marca'); if (lg) { lg.removeAttribute('aria-hidden'); lg.setAttribute('role', 'button'); lg.tabIndex = 0; lg.title = 'Usuario';
     const cerrarU = () => { document.body.classList.remove('usu-abierto'); lg.classList.remove('on'); };
     const abrir = (e) => { e.stopPropagation(); e.preventDefault(); const ab = !document.body.classList.contains('usu-abierto'); document.body.classList.toggle('usu-abierto', ab); lg.classList.toggle('on', ab); };
@@ -7827,7 +7866,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const ocultarDinero = $('usr-oculta').checked, cargo = $('usr-cargo').value.trim().slice(0, 40), acceso = accesoSel().length ? accesoSel() : ['casos'];
     const datos = { nombre, email, usuario, rol, cargo, acceso, color: usrColor, ocultarDinero, creado: new Date().toISOString() };
     libroRef.collection('miembros').doc(guid).set(datos);
-    db.doc('accesos/' + guid).set({ owner: auth.currentUser.uid, ownerEmail: auth.currentUser.email || '', rol, cargo, acceso, color: usrColor, nombre, ocultarDinero });
+    db.doc('accesos/' + guid).set({ owner: auth.currentUser.uid, ownerEmail: auth.currentUser.email || '', rol, cargo, acceso, color: usrColor, nombre, ocultarDinero, ...(colorFijo ? { colorFijo } : {}) });
     ok.disabled = false; cerrarDlg();
     setMsg(`Listo: ${nombre} ya puede entrar con el usuario "${usuario}" y la contraseña que pusiste.`);
   });
@@ -8700,7 +8739,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const accs = Array.isArray(acc.acceso) && acc.acceso.length ? acc.acceso : ['casos']; ['casos', 'finanzas', 'inmo', 'mkt', 'crm'].forEach((t) => document.body.classList.toggle('acc-' + t, accs.includes(t)));
     $('u-name').textContent = `${usuarioDe(u.email) || 'Tu cuenta'} · ${acc.cargo || ROLES[acc.rol] || acc.rol}`;
     { const sb = document.querySelector('.top .sub'); if (sb) sb.textContent = `Hola ${acc.nombre || ''}. Estás en el libro de ${acc.ownerEmail || 'tu equipo'} como ${acc.cargo || 'asistente'}.`; }
-    if (acc.color && COLORS[acc.color]) { colorKey = acc.color; applyColor(); }
+    if (acc.colorFijo && COLORS[acc.colorFijo]) { colorFijo = acc.colorFijo; colorKey = acc.colorFijo; applyColor(); }
+    else if (acc.color && COLORS[acc.color]) { colorKey = acc.color; applyColor(); }
     try { gcalOn = localStorage.getItem('libro-gcal-inv') === '1'; } catch (e) {}
     db = fireDb;
     libroRef = db.doc('users/' + acc.owner);
@@ -8721,6 +8761,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     db.doc('accesos/' + u.uid).onSnapshot((snap) => {
       const x = snap.exists ? (snap.data() || {}) : {};
       pintarMisInsignias(Array.isArray(x.insignias) ? x.insignias : []);
+      { const f = COLORS[x.colorFijo] ? String(x.colorFijo) : ''; if (f !== colorFijo) { colorFijo = f; colorKey = f || (COLORS[x.color] ? x.color : colorKey); applyColor(); } }
       const v = x.ocultarDinero === true;
       if (v !== !!invitado.ocultarDinero) { invitado.ocultarDinero = v; ponerDinero(); render(); }
     }, () => {});
@@ -8741,6 +8782,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     libroRef.onSnapshot((snap) => {
       let c = snap.exists ? String((snap.data() || {}).color || '') : '';
       if (c === 'amarillo') { c = 'tomate'; libroRef.set({ color: c }).catch(() => {}); }
+      { const f = snap.exists ? String((snap.data() || {}).colorFijo || '') : ''; colorFijo = COLORS[f] ? f : ''; if (colorFijo) c = colorFijo; }
       if (COLORS[c]) { colorKey = c; applyColor(); }
       { const dv = snap.exists ? (snap.data() || {}) : {};
         if (typeof dv.gmapsKey === 'string') { try { ponerClaveGmaps(dv.gmapsKey); } catch (e) {} }
@@ -9289,7 +9331,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   (function () { const $ = (id) => document.getElementById(id);
     const grid = $('usu-grid');
     const cajaU = document.createElement('div'); cajaU.innerHTML = '<span class="usr-l">Tu cuenta</span>'; grid.appendChild(cajaU);
-    const cajaC = document.createElement('div'); cajaC.innerHTML = '<span class="usr-l">Color</span>'; cajaC.appendChild($('colores')); grid.appendChild(cajaC);
+    const cajaC = document.createElement('div'); cajaC.innerHTML = '<span class="usr-l">Color</span>'; cajaC.appendChild($('colores')); { const fl = document.querySelector('.color-fijo-l'); if (fl) cajaC.appendChild(fl); } grid.appendChild(cajaC);
     const cajaUs = document.createElement('div'); cajaUs.append($('usuarios-l'), $('usuarios')); grid.appendChild(cajaUs);
     { const sm = $('sec-mapa'), tb = document.createElement('button'); tb.type = 'button'; tb.className = 'mapa-tog';
       const pon = (o) => { sm.classList.toggle('sin-mapa', o); tb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5zM9 4v13.5M15 6.5V20"/></svg>' + (o ? 'Mostrar mapa' : 'Ocultar mapa'); tb.setAttribute('aria-pressed', String(o)); try { localStorage.setItem('libro-sin-mapa', o ? '1' : ''); } catch (e) {} setTimeout(() => window.dispatchEvent(new Event('resize')), 60); };
