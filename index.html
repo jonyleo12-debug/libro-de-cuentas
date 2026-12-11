@@ -465,7 +465,7 @@ body.sin-dinero #sec-casos table th:nth-child(n+3):nth-child(-n+5), body.sin-din
 .nuevo-caso { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 10px; align-items: end; }
 .nuevo-caso label { display: grid; gap: 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 body.invitado:not(.acc-finanzas) .totals, body.invitado:not(.acc-finanzas) section[aria-labelledby="h-nuevo"], body.invitado:not(.acc-finanzas) .grid2, body.invitado #prom, body.invitado:not(.acc-finanzas) #sec-inv, body.invitado:not(.acc-finanzas) #sec-fijos, body.invitado section[aria-labelledby="h-resp"], body.invitado #aviso-resp, body.invitado #hero-color, body.invitado:not(.acc-finanzas) .hero-nav, body.invitado .hero-caret { display: none !important; }
-body.invitado #sec-casos { display: grid !important; }
+body.invitado:not([data-vista]) #sec-casos { display: grid !important; }
 .fila-nuevo { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0; align-items: stretch; background: var(--panel); border-radius: var(--r); box-shadow: var(--raise); min-width: 0; }
 .fila-nuevo > .panel { background: transparent; box-shadow: none; border: 0; border-radius: 0; }
 .fila-nuevo > #sec-notas { border-left: 1px solid var(--line); }
@@ -549,7 +549,7 @@ body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-
 .ag-p { display: inline-block; width: 9px; height: 9px; border-radius: 3px; background: var(--c); margin-right: -6px; }
 @media (max-width: 640px) { .agenda-btn { left: 104px; } .ag-d { min-height: 48px; } .ag-d i { display: none; } .ag-d.tiene::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c, #3b6fd8); margin: 0 auto; } }
 
-body.invitado .calc-btn { display: none; }
+body.invitado.sin-dinero .calc-btn { display: none; }
 .dlg-calc { width: min(860px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
 .calc-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
 .calc-datos { display: grid; gap: 12px; min-width: 0; }
@@ -1167,7 +1167,7 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 .pz-caja.pz-pantalla .pz-zona { height: auto; }
 body.pz-bloq { overflow: hidden; }
 body.sin-t-mov #app > .grid2 { grid-template-columns: minmax(0, 1fr); }
-body.invitado.acc-casos.sin-t-casos #sec-casos, body.invitado.acc-crm.sin-t-crm #sec-crm { display: grid !important; } body.invitado.acc-mkt.sin-t-mkt #sec-mkt, body.invitado.acc-inmo.sin-t-mapa #sec-mapa { display: block !important; }
+body.invitado.acc-casos.sin-t-casos:not([data-vista]) #sec-casos, body.invitado.acc-casos.sin-t-casos[data-vista="casos"] #sec-casos, body.invitado.acc-crm.sin-t-crm:not([data-vista]) #sec-crm, body.invitado.acc-crm.sin-t-crm[data-vista="crm"] #sec-crm { display: grid !important; } body.invitado.acc-mkt.sin-t-mkt:not([data-vista]) #sec-mkt, body.invitado.acc-mkt.sin-t-mkt[data-vista="mkt"] #sec-mkt, body.invitado.acc-inmo.sin-t-mapa:not([data-vista]) #sec-mapa, body.invitado.acc-inmo.sin-t-mapa[data-vista="inmo"] #sec-mapa { display: block !important; }
 .cats-sec { font-family: var(--font-display); font-weight: 400; font-size: 17px; margin: 6px 0 0; }
 .tablas-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .dlg-cats { max-height: calc(100dvh - 32px); overflow-y: auto; }
@@ -8346,11 +8346,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       }));
     }
     const borrarNota = (n, li) => { li.style.opacity = '.4'; libroRef.collection('notas').doc(n.id).update({ borrada: true, borradaEn: new Date().toISOString() }).then(() => setMsg('Movida a Borradas (puedes restaurarla en Todas las notas).')).catch(() => { li.style.opacity = ''; setMsg('No se pudo borrar. Intenta de nuevo.', true); }); };
-    const botonX = (n, li) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'acc-x'; x.textContent = '×'; x.title = 'Borrar'; x.setAttribute('aria-label', 'Borrar'); x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); borrarNota(n, li); }); return x; };
+    const botonX = (n, li) => { if (invitado && n.autor !== yoUid) return document.createTextNode(''); const x = document.createElement('button'); x.type = 'button'; x.className = 'acc-x'; x.textContent = '×'; x.title = 'Borrar'; x.setAttribute('aria-label', 'Borrar'); x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); borrarNota(n, li); }); return x; };
     { const hoy = new Date().toDateString(); const mias = (n) => invitado ? n.para === yo : n.para === '' || n.para === 'dueno';
       const tareas = (titulo, cond, pago) => grupo(titulo, notas.filter((n) => cond(n) && !n.borrada && mias(n) && (!n.hecha || (n.hechaEn && new Date(n.hechaEn).toDateString() === hoy))).sort((a, b) => (a.hecha - b.hecha) || a.creado.localeCompare(b.creado)).map((n) => {
         const li = document.createElement('li'); li.className = 'acc-check' + (n.hecha ? ' hecho' : '');
-        const lb = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = n.hecha;
+        const lb = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = n.hecha; if (invitado && n.autor !== yoUid) { cb.disabled = true; li.title = 'Solo ' + nombreDueno() + ' puede marcarla como hecha'; }
         cb.addEventListener('change', async () => { li.classList.toggle('hecho', cb.checked); try { await libroRef.collection('notas').doc(n.id).update({ hecha: cb.checked, hechaEn: new Date().toISOString() }); } catch (e) { cb.checked = !cb.checked; li.classList.toggle('hecho', cb.checked); setMsg('No se pudo guardar. Intenta de nuevo.', true); } });
         const t1 = String(n.texto || '').split('\n')[0];
         const tx = document.createElement('span'); tx.textContent = pago ? (sinMonto(t1) || 'Pago') : t1; tx.title = n.texto; lb.append(cb, tx);
