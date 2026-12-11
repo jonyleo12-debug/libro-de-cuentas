@@ -2678,6 +2678,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   let negocio = 'juridico';
   // Sin selector de negocio: la app siempre abre el Consorcio Jurídico (propiedades vienen de Inmobiliaria aparte)
   try { localStorage.setItem('libro-negocio', 'juridico'); } catch (e) {}
+  const tablaInv = (t) => !invitado || (Array.isArray(invitado.acceso) && invitado.acceso.includes(t));
   const INMO_COLS = ['lugares', 'interesados', 'visitas', 'zonas'];
   const JUR_COLS = ['casos', 'audiencias', 'crm'];
   const baseNegocio = (name) => JUR_COLS.includes(name) ? libroRef : INMO_COLS.includes(name) ? libroRef.collection('negocios').doc('inmobiliaria') : (negocio !== 'juridico' && name !== 'miembros') ? libroRef.collection('negocios').doc(negocio) : libroRef;
@@ -3025,7 +3026,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   // In the list cards the four data chips are always shown and can be changed right there.
   function guardarCampo(x, datos) {
-    if (invitado || !x.id) return;
+    if (!tablaInv('inmo') || !x.id) return;
     Object.assign(x, datos);
     col('lugares').doc(x.id).update(datos).catch(() => setMsg('No se pudo guardar el cambio. Revisa tu internet.', true));
   }
@@ -3505,7 +3506,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     let ini = null;
     const cancelar = () => { if (ini) { clearTimeout(ini.t); ini = null; } };
     ul.addEventListener('pointerdown', (e) => {
-      if (invitado || e.button !== 0 || arrCard) return;
+      if (!tablaInv('inmo') || e.button !== 0 || arrCard) return;
       const li = e.target.closest('.prop-card'); if (!li || e.target.closest('input, select, textarea, [contenteditable="true"], .pc-dorso')) return;
       cancelar();
       ini = { li, x: e.clientX, y: e.clientY, id: e.pointerId, t: setTimeout(() => {
@@ -3874,7 +3875,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       try {
         const png = f0.type === 'image/png' || f0.type === 'image/webp';
         const [blob, w, h] = await new Promise((ok, mal) => { const img = new Image(), u = URL.createObjectURL(f0); img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b2) => (b2 ? ok([b2, c.width, c.height]) : mal(new Error('canvas'))), png ? 'image/png' : 'image/jpeg', .88); }; img.onerror = () => mal(new Error('img')); img.src = u; });
-        const ruta = `users/${yoUid}/propiedades/rec-img-${x.id}-${recNid()}.${png ? 'png' : 'jpg'}`;
+        const ruta = `users/${invitado ? invitado.owner : yoUid}/propiedades/rec-img-${x.id}-${recNid()}.${png ? 'png' : 'jpg'}`;
         const url = await new Promise((ok, mal) => { const t = uploadBytesResumable(sRef(storage, ruta), blob, { contentType: png ? 'image/png' : 'image/jpeg' }); t.on('state_changed', () => {}, mal, async () => { try { ok(await getDownloadURL(t.snapshot.ref)); } catch (er) { mal(er); } }); });
         const p = recProp() || x; const l = p.recorrido.map((q) => q.id === pend.sid ? { ...q, figuras: [...(q.figuras || []), { t: 'img', url, ruta, ar: Math.round(h / w * 1000) / 1000, p: pend.p, y: pend.y, s: 200, r: 0 }] } : q);
         guardarRec(p, l); pintarRecorrido(false); recEst('Imagen puesta. Ajusta su tamaño y giro.');
@@ -3896,7 +3897,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         try {
           const [grande, mini, ancho, alto] = await achicar360(f0);
           if (Math.abs(ancho / alto - 2) > 0.15) recEst(`Ojo: "${f0.name}" no parece una foto 360° (debe ser el doble de ancha que alta).`);
-          const id = recNid(), base = `users/${yoUid}/propiedades/rec-${x.id}-${id}`;
+          const id = recNid(), base = `users/${invitado ? invitado.owner : yoUid}/propiedades/rec-${x.id}-${id}`;
           const subir = (ruta, blob) => new Promise((ok, mal) => { const t = uploadBytesResumable(sRef(storage, ruta), blob, { contentType: 'image/jpeg' }); t.on('state_changed', () => {}, mal, async () => { try { ok(await getDownloadURL(t.snapshot.ref)); } catch (er) { mal(er); } }); });
           const url = await subir(base + '.jpg', grande), urlMini = await subir(base + '-mini.jpg', mini);
           const nombre = (f0.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/^(IMG|VID|PANO|PRO|LRV)\s*\d*\s*/i, '').trim().slice(0, 40);
@@ -4155,7 +4156,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   function dibPunto(lat, lng) { if (!dibujo || dibujo.fijo) return; if (Date.now() < sinClickHasta) return; if (shiftOn) [lat, lng] = recto(dibujo.pts, lat, lng); dibujo.pts.push([lat, lng]); dibujo.base = null; $('dib-giro').value = '0'; $('dib-grados').textContent = '0°'; dibPintar(); }
   async function empezarDibujo(x, zona) {
-    if (invitado) return;
+    if (!tablaInv('inmo')) return;
     if (dibujo) terminarDibujo(false);
     captPin = false; $('capt-ver').setAttribute('aria-pressed', 'false');
     setMarcando(false); ubicandoId = null;
@@ -4280,7 +4281,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   const ladosPronto = () => { if (!rafLados) rafLados = requestAnimationFrame(() => { rafLados = 0; dibLados(); }); };
   // Tap a side's measure to type the real length: the side stretches from its first corner, and the next side moves with it (a rectangle stays a rectangle).
   function prepLado(el, ls, m, nl) {
-    const b = el.querySelector('b'); if (!b || invitado) return; b.title = 'Toca para escribir la medida de este lado';
+    const b = el.querySelector('b'); if (!b || !tablaInv('inmo')) return; b.title = 'Toca para escribir la medida de este lado';
     ['pointerdown', 'mousedown', 'touchstart', 'dblclick', 'contextmenu'].forEach((ev) => b.addEventListener(ev, (e) => e.stopPropagation()));
     b.addEventListener('click', (e) => {
       e.stopPropagation(); e.preventDefault(); if (b.querySelector('input')) return;
@@ -4452,7 +4453,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   const pzOscuro = (c) => ['#6b7f55', '#2f3138', '#4f4034'].includes(c);
   const pzNid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   function suscribirMkt() {
-    if (invitado) return;
+    if (!tablaInv('mkt')) return;
     try { col('pizarras').onSnapshot((snap) => {
       pizarras = snap.docs.map((d) => { const v = d.data() || {}; return { id: d.id, nombre: String(v.nombre || 'Pizarra'), creado: String(v.creado || ''), items: Array.isArray(v.items) ? v.items : [], lineas: Array.isArray(v.lineas) ? v.lineas : [], tipo: v.tipo === 'vid' ? 'vid' : 'img', guion: String(v.guion || ''), guionHtml: String(v.guionHtml || ''), escenas: Array.isArray(v.escenas) ? v.escenas : [], docs: Array.isArray(v.docs) ? v.docs.filter((x) => x && x.id) : [], actualizado: String(v.actualizado || '') }; }).sort((a, b) => a.creado.localeCompare(b.creado)); pzTodas = pizarras; pizarras = pzTodas.filter((p) => p.tipo === pzTipo());
       if (!pzId || !pizarras.some((p) => p.id === pzId)) { let g = ''; try { g = localStorage.getItem('libro-pizarra-' + negocio) || ''; } catch (e) {} pzId = (pizarras.find((p) => p.id === g) || pizarras[0] || {}).id || null; pz = null; }
@@ -4686,7 +4687,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (!/^image\//.test(f0.type)) continue;
       const f = await achicar(f0); pzSubiendo++; $('pz-estado').textContent = 'Subiendo imagen…';
       const limpio = (f.name || 'imagen.png').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '_').slice(-60) || 'imagen.png';
-      const ruta = `users/${yoUid}/propiedades/mkt-${Date.now()}-${limpio}`;
+      const ruta = `users/${invitado ? invitado.owner : yoUid}/propiedades/mkt-${Date.now()}-${limpio}`;
       const dim = await new Promise((ok) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { ok([im.naturalWidth, im.naturalHeight]); URL.revokeObjectURL(u); }; im.onerror = () => { ok([4, 3]); URL.revokeObjectURL(u); }; im.src = u; });
       await new Promise((ok) => {
         const t = uploadBytesResumable(sRef(storage, ruta), f, { contentType: f.type || 'image/jpeg' });
@@ -5186,7 +5187,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       escDescargar(`escenas-${escArchivo()}.csv`, 'text/csv;charset=utf-8', '﻿' + [cols.join(','), ...d.escenas.map((e) => cols.map((c) => q(e[c])).join(','))].join('\r\n')); });
   })();
   function suscribirLugares() {
-    if (lugaresUnsub || invitado) return;
+    if (lugaresUnsub || !tablaInv('inmo')) return;
     if (!window.__inmoUnido) { window.__inmoUnido = true; unirInmo(); }
     try { lugaresUnsub = col('lugares').onSnapshot((snap) => {
       try { raw['lugares'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {}
@@ -5397,7 +5398,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     return s;
   }
   function suscribirMkt2() {
-    if (invitado) return;
+    if (!tablaInv('mkt')) return;
     try { col('campanas').onSnapshot((snap) => { campanas = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => String(b.inicio || b.creado || '').localeCompare(String(a.inicio || a.creado || ''))); mkPintar(); }, () => {}); } catch (e) {}
     try { col('videos').onSnapshot((snap) => { videos = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || ''))); mkPintar(); }, () => {}); } catch (e) {}
     try { col('publicaciones').onSnapshot((snap) => { publicaciones = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })); mkPintar(); }, () => {}); } catch (e) {}
@@ -5636,7 +5637,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (!f0 || !/^image\//.test(f0.type)) { setMsg('Elige una imagen (foto o captura del video).', true); return; }
     achicar(f0).then((f) => {
       const limpio = (f.name || 'imagen.jpg').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '_').slice(-60) || 'imagen.jpg';
-      const ruta = `users/${yoUid}/propiedades/mkt-vid-${Date.now()}-${limpio}`;
+      const ruta = `users/${invitado ? invitado.owner : yoUid}/propiedades/mkt-vid-${Date.now()}-${limpio}`;
       const t = uploadBytesResumable(sRef(storage, ruta), f, { contentType: f.type || 'image/jpeg' });
       setMsg('Subiendo imagen…');
       t.on('state_changed', () => {}, () => setMsg('No se pudo subir la imagen.', true), async () => { try { listo({ url: await getDownloadURL(t.snapshot.ref), ruta }); setMsg(''); } catch (e) { setMsg('No se pudo subir la imagen.', true); } });
@@ -5907,7 +5908,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     Object.assign(draft, { nombre: $('p-nombre').value.trim().slice(0, 70), op: 'Venta', tipo: $('p-tipo').value, estado: $('p-estado').value, precio: Math.round(n('p-precio') * 100) / 100, hab: Math.round(n('p-hab')), banos: n('p-banos'), area: Math.round(n('p-area')), parq: Math.round(n('p-parq')), dir: $('p-dir').value.trim().slice(0, 120), desc: $('p-desc').value.trim().slice(0, 1500), ambientes: leerAmb(), nota: '',  servicios: [...$('p-serv').querySelectorAll('input:checked')].map((c) => c.value) });
   }
   function abrirProp(x) {
-    if (invitado) return;
+    if (!tablaInv('inmo')) return;
     draft = x ? JSON.parse(JSON.stringify({ ...x, _m: undefined })) : { id: '', lat: null, lng: null, fotos: [], op: 'Venta', tipo: 'Casa', estado: 'Disponible' };
     draftNuevas = []; llenarForm(); if (!dlgP.open) dlgP.showModal(); setTimeout(() => $('p-nombre').focus(), 30);
   }
@@ -5916,7 +5917,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     draft = null; draftNuevas = []; if (dlgP.open) dlgP.close();
   }
   async function crearProp(lat, lng, estado) {
-    if (invitado) return;
+    if (!tablaInv('inmo')) return;
     const datos = { nombre: '', op: 'Venta', tipo: 'Casa', estado: estado || 'Disponible', precio: 0, hab: 0, banos: 0, area: 0, parq: 0, dir: '', servicios: [], desc: '', nota: '', dueno: '', contacto: '', comision: '', duenos: [], compradores: [], fotos: [], lat: lat == null ? null : lat, lng: lng == null ? null : lng, creado: new Date().toISOString() };
     try {
       const ref = await col('lugares').add(datos);
@@ -5981,13 +5982,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   const fotosSubiendo = {};
   async function subirFotosCard(x, fs) {
-    if (invitado || !x.id || !fs.length) return;
+    if (!tablaInv('inmo') || !x.id || !fs.length) return;
     fotosSubiendo[x.id] = (fotosSubiendo[x.id] || 0) + 1; pintarLista();
     for (const f0 of fs) {
       if (!/^image\//.test(f0.type) && !/\.(heic|heif|jpe?g|png|webp)$/i.test(f0.name)) { setMsg(`${f0.name} no es una foto.`, true); continue; }
       const f = await achicar(f0);
       const limpio = f.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\- ]+/g, '').replace(/\s+/g, '_').slice(-80) || 'foto.jpg';
-      const ruta = `users/${yoUid}/propiedades/${Date.now()}-${limpio}`;
+      const ruta = `users/${invitado ? invitado.owner : yoUid}/propiedades/${Date.now()}-${limpio}`;
       await new Promise((ok) => {
         const t = uploadBytesResumable(sRef(storage, ruta), f, { contentType: f.type || 'image/jpeg' });
         t.on('state_changed', () => {}, (er) => { setMsg(er && er.code === 'storage/unauthorized' ? 'Falta actualizar las reglas de Storage en Firebase para subir fotos de propiedades.' : `No se pudo subir ${f0.name}.`, true); ok(); }, async () => {
@@ -6171,7 +6172,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   });
   function nuevaEn(lat, lng) {
     if (dibujo) return;
-    if (invitado || !isFinite(lat) || !isFinite(lng)) return;
+    if (!tablaInv('inmo') || !isFinite(lat) || !isFinite(lng)) return;
     if (dlgP.open) return;
     setMarcando(false); crearProp(lat, lng);
   }
@@ -9262,7 +9263,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       col: (n) => col(n),
       get lugares() { return lugares.filter((x) => !x.archivada); },
       subir: (blob, nombre) => new Promise((ok, mal) => {
-        const ruta = `users/${yoUid}/propiedades/ed-${Date.now()}-${String(nombre || 'diseno.jpg').replace(/[^\w.-]+/g, '_').slice(-60)}`;
+        const ruta = `users/${invitado ? invitado.owner : yoUid}/propiedades/ed-${Date.now()}-${String(nombre || 'diseno.jpg').replace(/[^\w.-]+/g, '_').slice(-60)}`;
         const t = uploadBytesResumable(sRef(storage, ruta), blob, { contentType: blob.type || 'image/jpeg' });
         t.on('state_changed', () => {}, mal, async () => { try { ok({ url: await getDownloadURL(t.snapshot.ref), ruta }); } catch (er) { mal(er); } });
       }),
@@ -9276,7 +9277,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const abrirEd = () => {
       if (edCargado || document.body.dataset.vista !== 'foto' || !yoUid) return; edCargado = true;
       const sec = document.getElementById('sec-foto');
-      if (invitado) { sec.innerHTML = '<p class="sub">Solo el dueño de la cuenta puede usar Edición de fotografías.</p>'; return; }
+      if (!tablaInv('mkt')) { sec.innerHTML = '<p class="sub">Para usar Edición de fotografías, el dueño de la cuenta debe darte acceso a Marketing.</p>'; return; }
       import('./editor.js?v=17').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
     };
     new MutationObserver(abrirEd).observe(document.body, { attributes: true, attributeFilter: ['data-vista', 'class'] });
