@@ -86,7 +86,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .doblez svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .doblez:hover { color: #6e7178; transform: scale(1.08); }
 .tot small.c-in { color: var(--in); font-weight: 600; font-size: 13px; }
-.fin-amb { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); justify-self: start; align-self: start; width: max-content; margin-bottom: 4px; }
+.fin-amb { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); justify-self: end; margin-left: auto; align-self: start; width: max-content; margin-bottom: 4px; }
 .fin-amb button { border: 0; background: none; box-shadow: none; padding: 8px 18px; border-radius: 999px; font: 600 14px var(--font-body); color: var(--muted); cursor: pointer; }
 .fin-amb button[aria-pressed="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .amb-tag { margin-left: 6px; border: 1px solid var(--line); background: transparent; box-shadow: none; border-radius: 999px; padding: 1px 8px; font: 600 11px var(--font-body); color: var(--muted); cursor: pointer; }
@@ -511,7 +511,7 @@ body.invitado .nota-msg-btn { display: none; }
 body.invitado .fin-btn { display: none; }
 .nf-pane.fin-pane { display: block; overflow-y: auto; padding-right: 4px; }
 .fin-cuerpo { display: grid; gap: 14px; margin-top: 10px; }
-body[data-vista] .fin-cuerpo > [data-v], .fin-cuerpo > section { display: block !important; margin: 0 !important; } body[data-vista] .fin-cuerpo > .fin-amb[data-v] { display: inline-flex !important; }
+body[data-vista] .fin-cuerpo > [data-v], .fin-cuerpo > section { display: block !important; margin: 0 !important; } body[data-vista] .fin-cuerpo > .fin-amb[data-v] { display: inline-flex !important; } body[data-vista] #fin-pane .ag-cab > .fin-amb[data-v] { display: inline-flex !important; margin: 0 8px 0 auto; } #fin-pane .ag-cab .fin-amb button { padding: 6px 13px; font-size: 13px; }
 body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .fin-cuerpo > section.panel { padding: 16px; box-shadow: none; border: 1px solid var(--line); }
 .fin-cuerpo .form { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
@@ -8010,7 +8010,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     let dentro = false;
     window.__finMover = (abrir) => {
       if (abrir === dentro) return; dentro = abrir;
-      if (abrir) $('fin-cuerpo').append(...piezas); else piezas.forEach((el, i) => marcas[i].after(el));
+      if (abrir) { $('fin-cerrar').before(piezas[0]); $('fin-cuerpo').append(...piezas.slice(1)); } else piezas.forEach((el, i) => marcas[i].after(el));
     };
     $('fin-btn').addEventListener('click', () => notasPanel($('fin-pane').hidden ? 'fin' : 'acc'));
     $('fin-cerrar').addEventListener('click', () => notasPanel('acc'));
