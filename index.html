@@ -86,6 +86,11 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .doblez svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .doblez:hover { color: #6e7178; transform: scale(1.08); }
 .tot small.c-in { color: var(--in); font-weight: 600; font-size: 13px; }
+.fin-amb { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--accent-soft); justify-self: start; align-self: start; width: max-content; margin-bottom: 4px; }
+.fin-amb button { border: 0; background: none; box-shadow: none; padding: 8px 18px; border-radius: 999px; font: 600 14px var(--font-body); color: var(--muted); cursor: pointer; }
+.fin-amb button[aria-pressed="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.amb-tag { margin-left: 6px; border: 1px solid var(--line); background: transparent; box-shadow: none; border-radius: 999px; padding: 1px 8px; font: 600 11px var(--font-body); color: var(--muted); cursor: pointer; }
+.amb-tag.personal { border-color: color-mix(in srgb, #7a5cf0 45%, var(--line)); color: #7a5cf0; }
 /* Summary cards palette: emerald / coral / violet / ocean, each with a soft tint and a matching accent */
 .tot[data-k="in"] { --tc: #12a07a; } .tot[data-k="out"] { --tc: #ef6a4c; } .tot[data-k="inv"] { --tc: #7a5cf0; } .tot[data-k="disp"] { --tc: #1f8fd6; }
 .tot[data-k] .cara { background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 13%, var(--panel)) 0%, color-mix(in srgb, var(--tc) 4%, var(--panel)) 70%); box-shadow: var(--raise), inset 0 3px 0 color-mix(in srgb, var(--tc) 70%, transparent); }
@@ -506,7 +511,7 @@ body.invitado .nota-msg-btn { display: none; }
 body.invitado .fin-btn { display: none; }
 .nf-pane.fin-pane { display: block; overflow-y: auto; padding-right: 4px; }
 .fin-cuerpo { display: grid; gap: 14px; margin-top: 10px; }
-body[data-vista] .fin-cuerpo > [data-v], .fin-cuerpo > section { display: block !important; margin: 0 !important; }
+body[data-vista] .fin-cuerpo > [data-v], .fin-cuerpo > section { display: block !important; margin: 0 !important; } body[data-vista] .fin-cuerpo > .fin-amb[data-v] { display: inline-flex !important; }
 body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .fin-cuerpo > section.panel { padding: 16px; box-shadow: none; border: 1px solid var(--line); }
 .fin-cuerpo .form { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
@@ -1686,7 +1691,7 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 body[data-vista] [data-v] { display: none !important; }
 body[data-vista="usuario"] [data-v="usuario"]:not([hidden]), body[data-vista="finanzas"] [data-v="finanzas"]:not([hidden]), body[data-vista="casos"] [data-v="casos"]:not([hidden]), body[data-vista="inmo"] [data-v="inmo"]:not([hidden]), body[data-vista="mkt"] [data-v="mkt"]:not([hidden]), body[data-vista="crm"] [data-v="crm"]:not([hidden]), body[data-vista="foto"] [data-v="foto"]:not([hidden]) { display: revert !important; }
 @media (max-width: 900px) { .barra-it[data-vista="foto"] span { font-size: 0; } .barra-it[data-vista="foto"] span::after { content: 'Edición'; font-size: 10.5px; } }
-body[data-vista="finanzas"] .totals[data-v], body[data-vista="finanzas"] .grid2[data-v] { display: grid !important; } body[data-vista="finanzas"] .aviso-resp[data-v]:not([hidden]) { display: flex !important; }
+body[data-vista="finanzas"] .totals[data-v], body[data-vista="finanzas"] .grid2[data-v] { display: grid !important; } body[data-vista="finanzas"] .fin-amb[data-v] { display: inline-flex !important; } body[data-vista="finanzas"] .aviso-resp[data-v]:not([hidden]) { display: flex !important; }
 body[data-vista="usuario"] #sec-notas { display: block !important; }
 body:not([data-vista="usuario"]):not([data-vista="finanzas"]) #fila-nuevo { display: none; }
 body[data-vista] .fila-nuevo { grid-template-columns: minmax(0, 1fr); }
@@ -2065,6 +2070,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
     <span><b>Descarga tu respaldo del mes.</b> Guárdalo en iCloud para tener una copia fuera de la app.</span>
     <span class="acts"><button type="button" class="btn" id="aviso-desc">Descargar ahora</button><button type="button" class="ghost" id="aviso-luego">Más tarde</button></span>
   </div>
+  <div class="fin-amb" id="fin-amb" role="group" aria-label="Ver finanzas de" data-v="finanzas"><button type="button" data-a="oficina">Oficina</button><button type="button" data-a="personal">Personal</button><button type="button" data-a="todo">Todo</button></div>
   <section class="totals" aria-label="Totales del mes" data-v="finanzas">
     <div class="tot flip" data-k="in"><div class="tot-in"><div class="cara"><span>Ingresos</span><b class="c-in" id="t-in">—</b><small id="t-in-n"></small><button type="button" class="doblez" aria-label="Ver detalle de ingresos"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M24.5 6 A16.5 16.5 0 0 1 6 24.5"/></svg></button></div><div class="dorso" aria-hidden="true"><span>Ingresos del mes</span><ul class="tot-list" id="d-in"></ul><button type="button" class="doblez" aria-label="Volver"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M24.5 6 A16.5 16.5 0 0 1 6 24.5"/></svg></button></div></div></div>
     <div class="tot flip" data-k="out"><div class="tot-in"><div class="cara"><span>Gastos</span><b class="c-out" id="t-out">—</b><small id="t-out-n"></small><button type="button" class="doblez" aria-label="Ver detalle de gastos"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M24.5 6 A16.5 16.5 0 0 1 6 24.5"/></svg></button></div><div class="dorso" aria-hidden="true"><span>Gastos del mes</span><ul class="tot-list" id="d-out"></ul><button type="button" class="doblez" aria-label="Volver"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M24.5 6 A16.5 16.5 0 0 1 6 24.5"/></svg></button></div></div></div>
@@ -2088,6 +2094,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
           <option value="Inversión">Inversión / ahorro</option>
         </select>
       </label>
+      <label for="f-amb">Cuenta<select id="f-amb"><option value="oficina">Oficina</option><option value="personal">Personal</option></select></label>
       <label for="f-cat">Categoría<select id="f-cat"></select></label>
       <label for="f-monto">Monto (USD)<input type="number" id="f-monto" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required></label>
       <label for="f-caso" class="caso-f" hidden>Caso / cliente<input type="text" id="f-caso" list="casos-list" maxlength="80" placeholder="Ej.: García – divorcio"></label>
@@ -6416,10 +6423,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
 
   // Real entries plus the fixed items that apply to month m
+  // Oficina / Personal / Todo: movimientos and fijos carry ambito ('personal', or nothing = oficina)
+  let finAmbito = 'oficina'; try { finAmbito = localStorage.getItem('libro-fin-ambito') || 'oficina'; } catch (e) {} if (!['oficina', 'personal', 'todo'].includes(finAmbito)) finAmbito = 'oficina';
+  const deAmbito = (r) => finAmbito === 'todo' || (r.ambito || 'oficina') === finAmbito;
   function entriesFor(m) {
-    const real = rows.filter((r) => r.fecha.slice(0, 7) === m);
-    const fx = fijos.filter((f) => f.desde <= m && (!f.hasta || m <= f.hasta)).map((f) => ({
-      id: 'fijo:' + f.id, fijo: true, fecha: `${m}-${pad(Math.min(f.dia, lastDay(m)))}`,
+    const real = rows.filter((r) => r.fecha.slice(0, 7) === m && deAmbito(r));
+    const fx = fijos.filter((f) => f.desde <= m && (!f.hasta || m <= f.hasta) && deAmbito(f)).map((f) => ({
+      id: 'fijo:' + f.id, fijo: true, ambito: f.ambito, fecha: `${m}-${pad(Math.min(f.dia, lastDay(m)))}`,
       tipo: f.tipo, categoria: f.categoria, descripcion: f.descripcion, monto: f.monto, registro: f.registro, fijoId: f.id, accHecho: !!(f.accHecho && f.accHecho[m]),
     }));
     return [...real, ...fx];
@@ -6494,6 +6504,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       tag.className = 'tag ' + colorOf(r.tipo);
       tag.textContent = catTxt(r.categoria);
       det.appendChild(tag);
+      { const am = document.createElement('button'); am.type = 'button'; am.className = 'amb-tag ' + (r.ambito || 'oficina'); am.textContent = r.ambito === 'personal' ? 'Personal' : 'Oficina'; am.title = 'Tocar para pasarlo a ' + (r.ambito === 'personal' ? 'Oficina' : 'Personal'); am.addEventListener('click', () => { const v = r.ambito === 'personal' ? null : 'personal'; const ref = r.fijo ? col('fijos').doc(r.fijoId) : col('movimientos').doc(r.id); ref.update({ ambito: v || deleteField() }).then(() => setMsg(`Movido a ${v ? 'Personal' : 'Oficina'}.`)).catch(() => setMsg('No se pudo cambiar.', true)); }); det.appendChild(am); }
       if (r.registro) { const rg = document.createElement('span'); rg.className = 'tag c-reg'; rg.textContent = 'Solo registro'; rg.title = 'No se suma a los totales'; rg.style.marginLeft = '6px'; det.appendChild(rg); }
       const caso = r.casoId ? casos.find((c) => c.id === r.casoId) : null;
       const txt = [caso ? caso.nombre : '', r.descripcion, r.fijo ? 'fijo mensual' : ''].filter(Boolean).join(' · ');
@@ -7130,7 +7141,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     // History + fee average
     const hist = $('hist');
     const starts = [...rows.map((r) => r.fecha.slice(0, 7)), ...fijos.map((f) => f.desde)].sort();
-    if (cambio('hist', hist, [rows.map((r) => [r.fecha, r.tipo, r.categoria, r.monto]), fijos, mes, periodo, chartType, window.innerWidth])) {
+    if (cambio('hist', hist, [finAmbito, rows.map((r) => [r.fecha, r.tipo, r.categoria, r.monto, r.ambito]), fijos, mes, periodo, chartType, window.innerWidth])) {
     if (!starts.length) {
       hist.replaceChildren(emptyRow(5, 'Aquí verás cada mes cuando tengas movimientos.'));
       drawChart([]);
@@ -7328,6 +7339,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const fecha = $('f-fecha').value;
     if (!fecha || !(monto > 0)) { setMsg('Pon una fecha y un monto mayor que cero.', true); return; }
     const base = { tipo: $('f-tipo').value, categoria: $('f-cat').value, descripcion: $('f-desc').value.trim(), monto, creado: new Date().toISOString() };
+    if ($('f-amb').value === 'personal') base.ambito = 'personal';
     const repetir = $('f-fijo').checked;
     const soloReg = $('f-reg').checked;
     if (soloReg) base.registro = true;
@@ -7987,8 +7999,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   $('nt-busca').addEventListener('input', (e) => { ntBusca = e.target.value; ntPintar(); });
   $('agenda-btn').addEventListener('click', () => notasPanel($('agenda-pane').hidden ? 'ag' : 'acc'));
   $('ag-cerrar').addEventListener('click', () => notasPanel('acc'));
+  { const sw = $('fin-amb');
+    const pintarAmb = () => { sw.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === finAmbito))); if (finAmbito !== 'todo') $('f-amb').value = finAmbito; };
+    sw.addEventListener('click', (e) => { const b = e.target.closest('button[data-a]'); if (!b || b.dataset.a === finAmbito) return; finAmbito = b.dataset.a; try { localStorage.setItem('libro-fin-ambito', finAmbito); } catch (er) {} pintarAmb(); render(); });
+    pintarAmb();
+  }
   // ── Finanzas inside the Notas card: the real summary cards, Nuevo movimiento and Historial are moved here while open, and put back when closed ──
-  { const piezas = [document.querySelector('section.totals'), $('h-nuevo').closest('section'), $('h-hist').closest('section')].filter(Boolean);
+  { const piezas = [$('fin-amb'), document.querySelector('section.totals'), $('h-nuevo').closest('section'), $('h-hist').closest('section')].filter(Boolean);
     const marcas = piezas.map((el) => { const c = document.createComment('fin'); el.before(c); return c; });
     let dentro = false;
     window.__finMover = (abrir) => {
@@ -8544,7 +8561,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       raw['movimientos'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
       rows = snap.docs.map((d) => {
         const x = d.data() || {};
-        return { id: d.id, fecha: String(x.fecha || ''), tipo: String(x.tipo || ''), categoria: String(x.categoria || ''), descripcion: String(x.descripcion || ''), monto: Number(x.monto) || 0, bruto: Number(x.monto) || 0, parte: 100, proceso: Number(x.proceso) || 0, casoId: x.casoId ? String(x.casoId) : '', inversionId: x.inversionId ? String(x.inversionId) : '', registro: !!x.registro, accHecho: !!x.accHecho, por: leerPor(x) };
+        return { id: d.id, fecha: String(x.fecha || ''), tipo: String(x.tipo || ''), categoria: String(x.categoria || ''), descripcion: String(x.descripcion || ''), monto: Number(x.monto) || 0, bruto: Number(x.monto) || 0, parte: 100, proceso: Number(x.proceso) || 0, casoId: x.casoId ? String(x.casoId) : '', inversionId: x.inversionId ? String(x.inversionId) : '', registro: !!x.registro, accHecho: !!x.accHecho, por: leerPor(x), ambito: x.ambito === 'personal' ? 'personal' : 'oficina' };
       }).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.fecha));
       pickMonth(); renderPronto();
     }, lost);
@@ -8552,7 +8569,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       raw['fijos'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
       fijos = snap.docs.map((d) => {
         const x = d.data() || {};
-        return { registro: !!x.registro, accHecho: (x.accHecho && typeof x.accHecho === 'object') ? x.accHecho : {}, id: d.id, tipo: String(x.tipo || ''), categoria: String(x.categoria || ''), descripcion: String(x.descripcion || ''), monto: Number(x.monto) || 0, dia: Math.max(1, Math.min(31, Number(x.dia) || 1)), desde: String(x.desde || ''), hasta: x.hasta ? String(x.hasta) : '', inversionId: x.inversionId ? String(x.inversionId) : '' };
+        return { registro: !!x.registro, accHecho: (x.accHecho && typeof x.accHecho === 'object') ? x.accHecho : {}, id: d.id, tipo: String(x.tipo || ''), categoria: String(x.categoria || ''), descripcion: String(x.descripcion || ''), monto: Number(x.monto) || 0, dia: Math.max(1, Math.min(31, Number(x.dia) || 1)), desde: String(x.desde || ''), hasta: x.hasta ? String(x.hasta) : '', inversionId: x.inversionId ? String(x.inversionId) : '', ambito: x.ambito === 'personal' ? 'personal' : 'oficina' };
       }).filter((f) => /^\d{4}-\d{2}$/.test(f.desde));
       pickMonth(); renderPronto();
     }, lost);
