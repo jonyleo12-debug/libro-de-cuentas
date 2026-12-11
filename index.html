@@ -620,17 +620,24 @@ body.invitado .calc-btn { display: none; }
 .nf-dorso h2 { margin: 0; }
 .acc-box { overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding-right: 26px; min-height: 0; }
 .acc-g { --gc: #3b6fd8; min-width: 0; background: var(--panel); border: 1px solid color-mix(in srgb, var(--gc) 18%, var(--line)); border-radius: 16px; padding: 12px 14px 6px; box-shadow: 0 1px 2px rgba(15, 20, 40, .04), 0 6px 18px -12px color-mix(in srgb, var(--gc) 45%, transparent); background-image: linear-gradient(180deg, color-mix(in srgb, var(--gc) 7%, transparent), transparent 56px); }
-.acc-g[data-k="arr"] { --gc: #12a07a; } .acc-g[data-k="acc"] { --gc: #3b6fd8; } .acc-g[data-k="nt"] { --gc: #f59e0b; } .acc-g[data-k="aud"] { --gc: #7a5cf0; } .acc-g[data-k="sat"] { --gc: #ef6a4c; }
+.acc-g[data-k="pag"] { --gc: #0d9488; } .acc-g[data-k="arr"] { --gc: #12a07a; } .acc-g[data-k="acc"] { --gc: #3b6fd8; } .acc-g[data-k="nt"] { --gc: #f59e0b; } .acc-g[data-k="aud"] { --gc: #7a5cf0; } .acc-g[data-k="sat"] { --gc: #ef6a4c; }
 .acc-g h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font: 600 13.5px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--fg); }
 .acc-g h3 .acc-ic { width: 26px; height: 26px; flex: none; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--gc) 14%, transparent); color: var(--gc); font-size: 13px; font-weight: 700; }
 .acc-g h3 .acc-n { margin-left: auto; min-width: 22px; padding: 2px 8px; border-radius: 999px; background: var(--gc); color: #fff; font-size: 11.5px; font-weight: 600; text-align: center; }
 .acc-g ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .acc-g li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; padding: 8px 2px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); min-height: 22px; }
 .acc-g li:first-child { border-top: 0; }
-.acc-g li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-g li > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-g li small { flex: none; color: var(--muted); white-space: nowrap; font-size: 12px; }
 .acc-g[data-k="arr"] li small { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--gc) 12%, transparent); color: var(--gc); font-weight: 600; }
 .acc-g[data-k="arr"] li.hecho small { background: transparent; color: var(--muted); }
+.acc-g li small.acc-monto { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--gc) 12%, transparent); color: var(--gc); font-weight: 600; }
+.acc-g li.hecho small.acc-monto { background: transparent; color: var(--muted); }
+.acc-g .acc-x { flex: none; width: 22px; height: 22px; min-width: 22px; padding: 0; margin-left: -4px; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; opacity: .45; transition: opacity .15s, background .15s, color .15s; }
+.acc-g li:hover .acc-x, .acc-g .acc-x:focus-visible { opacity: 1; }
+.acc-g .acc-x:hover { background: color-mix(in srgb, #e5484d 14%, transparent); color: #e5484d; }
+@media (hover: none) { .acc-g .acc-x { opacity: .7; } }
+.nota-slash .ns-cb.ns-pago { border-color: #0d9488; color: #0d9488; font: 700 10px/10px var(--font-body); display: grid; place-items: center; }
 .acc-g .link { flex: none; font-size: 12px; font-weight: 600; white-space: nowrap; text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 0; background: color-mix(in srgb, var(--gc) 12%, transparent); color: var(--gc); box-shadow: none; cursor: pointer; }
 .acc-g .link:hover { background: var(--gc); color: #fff; }
 .acc-check label { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; min-width: 0; text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--fg); cursor: pointer; }
@@ -8202,7 +8209,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       libroRef.collection('notas').doc(n.id).delete().catch(() => purgadas.delete(n.id));
     });
   }
-  const mapNota = (d) => { const x = d.data() || {}; return { id: d.id, texto: String(x.texto || ''), para: String(x.para || ''), autor: String(x.autor || ''), autorNombre: String(x.autorNombre || ''), color: String(x.color || ''), creado: String(x.creado || ''), hecha: x.hecha === true, borrada: x.borrada === true, borradaEn: String(x.borradaEn || ''), hechaEn: String(x.hechaEn || ''), accion: x.accion === true, etq: x.etq && x.etq.t ? { t: String(x.etq.t).slice(0, 40), c: /^#[0-9a-f]{3,8}$/i.test(String(x.etq.c || '')) ? x.etq.c : '#e5484d' } : null, archivos: Array.isArray(x.archivos) ? x.archivos.filter((a) => a && a.url) : [], respuestas: Array.isArray(x.respuestas) ? x.respuestas.filter((r) => r && (r.texto || (Array.isArray(r.archivos) && r.archivos.length))) : [] }; };
+  const mapNota = (d) => { const x = d.data() || {}; return { id: d.id, texto: String(x.texto || ''), para: String(x.para || ''), autor: String(x.autor || ''), autorNombre: String(x.autorNombre || ''), color: String(x.color || ''), creado: String(x.creado || ''), hecha: x.hecha === true, borrada: x.borrada === true, borradaEn: String(x.borradaEn || ''), hechaEn: String(x.hechaEn || ''), accion: x.accion === true, pago: x.pago === true, monto: Number(x.monto) || 0, etq: x.etq && x.etq.t ? { t: String(x.etq.t).slice(0, 40), c: /^#[0-9a-f]{3,8}$/i.test(String(x.etq.c || '')) ? x.etq.c : '#e5484d' } : null, archivos: Array.isArray(x.archivos) ? x.archivos.filter((a) => a && a.url) : [], respuestas: Array.isArray(x.respuestas) ? x.respuestas.filter((r) => r && (r.texto || (Array.isArray(r.archivos) && r.archivos.length))) : [] }; };
   let respAbierta = null, respDraft = '';
   { const sn = document.getElementById('sec-notas');
     sn.querySelector('.notas-cab .libros-btn:not(.calc-btn):not(.agenda-btn):not(.notas-btn):not(.fin-btn)').addEventListener('click', () => notasPanel($('biblio').hidden ? 'bib' : 'acc'));
@@ -8299,13 +8306,16 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }, () => { biblio = []; renderBiblio(); });
   }
   const accAbiertos = new Set();
+  const RX_MONTO = /\$?\s*(\d+(?:[.,]\d+)*)(?!.*\d)/;
+  const leerMonto = (t) => { const m = RX_MONTO.exec(String(t || '')); if (!m) return 0; let v = m[1]; if (/,\d{1,2}$/.test(v)) v = v.replace(/\./g, '').replace(',', '.'); else if (/\.\d{1,2}$/.test(v)) v = v.replace(/,/g, ''); else v = v.replace(/[.,]/g, ''); const n = Number(v); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
+  const sinMonto = (t) => String(t || '').replace(RX_MONTO, '').replace(/[\s:·\-–—]+$/, '').trim();
   const nombrePropio = (t) => /[a-záéíóúñ]/.test(t) ? t : String(t).toLowerCase().replace(/(^|[\s\-'])([a-záéíóúñü])/g, (m, a, b) => a + b.toUpperCase());
   function renderAcciones() {
     const box = document.getElementById('acciones'); if (!box) return;
     const grupos = [];
     const grupo = (titulo, items) => { if (!items.length) return;
-      const k = /arriendo/i.test(titulo) ? 'arr' : /^Acciones/.test(titulo) ? 'acc' : /^Notas/.test(titulo) ? 'nt' : /Audiencias/.test(titulo) ? 'aud' : /e-SATJE/.test(titulo) ? 'sat' : 'nt';
-      const IC = { arr: '$', acc: '✓', nt: '✎', aud: '⚖', sat: '↻' };
+      const k = /^Pagos$/.test(titulo) ? 'pag' : /arriendo/i.test(titulo) ? 'arr' : /^Acciones/.test(titulo) ? 'acc' : /^Notas/.test(titulo) ? 'nt' : /Audiencias/.test(titulo) ? 'aud' : /e-SATJE/.test(titulo) ? 'sat' : 'nt';
+      const IC = { pag: '$', arr: '⌂', acc: '✓', nt: '✎', aud: '⚖', sat: '↻' };
       const g = document.createElement('div'); g.className = 'acc-g'; g.dataset.k = k;
       const h = document.createElement('h3'); const ic = document.createElement('span'); ic.className = 'acc-ic'; ic.textContent = IC[k]; const tt = document.createElement('span'); tt.textContent = titulo; const nn = document.createElement('span'); nn.className = 'acc-n'; nn.textContent = items.length; h.append(ic, tt, nn);
       const ul = document.createElement('ul'); const MAX = 6, abierto = accAbiertos.has(k);
@@ -8335,15 +8345,21 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         return li;
       }));
     }
+    const borrarNota = (n, li) => { li.style.opacity = '.4'; libroRef.collection('notas').doc(n.id).update({ borrada: true, borradaEn: new Date().toISOString() }).then(() => setMsg('Movida a Borradas (puedes restaurarla en Todas las notas).')).catch(() => { li.style.opacity = ''; setMsg('No se pudo borrar. Intenta de nuevo.', true); }); };
+    const botonX = (n, li) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'acc-x'; x.textContent = '×'; x.title = 'Borrar'; x.setAttribute('aria-label', 'Borrar'); x.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); borrarNota(n, li); }); return x; };
     { const hoy = new Date().toDateString(); const mias = (n) => invitado ? n.para === yo : n.para === '' || n.para === 'dueno';
-      grupo('Acciones', notas.filter((n) => n.accion && !n.borrada && mias(n) && (!n.hecha || (n.hechaEn && new Date(n.hechaEn).toDateString() === hoy))).sort((a, b) => (a.hecha - b.hecha) || a.creado.localeCompare(b.creado)).map((n) => {
+      const tareas = (titulo, cond, pago) => grupo(titulo, notas.filter((n) => cond(n) && !n.borrada && mias(n) && (!n.hecha || (n.hechaEn && new Date(n.hechaEn).toDateString() === hoy))).sort((a, b) => (a.hecha - b.hecha) || a.creado.localeCompare(b.creado)).map((n) => {
         const li = document.createElement('li'); li.className = 'acc-check' + (n.hecha ? ' hecho' : '');
         const lb = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = n.hecha;
         cb.addEventListener('change', async () => { li.classList.toggle('hecho', cb.checked); try { await libroRef.collection('notas').doc(n.id).update({ hecha: cb.checked, hechaEn: new Date().toISOString() }); } catch (e) { cb.checked = !cb.checked; li.classList.toggle('hecho', cb.checked); setMsg('No se pudo guardar. Intenta de nuevo.', true); } });
-        const tx = document.createElement('span'); tx.textContent = String(n.texto || '').split('\n')[0]; tx.title = n.texto; lb.append(cb, tx);
-        li.append(lb, peq(n.creado ? new Date(n.creado).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '')); return li;
-      })); }
-    grupo('Notas pendientes', notas.filter((n) => !n.hecha && !n.accion && (invitado ? n.para === yo : n.para === '' || n.para === 'dueno')).sort((a, b) => b.creado.localeCompare(a.creado)).map((n) => { const li = item(String(n.texto || '').split('\n')[0] || 'Nota con documento', peq(n.creado ? new Date(n.creado).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '')); if (n.etq) { const d = document.createElement('i'); d.className = 'acc-etq'; d.style.background = n.etq.c; d.title = n.etq.t; li.firstChild.prepend(d); li.firstChild.title = n.etq.t + ' · ' + li.firstChild.title; } return li; }));
+        const t1 = String(n.texto || '').split('\n')[0];
+        const tx = document.createElement('span'); tx.textContent = pago ? (sinMonto(t1) || 'Pago') : t1; tx.title = n.texto; lb.append(cb, tx);
+        const fin = pago && n.monto ? (() => { const sm = peq(usd.format(n.monto)); sm.className = 'acc-monto'; return sm; })() : peq(n.creado ? new Date(n.creado).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '');
+        li.append(lb, fin, botonX(n, li)); return li;
+      }));
+      tareas('Pagos', (n) => n.pago, true);
+      tareas('Acciones', (n) => n.accion && !n.pago, false); }
+    grupo('Notas pendientes', notas.filter((n) => !n.hecha && !n.accion && !n.pago && !n.borrada && (invitado ? n.para === yo : n.para === '' || n.para === 'dueno')).sort((a, b) => b.creado.localeCompare(a.creado)).map((n) => { const li = item(String(n.texto || '').split('\n')[0] || 'Nota con documento', peq(n.creado ? new Date(n.creado).toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '')); if (n.etq) { const d = document.createElement('i'); d.className = 'acc-etq'; d.style.background = n.etq.c; d.title = n.etq.t; li.firstChild.prepend(d); li.firstChild.title = n.etq.t + ' · ' + li.firstChild.title; } li.append(botonX(n, li)); return li; }));
     const ahora = Date.now(), semana = ahora + 7 * 864e5;
     grupo('Audiencias y diligencias en 7 días', auds.filter((a) => { const t = Date.parse(a.inicio); return t >= ahora - 36e5 && t <= semana; }).sort((a, b) => a.inicio.localeCompare(b.inicio)).map((a) => { const d = new Date(a.inicio); return item(a.caso || a.tipo || 'Audiencia', peq(d.toLocaleDateString('es-EC', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }))); }));
     try {
@@ -8487,6 +8503,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   { const ta = $('nota-txt'), caja = $('nota-caja'); const PAL = ['#e5484d', '#f59e0b', '#3b6fd8', '#16a34a', '#8b5cf6', '#db2777', '#0d9488', '#161C35'];
     const DEF = [{ t: 'Cliente atender', c: '#e5484d' }, { t: 'Importante', c: '#f59e0b' }];
     const ACC = { t: 'Acción', c: '#16a34a', accion: true };
+    const PAG = { t: 'Pago', c: '#0d9488', accion: true, pago: true };
     let lista = DEF, sel = null, quitar = -1, abierto = false, q = '', ini = -1, act = 0, ops = [];
     try { const v = JSON.parse(localStorage.getItem('libro-notas-rap') || 'null'); if (Array.isArray(v)) lista = v.filter((x) => x && x.t).slice(0, 12); } catch (e) {}
     const guardar = () => { try { localStorage.setItem('libro-notas-rap', JSON.stringify(lista)); } catch (e) {} };
@@ -8496,7 +8513,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const norm = (x) => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     function pintarPill() {
       pill.hidden = !sel; caja.classList.toggle('con-etq', !!sel); if (!sel) return;
-      pill.style.setProperty('--rc', sel.c); pill.innerHTML = ''; pill.append(sel.accion ? '☐ ' + sel.t : sel.t);
+      pill.style.setProperty('--rc', sel.c); pill.innerHTML = ''; pill.append(sel.pago ? '$ ' + sel.t + ' · escribe el monto' : sel.accion ? '☐ ' + sel.t : sel.t);
       const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = 'Quitar etiqueta'; x.addEventListener('mousedown', (e) => e.preventDefault()); x.addEventListener('click', () => { sel = null; pintarPill(); ta.focus(); }); pill.append(x);
     }
     function cerrar() { abierto = false; menu.hidden = true; quitar = -1; }
@@ -8511,7 +8528,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const nq = norm(q.trim());
       ops = lista.map((r, i) => ({ r, i })).filter((o) => !nq || norm(o.r.t).includes(nq));
       if (!nq || norm(ACC.t).includes(nq) || 'checklist'.includes(nq) || 'tarea'.includes(nq)) ops.unshift({ r: ACC, i: -2, fija: true });
-      if (nq && norm(ACC.t) !== nq && !lista.some((r) => norm(r.t) === nq) && lista.length < 12) ops.push({ crear: q.trim() });
+      if (!nq || norm('pagos').includes(nq) || norm(PAG.t).includes(nq)) ops.splice(ops[0] && ops[0].fija ? 1 : 0, 0, { r: PAG, i: -3, fija: true });
+      if (nq && norm(ACC.t) !== nq && !['pago', 'pagos'].includes(nq) && !lista.some((r) => norm(r.t) === nq) && lista.length < 12) ops.push({ crear: q.trim() });
       if (sel && !nq) ops.push({ quitarEtq: true });
       if (!ops.length) { cerrar(); return; }
       act = Math.min(act, ops.length - 1); menu.innerHTML = '';
@@ -8520,7 +8538,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         const it = document.createElement('div'); it.className = 'ns-it' + (k === act ? ' on' : ''); it.setAttribute('role', 'option');
         it.addEventListener('mousedown', (e) => e.preventDefault()); it.addEventListener('mouseenter', () => { act = k; menu.querySelectorAll('.ns-it').forEach((x, j) => x.classList.toggle('on', j === k)); });
         if (o.fija) {
-          const d = document.createElement('i'); d.className = 'ns-cb'; const n = document.createElement('span'); n.textContent = o.r.t; const sm = document.createElement('small'); sm.textContent = 'con casilla para marcar';
+          const d = document.createElement('i'); d.className = 'ns-cb' + (o.r.pago ? ' ns-pago' : ''); if (o.r.pago) d.textContent = '$'; const n = document.createElement('span'); n.textContent = o.r.t; const sm = document.createElement('small'); sm.textContent = o.r.pago ? 'con casilla y monto' : 'con casilla para marcar';
           it.append(d, n, sm);
         } else if (o.r) {
           const d = document.createElement('i'); d.style.background = o.r.c; const n = document.createElement('span'); n.textContent = o.r.t;
@@ -8603,7 +8621,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (notaAdj.some((u) => !u.a)) { setMsg('Espera a que terminen de subir los documentos.', true); return; }
     const archivos = notaAdj.map((u) => u.a);
     const rap = window.__notaRap ? window.__notaRap() : null;
-    if (rap && rap.accion && !$('nota-txt').value.trim()) { setMsg('Escribe qué acción hay que hacer.', true); $('nota-txt').focus(); return; }
+    if (rap && rap.accion && !$('nota-txt').value.trim()) { setMsg(rap.pago ? 'Escribe qué hay que pagar y el monto, por ejemplo: Luz eléctrica 45.' : 'Escribe qué acción hay que hacer.', true); $('nota-txt').focus(); return; }
     const texto = $('nota-txt').value.trim() || (rap && !archivos.length ? rap.t : ''); if ((!texto && !archivos.length) || !libroRef) return;
     const yo = yoUid;
     const pv = $('nota-para').value;
@@ -8616,7 +8634,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       ? { texto, para: 'dueno', autor: yo, autorNombre: invitado.nombre || '', color: invitado.color || '', creado: new Date().toISOString(), hecha: false }
       : { texto, para: $('nota-para').value || '', autor: 'dueno', autorNombre: '', color: '', creado: new Date().toISOString(), hecha: false };
     if (archivos.length) d.archivos = archivos;
-    if (rap) { d.etq = { t: rap.t, c: rap.c }; if (rap.accion) d.accion = true; if (window.__notaRapLimpiar) window.__notaRapLimpiar(); }
+    if (rap) { d.etq = { t: rap.t, c: rap.c }; if (rap.accion) d.accion = true; if (rap.pago) { d.pago = true; const mt = leerMonto(texto); if (mt) d.monto = mt; } if (window.__notaRapLimpiar) window.__notaRapLimpiar(); }
     if (d.para === '__todos') { miembros.forEach((m) => libroRef.collection('notas').add({ ...d, para: m.id, todos: true })); $('nota-txt').value = ''; notaAdj = []; pintarAdjNota(); setMsg(`Nota enviada a todos (${miembros.length}).`); return; }
     libroRef.collection('notas').add(d);
     $('nota-txt').value = ''; notaAdj = []; pintarAdjNota();
