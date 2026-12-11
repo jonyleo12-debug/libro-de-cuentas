@@ -2769,9 +2769,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     beltran:  { name: 'Beltrán Inmobiliaria', light: ['#161c35', '#e3e6f0'], dark: ['#9eabdc', '#232b4d'] },
   }, { get(t, k) { if (typeof k === 'string' && !t[k] && /^c-[0-9a-f]{6}$/.test(k)) t[k] = mkColor(k); return t[k]; },
        has(t, k) { return (typeof k === 'string' && /^c-[0-9a-f]{6}$/.test(k)) || k in t; } });
-  const BASE_COLORS = ['azul', 'rojo', 'morado', 'rosado', 'verde', 'tomate', 'beltran'];
+  const BASE_COLORS = ['beltran', 'azul', 'rojo', 'morado', 'rosado', 'verde', 'tomate'];
   let colorFijo = '';
-  let colorKey = 'azul';
+  let colorKey = 'beltran';
   try { let k = localStorage.getItem('libro-color'); if (k === 'amarillo') k = 'tomate'; if (k && COLORS[k]) colorKey = k; } catch (e) {}
   const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
   function applyColor() {
