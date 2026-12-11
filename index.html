@@ -2753,6 +2753,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     rosado:   { name: 'Rosado',   light: ['#c2367e', '#fbe4f0'], dark: ['#f08cc0', '#3a2030'] },
     verde:   { name: 'Verde',   light: ['#1f6b57', '#e3efea'], dark: ['#5cbf9f', '#1d3029'] },
     tomate:   { name: 'Tomate',   light: ['#e0561f', '#fde8de'], dark: ['#ff8a5c', '#3a2419'] },
+    yo:       { name: 'Tomate (dueño)', light: ['#ff8a3d', '#ffeadb'], dark: ['#ffa266', '#3a2419'] },
     beltran:  { name: 'Beltrán Inmobiliaria', light: ['#161c35', '#e3e6f0'], dark: ['#9eabdc', '#232b4d'] },
   }, { get(t, k) { if (typeof k === 'string' && !t[k] && /^c-[0-9a-f]{6}$/.test(k)) t[k] = mkColor(k); return t[k]; },
        has(t, k) { return (typeof k === 'string' && /^c-[0-9a-f]{6}$/.test(k)) || k in t; } });
@@ -4003,7 +4004,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   let captPin = false;
   // A capture zone can be assigned to a user; it then takes that user's color.
-  const colorZona = (u) => { if (!u) return COLOR_ZONA; const k = u === 'dueno' ? (invitado ? '' : colorKey) : ((miembros.find((m) => m.id === u) || {}).color || ''); return (COLORS[k] || COLORS.azul).light[0]; };
+  const colorZona = (u) => { if (!u) return COLOR_ZONA; const k = u === 'dueno' ? 'yo' : ((miembros.find((m) => m.id === u) || {}).color || ''); return (COLORS[k] || COLORS.azul).light[0]; };
   function menuResponsable(btn, c) {
     document.querySelectorAll('.usr-menu').forEach((x) => x.remove());
     const m = document.createElement('div'); m.className = 'usr-menu';
@@ -4011,7 +4012,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const ops = [['dueno', invitado ? nombreDueno() : 'Yo'], ...miembros.map((mm) => [mm.id, mm.nombre || usuarioDe(mm.email)]), ...exts.map((x) => [x, x.slice(4) + ' (externo)']), ['', 'Quitar usuario']];
     const poner = (id) => { m.remove(); c.responsable = id; col('casos').doc(c.id).update({ responsable: id }).catch(() => setMsg('No se pudo asignar el usuario.', true)); };
     ops.forEach(([id, nom]) => { if (id === '' && !c.responsable) return; const b = document.createElement('button'); b.type = 'button';
-      const k = id === 'dueno' ? colorKey : ((miembros.find((mm) => mm.id === id) || {}).color || ''); const dot = document.createElement('i'); dot.style.background = id.startsWith('ext:') ? '#6b7079' : id ? (COLORS[k] || COLORS.azul).light[0] : 'transparent';
+      const k = id === 'dueno' ? 'yo' : ((miembros.find((mm) => mm.id === id) || {}).color || ''); const dot = document.createElement('i'); dot.style.background = id.startsWith('ext:') ? '#6b7079' : id ? (COLORS[k] || COLORS.azul).light[0] : 'transparent';
       b.append(dot, document.createTextNode(nom)); if (id === c.responsable) b.classList.add('on');
       b.addEventListener('click', () => poner(id)); m.appendChild(b); });
     const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'usr-ext'; inp.placeholder = 'Otro abogado… (Enter)';
@@ -6706,7 +6707,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       ar.appendChild(ai); tr.appendChild(ar);
       const n = document.createElement('td'); n.textContent = c.nombre;
       { const ub = document.createElement('button'); ub.type = 'button'; ub.className = 'caso-usr' + (c.responsable ? ' tiene' : ''); const u = c.responsable;
-        const col_ = u && u.startsWith('ext:') ? '#6b7079' : u ? ((COLORS[u === 'dueno' ? colorKey : ((miembros.find((m) => m.id === u) || {}).color || '')] || COLORS.azul).light[0]) : '';
+        const col_ = u && u.startsWith('ext:') ? '#6b7079' : u ? ((COLORS[u === 'dueno' ? 'yo' : ((miembros.find((m) => m.id === u) || {}).color || '')] || COLORS.azul).light[0]) : '';
         if (col_) ub.style.setProperty('--uc', col_); ub.title = u ? 'Responsable: ' + (u.startsWith('ext:') ? u.slice(4) : nombreUsuario(u)) : 'Asignar usuario';
         ub.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>';
         ub.addEventListener('click', (e) => { e.stopPropagation(); menuResponsable(ub, c); }); n.prepend(ub); }
@@ -8465,7 +8466,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
           const li = document.createElement('li');
           const mio = r.autor === (invitado ? yo : 'dueno');
           let quien = mio ? 'Tú' : r.autor === 'dueno' ? (invitado ? nombreDueno() : 'Tú') : (() => { const m = miembros.find((x) => x.id === r.autor); return m ? (m.nombre || usuarioDe(m.email)) : (r.autorNombre || 'Usuario'); })();
-          const ck = r.autor === 'dueno' ? colorKey : (miembros.find((x) => x.id === r.autor) || {}).color || r.color;
+          const ck = r.autor === 'dueno' ? 'yo' : (miembros.find((x) => x.id === r.autor) || {}).color || r.color;
           if (ck && COLORS[ck]) li.style.setProperty('--rc', COLORS[ck].light[0]);
           const b = document.createElement('b'); b.textContent = quien;
           const tx = document.createElement('span'); tx.textContent = r.texto;
