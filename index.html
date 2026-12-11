@@ -4061,7 +4061,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // Land outlines: the app color, half transparent (gray when sold).
   let polysG = [];
   const colorAcc = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2a52a8';
-  const colorPoli = (x) => cerrada(x) ? '#8a8a8a' : promoDe(x) ? promoDe(x).c : colorAcc();
+  const colorPoli = (x) => cerrada(x) ? '#8a8a8a' : promoDe(x) ? promoDe(x).c : '#ff8a3d';
   function pintarPoligonos() {
     const vs = visibles().filter((x) => x.poligono.length > 2 && !(dibujo && dibujo.id === x.id));
     if (motor === 'g' && mapaG) {
@@ -4131,7 +4131,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   function dibPintar() {
     if (!dibujo) return;
-    const c = dibujo.zona ? colorZona($('dib-usr').value) : colorAcc(), pts = dibujo.pts, vivo = !!(arrastre && arrastre.activo);
+    const c = dibujo.zona ? colorZona($('dib-usr').value) : '#ff8a3d', pts = dibujo.pts, vivo = !!(arrastre && arrastre.activo);
     mapaArrastrable(!vivo && pts.length > 2);
     if (dibujo.capa) { try { dibujo.capa.forEach((o) => (o.setMap ? o.setMap(null) : o.remove())); } catch (e) {} }
     dibujo.capa = [];
