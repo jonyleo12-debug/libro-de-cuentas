@@ -646,7 +646,12 @@ body.invitado.sin-dinero .calc-btn { display: none; }
 .nf-dorso h2 { margin: 0; }
 .acc-box { overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding-right: 26px; min-height: 0; }
 .acc-g { --gc: #3b6fd8; min-width: 0; background: var(--panel); border: 1px solid color-mix(in srgb, var(--gc) 18%, var(--line)); border-radius: 16px; padding: 12px 14px 6px; box-shadow: 0 1px 2px rgba(15, 20, 40, .04), 0 6px 18px -12px color-mix(in srgb, var(--gc) 45%, transparent); background-image: linear-gradient(180deg, color-mix(in srgb, var(--gc) 7%, transparent), transparent 56px); }
-.acc-g[data-k="pag"] { --gc: #0d9488; } .acc-g[data-k="arr"] { --gc: #12a07a; } .acc-g[data-k="acc"] { --gc: #3b6fd8; } .acc-g[data-k="nt"] { --gc: #f59e0b; } .acc-g[data-k="aud"] { --gc: #db2777; } .acc-g[data-k="sat"] { --gc: #7a5cf0; }
+.acc-g[data-k="cam"] { --gc: #ff8a3d; } .acc-g[data-k="pag"] { --gc: #0d9488; }
+.prop-card.por-cambio-card { outline: 2px solid color-mix(in srgb, var(--pc) 75%, transparent); outline-offset: 2px; position: relative; }
+.prop-card.por-cambio-card::after { content: attr(data-por); position: absolute; top: -10px; right: 14px; z-index: 3; padding: 2px 9px; border-radius: 999px; background: var(--pc); color: #fff; font: 600 11px var(--font-body); pointer-events: none; }
+.acc-g li.acc-cambio > span b { font-weight: 600; color: var(--pc); }
+.acc-g .acc-ok { flex: none; width: 24px; height: 24px; min-width: 24px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--pc) 14%, transparent); color: var(--pc); box-shadow: none; font-size: 13px; font-weight: 700; cursor: pointer; }
+.acc-g .acc-ok:hover { background: var(--pc); color: #fff; } .acc-g[data-k="arr"] { --gc: #12a07a; } .acc-g[data-k="acc"] { --gc: #3b6fd8; } .acc-g[data-k="nt"] { --gc: #f59e0b; } .acc-g[data-k="aud"] { --gc: #db2777; } .acc-g[data-k="sat"] { --gc: #7a5cf0; }
 .acc-g h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font: 600 13.5px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--fg); }
 .acc-g h3 .acc-ic { width: 26px; height: 26px; flex: none; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--gc) 14%, transparent); color: var(--gc); font-size: 13px; font-weight: 700; }
 .acc-g h3 .acc-n { margin-left: auto; min-width: 22px; padding: 2px 8px; border-radius: 999px; background: var(--gc); color: #fff; font-size: 11.5px; font-weight: 600; text-align: center; }
@@ -2696,7 +2701,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   let invitado = null; // { owner, rol, color, nombre, ownerEmail } when signed in as someone else's assistant
   let miembros = [];
   // When an assistant writes, every case-related change carries their mark ("por") so the owner sees who did it.
-  const FIRMADAS = ['casos', 'audiencias', 'movimientos'];
+  const FIRMADAS = ['casos', 'audiencias', 'movimientos', 'lugares', 'interesados', 'visitas', 'zonas', 'crm', 'pizarras', 'fijos', 'inversiones', 'disenos', 'campanas', 'publicaciones', 'videos'];
   const firma = () => ({ color: invitado.color || '', nombre: invitado.nombre || '', fecha: new Date().toISOString() });
   // Each business keeps its own book: the law firm uses the original collections, the real-estate agency a separate copy under negocios/inmobiliaria.
   // The list of businesses (id + name the owner chose) lives on the book document and is cached in this browser.
@@ -2737,7 +2742,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       doc: (id) => { const r = c.doc(id); const prev = name === 'audiencias' ? auds.find((a) => a.id === id) : name === 'movimientos' ? rows.find((m) => m.id === id) : null; return firmarDoc(r, prev && prev.casoId); },
       add: async (d) => { const r = await c.add({ ...d, por: firma() }); marcarCaso(d); return r; } };
   };
-  const leerPor = (x) => (x && x.por && typeof x.por === 'object' && x.por.color) ? { color: String(x.por.color), nombre: String(x.por.nombre || ''), fecha: String(x.por.fecha || '') } : null;
+  const leerPor = (x) => (x && x.por && typeof x.por === 'object' && (x.por.color || x.por.nombre)) ? { color: String(x.por.color), nombre: String(x.por.nombre || ''), fecha: String(x.por.fecha || '') } : null;
   const colorPor = (p) => (COLORS[p.color] || COLORS.azul).light[0];
   function marcaPor(p, alQuitar) {
     const b = document.createElement(alQuitar ? 'button' : 'span'); if (alQuitar) b.type = 'button';
@@ -3600,7 +3605,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const act = document.activeElement, kAct = act && act.closest && act.closest('#prop-lista') ? act.dataset.k : null, selAct = kAct && act.selectionStart != null ? [act.selectionStart, act.selectionEnd] : null;
     requestAnimationFrame(() => { if (!kAct) return; const el = document.querySelector(`#prop-lista [data-k="${kAct}"]`); if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); if (selAct) try { el.setSelectionRange(...selAct); } catch (e) {} } });
     $('prop-lista').replaceChildren(...vs.map((x) => {
-      const li = document.createElement('li'); li.className = 'prop-card' + (propSel === x.id ? ' sel' : '') + (cerrada(x) ? ' cerrada' : '') + (corrAlerta(x) && !cerrada(x) ? ' corr-alerta' : ''); li.dataset.id = x.id; li.tabIndex = 0;
+      const li = document.createElement('li'); li.className = 'prop-card' + (propSel === x.id ? ' sel' : '') + (cerrada(x) ? ' cerrada' : '') + (corrAlerta(x) && !cerrada(x) ? ' corr-alerta' : ''); if (x.por && !invitado) { li.classList.add('por-cambio-card'); li.style.setProperty('--pc', colorPor(x.por)); li.dataset.por = 'Cambio de ' + (x.por.nombre || 'un usuario'); } li.dataset.id = x.id; li.tabIndex = 0;
       const pin = document.createElement('div'); pin.className = 'pc-in'; li.appendChild(pin);
       const cara = document.createElement('div'); cara.className = 'pc-cara'; pin.appendChild(cara);
       if (volteadas.has(x.id)) li.classList.add('vuelta');
@@ -4503,7 +4508,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       box.appendChild(g);
     });
   }
-  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), juntas: v.juntas && typeof v.juntas === 'object' ? Object.fromEntries(Object.entries(v.juntas).filter(([k, j]) => /^\d+$/.test(k) && (j === 0 || j === 1))) : {}, orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
+  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, por: leerPor(v), lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), juntas: v.juntas && typeof v.juntas === 'object' ? Object.fromEntries(Object.entries(v.juntas).filter(([k, j]) => /^\d+$/.test(k) && (j === 0 || j === 1))) : {}, orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
     dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [], recorrido: Array.isArray(v.recorrido) ? v.recorrido.filter((e) => e && e.url && e.id) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
@@ -4516,6 +4521,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function suscribirMkt() {
     if (!tablaInv('mkt')) return;
     try { col('pizarras').onSnapshot((snap) => {
+      try { raw['pizarras'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego();
       pizarras = snap.docs.map((d) => { const v = d.data() || {}; return { id: d.id, nombre: String(v.nombre || 'Pizarra'), creado: String(v.creado || ''), items: Array.isArray(v.items) ? v.items : [], lineas: Array.isArray(v.lineas) ? v.lineas : [], tipo: v.tipo === 'vid' ? 'vid' : 'img', guion: String(v.guion || ''), guionHtml: String(v.guionHtml || ''), escenas: Array.isArray(v.escenas) ? v.escenas : [], docs: Array.isArray(v.docs) ? v.docs.filter((x) => x && x.id) : [], actualizado: String(v.actualizado || '') }; }).sort((a, b) => a.creado.localeCompare(b.creado)); pzTodas = pizarras; pizarras = pzTodas.filter((p) => p.tipo === pzTipo());
       if (!pzId || !pizarras.some((p) => p.id === pzId)) { let g = ''; try { g = localStorage.getItem('libro-pizarra-' + negocio) || ''; } catch (e) {} pzId = (pizarras.find((p) => p.id === g) || pizarras[0] || {}).id || null; pz = null; }
       const p = pizarras.find((q) => q.id === pzId);
@@ -5251,16 +5257,16 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (lugaresUnsub || !tablaInv('inmo')) return;
     if (!window.__inmoUnido) { window.__inmoUnido = true; unirInmo(); }
     try { lugaresUnsub = col('lugares').onSnapshot((snap) => {
-      try { raw['lugares'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {}
+      try { raw['lugares'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego();
       lugares = snap.docs.map(leerProp).sort(ordenProps); try { sincronizarWeb(); } catch (e) {}
       pintarProps(); flRefrescar();
     }, () => {}); } catch (e) {}
-    try { col('zonas').onSnapshot((snap) => { try { raw['zonas'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {}
+    try { col('zonas').onSnapshot((snap) => { try { raw['zonas'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego();
       zonas = snap.docs.map((d) => zonaDe(d.id, d.data() || {})).filter((z) => z.poligono.length > 2);
       pintarPins(); flRefrescar();
     }, () => {}); } catch (e) {}
-    try { col('interesados').onSnapshot((snap) => { try { raw['interesados'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} interesados = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || ''))); flRefrescar(); pintarLista(); }, () => {}); } catch (e) {}
-    try { col('visitas').onSnapshot((snap) => { try { raw['visitas'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} visitas = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })); flRefrescar(); pintarLista(); }, () => {}); } catch (e) {}
+    try { col('interesados').onSnapshot((snap) => { try { raw['interesados'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego(); interesados = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || ''))); flRefrescar(); pintarLista(); }, () => {}); } catch (e) {}
+    try { col('visitas').onSnapshot((snap) => { try { raw['visitas'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego(); visitas = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })); flRefrescar(); pintarLista(); }, () => {}); } catch (e) {}
   }
 
   // Sale workflow after capture: buyers (Interesados), property visits (Visitas) and closing (Cierre: reservation, sale, paperwork, commission into the books).
@@ -5615,7 +5621,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   function suscribirCrm() {
     try { col('crm').onSnapshot((snap) => {
-      try { raw['crm'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {}
+      try { raw['crm'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego();
       const viejo = crmAct; crm = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
       if (viejo) { const n = crm.find((x) => x.id === viejo.id); if (n) { CRM_CAMPOS.forEach(([, k]) => { n[k] = viejo[k]; }); crmAct = n; crmEtapas(); crmNotas(); } }
       crmPintar();
@@ -8368,6 +8374,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }, () => { biblio = []; renderBiblio(); });
   }
   const accAbiertos = new Set();
+  let accT = 0; function accLuego() { clearTimeout(accT); accT = setTimeout(() => { try { renderAcciones(); } catch (e) {} }, 250); }
+  // Every change an assistant makes carries por {color, nombre, fecha}; the owner sees them all here and ticks them off.
+  const CAMBIO_COLS = { casos: ['Caso', (x) => x.nombre], movimientos: ['Movimiento', (x) => x.descripcion || x.categoria], audiencias: ['Audiencia', (x) => x.caso || x.tipo], lugares: ['Propiedad', (x) => x.nombre || 'Sin título'], interesados: ['Interesado', (x) => x.nombre], visitas: ['Visita', (x) => x.fecha], zonas: ['Zona', (x) => x.nombre], crm: ['CRM', (x) => x.nombre || x.cliente], pizarras: ['Marketing', (x) => x.nombre], fijos: ['Fijo', (x) => x.descripcion || x.categoria], inversiones: ['Inversión', (x) => x.nombre] };
+  function cambiosUsuarios() {
+    const out = [];
+    Object.entries(CAMBIO_COLS).forEach(([k, [tipo, nom]]) => { Object.entries(raw[k] || {}).forEach(([id, x]) => { const p = leerPor(x); if (p) out.push({ k, id, tipo, nombre: String(nom(x || {}) || '').trim(), p }); }); });
+    return out.sort((a, b) => String(b.p.fecha).localeCompare(String(a.p.fecha)));
+  }
   const RX_MONTO = /\$?\s*(\d+(?:[.,]\d+)*)(?!.*\d)/;
   const leerMonto = (t) => { const m = RX_MONTO.exec(String(t || '')); if (!m) return 0; let v = m[1]; if (/,\d{1,2}$/.test(v)) v = v.replace(/\./g, '').replace(',', '.'); else if (/\.\d{1,2}$/.test(v)) v = v.replace(/,/g, ''); else v = v.replace(/[.,]/g, ''); const n = Number(v); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
   const sinMonto = (t) => String(t || '').replace(RX_MONTO, '').replace(/[\s:·\-–—]+$/, '').trim();
@@ -8376,8 +8390,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const box = document.getElementById('acciones'); if (!box) return;
     const grupos = [];
     const grupo = (titulo, items) => { if (!items.length) return;
-      const k = /^Pagos$/.test(titulo) ? 'pag' : /arriendo/i.test(titulo) ? 'arr' : /^Acciones/.test(titulo) ? 'acc' : /^Notas/.test(titulo) ? 'nt' : /Audiencias/.test(titulo) ? 'aud' : /e-SATJE/.test(titulo) ? 'sat' : 'nt';
-      const IC = { pag: '$', arr: '⌂', acc: '✓', nt: '✎', aud: '⚖', sat: '↻' };
+      const k = /^Cambios de usuarios/.test(titulo) ? 'cam' : /^Pagos$/.test(titulo) ? 'pag' : /arriendo/i.test(titulo) ? 'arr' : /^Acciones/.test(titulo) ? 'acc' : /^Notas/.test(titulo) ? 'nt' : /Audiencias/.test(titulo) ? 'aud' : /e-SATJE/.test(titulo) ? 'sat' : 'nt';
+      const IC = { cam: '✦', pag: '$', arr: '⌂', acc: '✓', nt: '✎', aud: '⚖', sat: '↻' };
       const g = document.createElement('div'); g.className = 'acc-g'; g.dataset.k = k;
       const h = document.createElement('h3'); const ic = document.createElement('span'); ic.className = 'acc-ic'; ic.textContent = IC[k]; const tt = document.createElement('span'); tt.textContent = titulo; const nn = document.createElement('span'); nn.className = 'acc-n'; nn.textContent = items.length; h.append(ic, tt, nn);
       const ul = document.createElement('ul'); const MAX = 6, abierto = accAbiertos.has(k);
@@ -8387,6 +8401,20 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const item = (txt, extra) => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = txt; a.title = txt; li.append(a); if (extra) li.append(extra); return li; };
     const peq = (t) => { const sm = document.createElement('small'); sm.textContent = t; return sm; };
     const yo = yoUid;
+    if (!invitado) {
+      const cs = cambiosUsuarios();
+      grupo('Cambios de usuarios', cs.map((c) => {
+        const li = document.createElement('li'); li.className = 'acc-cambio'; li.style.setProperty('--pc', colorPor(c.p));
+        const tx = document.createElement('span'); const d = document.createElement('i'); d.className = 'acc-etq'; d.style.background = colorPor(c.p);
+        const b = document.createElement('b'); b.textContent = c.p.nombre || 'Usuario';
+        tx.append(d, b, ` · ${c.tipo}${c.nombre ? ': ' + nombrePropio(c.nombre) : ''}`); tx.title = tx.textContent;
+        const f = c.p.fecha ? new Date(c.p.fecha) : null;
+        const sm = peq(f ? (f.toDateString() === new Date().toDateString() ? f.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }) : f.toLocaleDateString('es-EC', { day: 'numeric', month: 'short' })) : '');
+        const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'acc-ok'; ok.textContent = '✓'; ok.title = 'Marcar como revisado';
+        ok.addEventListener('click', (e) => { e.stopPropagation(); li.style.opacity = '.4'; baseNegocio(c.k).collection(c.k).doc(c.id).update({ por: null }).catch(() => { li.style.opacity = ''; setMsg('No se pudo marcar como revisado.', true); }); });
+        li.append(tx, sm, ok); return li;
+      }));
+    }
     if (!invitado && !sinDinero()) {
       const mA = (document.getElementById('mes') && document.getElementById('mes').value) || thisMonth;
       const arr = entriesFor(mA).filter((r) => r.tipo === 'Ingreso' && /arriend/i.test(r.categoria + ' ' + r.descripcion)).sort((a, b) => a.fecha.localeCompare(b.fecha));
