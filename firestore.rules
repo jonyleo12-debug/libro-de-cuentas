@@ -61,6 +61,7 @@ service cloud.firestore {
       match /pizarras/{id} { allow read, write: if puede(uid, 'mkt'); }
       match /disenos/{id} { allow read, write: if puede(uid, 'mkt'); }
       match /edfotos/{id} { allow read, write: if puede(uid, 'mkt'); }
+      match /agenda/{id} { allow read, write: if esAsistente(uid); }
       match /campanas/{id} { allow read, write: if puede(uid, 'mkt'); }
       match /publicaciones/{id} { allow read, write: if puede(uid, 'mkt'); }
       match /videos/{id} { allow read, write: if puede(uid, 'mkt'); }
