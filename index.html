@@ -647,8 +647,9 @@ body.invitado.sin-dinero .calc-btn { display: none; }
 .acc-box { overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding-right: 26px; min-height: 0; }
 .acc-g { --gc: #3b6fd8; min-width: 0; background: var(--panel); border: 1px solid color-mix(in srgb, var(--gc) 18%, var(--line)); border-radius: 16px; padding: 12px 14px 6px; box-shadow: 0 1px 2px rgba(15, 20, 40, .04), 0 6px 18px -12px color-mix(in srgb, var(--gc) 45%, transparent); background-image: linear-gradient(180deg, color-mix(in srgb, var(--gc) 7%, transparent), transparent 56px); }
 .acc-g[data-k="cam"] { --gc: #ff8a3d; } .acc-g[data-k="pag"] { --gc: #0d9488; }
-.prop-card.por-cambio-card { outline: 2px solid color-mix(in srgb, var(--pc) 75%, transparent); outline-offset: 2px; position: relative; }
-.prop-card.por-cambio-card::after { content: attr(data-por); position: absolute; top: -10px; right: 14px; z-index: 3; padding: 2px 9px; border-radius: 999px; background: var(--pc); color: #fff; font: 600 11px var(--font-body); pointer-events: none; }
+.por-borde { position: relative; }
+.por-borde::before { content: ''; position: absolute; inset: 0; border: 2.5px solid var(--pc); border-radius: inherit; pointer-events: none; z-index: 4; }
+.por-borde::after { content: attr(data-por); position: absolute; top: 8px; right: 8px; z-index: 5; padding: 2px 9px; border-radius: 999px; background: var(--pc); color: #fff; font: 600 11px var(--font-body); pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
 .acc-g li.acc-cambio > span b { font-weight: 600; color: var(--pc); }
 .acc-g .acc-ok { flex: none; width: 24px; height: 24px; min-width: 24px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--pc) 14%, transparent); color: var(--pc); box-shadow: none; font-size: 13px; font-weight: 700; cursor: pointer; }
 .acc-g .acc-ok:hover { background: var(--pc); color: #fff; } .acc-g[data-k="arr"] { --gc: #12a07a; } .acc-g[data-k="acc"] { --gc: #3b6fd8; } .acc-g[data-k="nt"] { --gc: #f59e0b; } .acc-g[data-k="aud"] { --gc: #db2777; } .acc-g[data-k="sat"] { --gc: #7a5cf0; }
@@ -2744,6 +2745,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   };
   const leerPor = (x) => (x && x.por && typeof x.por === 'object' && (x.por.color || x.por.nombre)) ? { color: String(x.por.color), nombre: String(x.por.nombre || ''), fecha: String(x.por.fecha || '') } : null;
   const colorPor = (p) => (COLORS[p.color] || COLORS.azul).light[0];
+  // Paint the border of a card in the color of the user who last changed it (until the owner marks it reviewed).
+  function bordePor(elm, x) { const p = leerPor(x); if (!elm || !p) return; elm.classList.add('por-borde'); elm.style.setProperty('--pc', colorPor(p)); elm.dataset.por = 'Cambio de ' + (p.nombre || 'un usuario'); }
   function marcaPor(p, alQuitar) {
     const b = document.createElement(alQuitar ? 'button' : 'span'); if (alQuitar) b.type = 'button';
     b.className = 'tag por-chip'; b.style.setProperty('--pc', colorPor(p));
@@ -3605,7 +3608,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const act = document.activeElement, kAct = act && act.closest && act.closest('#prop-lista') ? act.dataset.k : null, selAct = kAct && act.selectionStart != null ? [act.selectionStart, act.selectionEnd] : null;
     requestAnimationFrame(() => { if (!kAct) return; const el = document.querySelector(`#prop-lista [data-k="${kAct}"]`); if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); if (selAct) try { el.setSelectionRange(...selAct); } catch (e) {} } });
     $('prop-lista').replaceChildren(...vs.map((x) => {
-      const li = document.createElement('li'); li.className = 'prop-card' + (propSel === x.id ? ' sel' : '') + (cerrada(x) ? ' cerrada' : '') + (corrAlerta(x) && !cerrada(x) ? ' corr-alerta' : ''); if (x.por && !invitado) { li.classList.add('por-cambio-card'); li.style.setProperty('--pc', colorPor(x.por)); li.dataset.por = 'Cambio de ' + (x.por.nombre || 'un usuario'); } li.dataset.id = x.id; li.tabIndex = 0;
+      const li = document.createElement('li'); li.className = 'prop-card' + (propSel === x.id ? ' sel' : '') + (cerrada(x) ? ' cerrada' : '') + (corrAlerta(x) && !cerrada(x) ? ' corr-alerta' : ''); bordePor(li, x); li.dataset.id = x.id; li.tabIndex = 0;
       const pin = document.createElement('div'); pin.className = 'pc-in'; li.appendChild(pin);
       const cara = document.createElement('div'); cara.className = 'pc-cara'; pin.appendChild(cara);
       if (volteadas.has(x.id)) li.classList.add('vuelta');
@@ -4549,7 +4552,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const nuevo = el('button', 'mk-nuevo'); nuevo.innerHTML = '<i>+</i>Nuevo video<small>Escribe el guion y arma la pizarra</small>'; nuevo.type = 'button'; nuevo.addEventListener('click', () => { if (mkNuevo) mkNuevo(); });
     const gal = el('div', 'mk-gal'); gal.appendChild(nuevo);
     lista.forEach((p) => {
-      const c = el('div', 'mk-card'); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Abrir ' + p.nombre);
+      const c = el('div', 'mk-card'); bordePor(c, (raw['pizarras'] || {})[p.id]); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Abrir ' + p.nombre);
       const mini = el('div', 'mk-mini'), foto = (p.items || []).find((i) => i.t === 'img' && i.url && !/assets\/planos\//.test(i.url)) || (p.items || []).find((i) => i.t === 'img' && i.url);
       if (foto) { const im = el('img'); im.src = foto.url; im.alt = ''; im.loading = 'lazy'; mini.appendChild(im); } else { const pa = el('div', 'mk-papel'); pa.textContent = (p.guion || '').split('\n').filter((l) => l.trim()).slice(0, 8).join('\n'); mini.appendChild(pa); }
       const nE = (p.escenas || []).length, meta = [nE ? `${nE} escena${nE > 1 ? 's' : ''}` : '', mkFecha(p.actualizado || p.creado)].filter(Boolean).join(' · ');
@@ -5320,7 +5323,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // Interesados
   function cardInteresado(q) {
     const ref = col('interesados').doc(q.id), g = (k) => (v) => { q[k] = v; ref.update({ [k]: v }); if (k === 'tipo' || k === 'presupuesto' || k === 'zona') flPintar(); };
-    const c = el('div', 'fl-card');
+    const c = el('div', 'fl-card'); bordePor(c, q);
     const f1 = el('div', 'fl-fila');
     f1.append(campo('input', 'fl-nom', { type: 'text', maxLength: 80, placeholder: 'Nombre del interesado', ariaLabel: 'Nombre' }, q.nombre, g('nombre')),
       campo('input', 'fl-txt', { type: 'tel', maxLength: 40, placeholder: 'Teléfono o correo', ariaLabel: 'Contacto' }, q.contacto, g('contacto')),
@@ -5355,7 +5358,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // Visitas
   function cardVisita(v) {
     const ref = col('visitas').doc(v.id), g = (k) => (val) => { v[k] = val; ref.update({ [k]: val }); };
-    const c = el('div', 'fl-card' + (v.hecha ? ' hecha' : ''));
+    const c = el('div', 'fl-card' + (v.hecha ? ' hecha' : '')); bordePor(c, v);
     const f1 = el('div', 'fl-fila');
     const est = el('button', 'fl-est' + (v.hecha ? ' si' : ''), v.hecha ? 'Hecha ✓' : 'Pendiente'); est.type = 'button'; est.title = 'Cambiar estado';
     est.addEventListener('click', () => { v.hecha = !v.hecha; ref.update({ hecha: v.hecha }); flPintar(); });
@@ -5494,7 +5497,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     crmGuardar(c, { etapa: k, notas }); if (dlgC.open && crmAct === c) { crmEtapas(); crmNotas(); }
   }
   function crmTarjeta(c) {
-    const t = el('div', 'crm-card'); t.draggable = true; t.tabIndex = 0; t.setAttribute('role', 'button');
+    const t = el('div', 'crm-card'); bordePor(t, c); t.draggable = true; t.tabIndex = 0; t.setAttribute('role', 'button');
     t.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', 'crm:' + c.id); e.dataTransfer.effectAllowed = 'move'; t.classList.add('arr'); });
     t.addEventListener('dragend', () => t.classList.remove('arr'));
     t.addEventListener('click', () => crmAbrir(c)); t.addEventListener('keydown', (e) => { if (e.key === 'Enter') crmAbrir(c); });
