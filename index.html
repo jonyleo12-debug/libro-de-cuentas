@@ -618,20 +618,33 @@ body.invitado .calc-btn { display: none; }
 .nf-cara { position: relative; display: grid; gap: 18px; align-content: start; }
 .nf-dorso { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; grid-template-rows: auto 1fr; gap: 12px; overflow: hidden; background: var(--panel); border-radius: 0 var(--r) var(--r) 0; }
 .nf-dorso h2 { margin: 0; }
-.acc-g { min-width: 0; }
-.acc-check label { flex: 1 1 auto; }
-.acc-box { overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; padding-right: 26px; min-height: 0; }
-.acc-g h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-.acc-g ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
-.acc-g li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13.5px; }
+.acc-box { overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding-right: 26px; min-height: 0; }
+.acc-g { --gc: #3b6fd8; min-width: 0; background: var(--panel); border: 1px solid color-mix(in srgb, var(--gc) 18%, var(--line)); border-radius: 16px; padding: 12px 14px 6px; box-shadow: 0 1px 2px rgba(15, 20, 40, .04), 0 6px 18px -12px color-mix(in srgb, var(--gc) 45%, transparent); background-image: linear-gradient(180deg, color-mix(in srgb, var(--gc) 7%, transparent), transparent 56px); }
+.acc-g[data-k="arr"] { --gc: #12a07a; } .acc-g[data-k="acc"] { --gc: #3b6fd8; } .acc-g[data-k="nt"] { --gc: #f59e0b; } .acc-g[data-k="aud"] { --gc: #7a5cf0; } .acc-g[data-k="sat"] { --gc: #ef6a4c; }
+.acc-g h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font: 600 13.5px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--fg); }
+.acc-g h3 .acc-ic { width: 26px; height: 26px; flex: none; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--gc) 14%, transparent); color: var(--gc); font-size: 13px; font-weight: 700; }
+.acc-g h3 .acc-n { margin-left: auto; min-width: 22px; padding: 2px 8px; border-radius: 999px; background: var(--gc); color: #fff; font-size: 11.5px; font-weight: 600; text-align: center; }
+.acc-g ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.acc-g li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; padding: 8px 2px; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); min-height: 22px; }
+.acc-g li:first-child { border-top: 0; }
 .acc-g li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acc-g li small { flex: none; color: var(--muted); white-space: nowrap; font-size: 12px; }
-.acc-g .link { font-size: 12.5px; white-space: nowrap; }
-.acc-check label { display: flex; align-items: center; gap: 8px; min-width: 0; text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.acc-g[data-k="arr"] li small { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--gc) 12%, transparent); color: var(--gc); font-weight: 600; }
+.acc-g[data-k="arr"] li.hecho small { background: transparent; color: var(--muted); }
+.acc-g .link { flex: none; font-size: 12px; font-weight: 600; white-space: nowrap; text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 0; background: color-mix(in srgb, var(--gc) 12%, transparent); color: var(--gc); box-shadow: none; cursor: pointer; }
+.acc-g .link:hover { background: var(--gc); color: #fff; }
+.acc-check label { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; min-width: 0; text-transform: none; letter-spacing: 0; font-size: 13.5px; color: var(--fg); cursor: pointer; }
 .acc-check label span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.acc-check input { width: 17px; height: 17px; flex: none; margin: 0; }
+.acc-check input { -webkit-appearance: none; appearance: none; width: 20px !important; min-width: 20px; max-width: 20px; height: 20px !important; min-height: 0; padding: 0 !important; flex: none; margin: 0; border-radius: 7px; border: 2px solid color-mix(in srgb, var(--gc) 55%, var(--line)); background: var(--panel); cursor: pointer; display: grid; place-items: center; transition: background .15s, border-color .15s; }
+.acc-check input::after { content: ''; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px, -1px); opacity: 0; }
+.acc-check input:checked { background: var(--gc); border-color: var(--gc); }
+.acc-check input:checked::after { opacity: 1; }
+.acc-check input:focus-visible { outline: 2px solid var(--gc); outline-offset: 2px; }
 .acc-check.hecho label span { text-decoration: line-through; color: var(--muted); }
-.acc-vacio { color: var(--muted); font-size: 13.5px; margin: 0; }
+.acc-mas { display: block; width: 100%; margin: 2px 0 6px; padding: 7px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--gc) 8%, transparent); color: var(--gc); font: 600 12.5px var(--font-body); box-shadow: none; cursor: pointer; }
+.acc-mas:hover { background: color-mix(in srgb, var(--gc) 15%, transparent); }
+.acc-vacio { margin: 0; padding: 22px 16px; text-align: center; color: var(--muted); font-size: 13.5px; border: 1px dashed var(--line); border-radius: 16px; }
+.acc-vacio::before { content: '✓'; display: grid; place-items: center; width: 38px; height: 38px; margin: 0 auto 8px; border-radius: 50%; background: color-mix(in srgb, #12a07a 14%, transparent); color: #12a07a; font-size: 18px; font-weight: 700; }
 @media (max-width: 900px) { .nf-dorso { border-radius: 0 0 var(--r) var(--r); } }
 @media (max-width: 900px) { .fila-nuevo { grid-template-columns: minmax(0, 1fr); } .fila-nuevo > #sec-notas { border-left: 0; border-top: 1px solid var(--line); } }
 body.invitado .fila-nuevo > #sec-notas { border: 0; }
@@ -8285,10 +8298,20 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       renderBiblio();
     }, () => { biblio = []; renderBiblio(); });
   }
+  const accAbiertos = new Set();
+  const nombrePropio = (t) => /[a-záéíóúñ]/.test(t) ? t : String(t).toLowerCase().replace(/(^|[\s\-'])([a-záéíóúñü])/g, (m, a, b) => a + b.toUpperCase());
   function renderAcciones() {
     const box = document.getElementById('acciones'); if (!box) return;
     const grupos = [];
-    const grupo = (titulo, items) => { if (!items.length) return; const g = document.createElement('div'); g.className = 'acc-g'; const h = document.createElement('h3'); h.textContent = `${titulo} (${items.length})`; const ul = document.createElement('ul'); ul.append(...items); g.append(h, ul); grupos.push(g); };
+    const grupo = (titulo, items) => { if (!items.length) return;
+      const k = /arriendo/i.test(titulo) ? 'arr' : /^Acciones/.test(titulo) ? 'acc' : /^Notas/.test(titulo) ? 'nt' : /Audiencias/.test(titulo) ? 'aud' : /e-SATJE/.test(titulo) ? 'sat' : 'nt';
+      const IC = { arr: '$', acc: '✓', nt: '✎', aud: '⚖', sat: '↻' };
+      const g = document.createElement('div'); g.className = 'acc-g'; g.dataset.k = k;
+      const h = document.createElement('h3'); const ic = document.createElement('span'); ic.className = 'acc-ic'; ic.textContent = IC[k]; const tt = document.createElement('span'); tt.textContent = titulo; const nn = document.createElement('span'); nn.className = 'acc-n'; nn.textContent = items.length; h.append(ic, tt, nn);
+      const ul = document.createElement('ul'); const MAX = 6, abierto = accAbiertos.has(k);
+      ul.append(...(items.length > MAX + 1 && !abierto ? items.slice(0, MAX) : items)); g.append(h, ul);
+      if (items.length > MAX + 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'acc-mas'; b.textContent = abierto ? 'Ver menos' : `Ver todos (${items.length})`; b.addEventListener('click', () => { if (abierto) accAbiertos.delete(k); else accAbiertos.add(k); renderAcciones(); }); g.append(b); }
+      grupos.push(g); };
     const item = (txt, extra) => { const li = document.createElement('li'); const a = document.createElement('span'); a.textContent = txt; a.title = txt; li.append(a); if (extra) li.append(extra); return li; };
     const peq = (t) => { const sm = document.createElement('small'); sm.textContent = t; return sm; };
     const yo = yoUid;
@@ -8306,7 +8329,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
             else await col('movimientos').doc(r.id).update({ accHecho: cb.checked });
           } catch (e) { cb.checked = !cb.checked; li.classList.toggle('hecho', cb.checked); setMsg('No se pudo guardar. Intenta de nuevo.', true); }
         });
-        const tx = document.createElement('span'); tx.textContent = r.descripcion || catTxt(r.categoria); tx.title = tx.textContent;
+        const tx = document.createElement('span'); tx.textContent = nombrePropio(r.descripcion || catTxt(r.categoria)); tx.title = tx.textContent;
         lb.append(cb, tx);
         li.append(lb, peq(usd.format(r.monto))); li.title = `${r.descripcion || r.categoria} · ${r.fecha.slice(8, 10)} ${MESES[Number(r.fecha.slice(5, 7)) - 1]}`;
         return li;
@@ -8324,7 +8347,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const ahora = Date.now(), semana = ahora + 7 * 864e5;
     grupo('Audiencias y diligencias en 7 días', auds.filter((a) => { const t = Date.parse(a.inicio); return t >= ahora - 36e5 && t <= semana; }).sort((a, b) => a.inicio.localeCompare(b.inicio)).map((a) => { const d = new Date(a.inicio); return item(a.caso || a.tipo || 'Audiencia', peq(d.toLocaleDateString('es-EC', { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }))); }));
     try {
-      grupo('Revisar en e-SATJE', casos.filter((c) => !c.archivado && causasDe(c).length && diasDesde(c.revisado) > DIAS_REVISAR).map((c) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'Revisar ↗'; b.addEventListener('click', () => { abrirEsatje(causasDe(c)[0], c); }); return item(c.nombre, b); }));
+      grupo('Revisar en e-SATJE', casos.filter((c) => !c.archivado && causasDe(c).length && diasDesde(c.revisado) > DIAS_REVISAR).map((c) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = 'Revisar ↗'; b.addEventListener('click', () => { abrirEsatje(causasDe(c)[0], c); }); return item(nombrePropio(c.nombre), b); }));
     } catch (e) {}
     if (!grupos.length) { const p = document.createElement('p'); p.className = 'acc-vacio'; p.textContent = 'No tienes acciones pendientes. Todo al día.'; box.replaceChildren(p); }
     else box.replaceChildren(...grupos);
