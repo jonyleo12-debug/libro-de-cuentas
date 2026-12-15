@@ -5768,7 +5768,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       reglas.tarifas ? 'Tarifas y condiciones autorizadas (no ofrezcas nada fuera de esto):\n' + reglas.tarifas : 'No hay tarifas autorizadas: no des precios de servicios ni comisiones.',
       'Temas que SIEMPRE pasas a un humano (escalar): ' + (reglas.escalar || BASE.escalar) + '. Si aparece uno, no lo resuelvas tú: escala con un resumen ejecutivo.',
       reglas.ins ? 'Instrucciones del dueño: ' + reglas.ins : '',
-      'Propiedades disponibles (úsalas solo si encajan, nunca inventes otras ni cambies sus precios):\n' + (inventario() || '(no hay propiedades cargadas)'),
+      window.__iaDatosNeg ? 'Datos de la app: todas las propiedades, interesados, visitas, clientes del CRM y campañas (úsalos para recomendar propiedades que encajen, cruzar a un contacto con un interesado o una visita, y no inventes nada fuera de esto; lo marcado [PRIVADO] y los datos de otros clientes nunca se le dicen a un cliente):' + window.__iaDatosNeg(window.__iaLigero && window.__iaLigero() ? 6000 : 16000)
+        : 'Propiedades disponibles (úsalas solo si encajan, nunca inventes otras ni cambies sus precios):\n' + (inventario() || '(no hay propiedades cargadas)'),
       'Reglas: no inventes datos del cliente; no prometas descuentos; mensajes de WhatsApp naturales, sin plantillas genéricas, personalizados con el historial, máximo 4 frases, que terminen con una pregunta o propuesta concreta.'].filter(Boolean).join('\n\n');
     const ficha = (c) => ({ id: c.id, nombre: c.nombre || '', etapa: c.etapa || 'nuevo', interes: c.interes || '', valor: Number(c.valor) || 0, origen: c.origen || '', tieneTelefono: !!crmTel(c.telefono),
       proximo: c.proximo || '', proxNota: c.proxNota || '', diasSinActividad: diasDesde(c.actualizado || c.creado), calif: c.calif || '', bant: c.bant || null,
@@ -9439,6 +9440,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (dinero && !invitado && typeof invs !== 'undefined' && invs.length) { L.push('', '## Inversiones'); invs.forEach((x) => L.push(`- ${x.nombre}${x.categoria ? ' | ' + x.categoria : ''}${x.tasa ? ' | tasa ' + x.tasa + '% anual' : ''}`)); }
       return L.join('\n');
     }
+    window.__iaDatosNeg = (tope) => { const t = datosNegocio(); return tope && t.length > tope ? t.slice(0, tope) + '\n[… recortado]' : t; };
     window.__iaDatosApp = (tope) => { const t = 'Datos de la app (fuente real, no inventes nada fuera de esto):' + datosNegocio() + '\n\n' + contexto(); return tope && t.length > tope ? t.slice(0, tope) + '\n[… recortado]' : t; };
     function contexto() {
       const dinero = !sinDinero();
