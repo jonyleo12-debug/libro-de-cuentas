@@ -4750,7 +4750,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function mkInicioPintar() {
     const ini = $('mk-inicio'); if (!ini || ini.hidden) return;
     const lista = pizarras.filter((p) => p.tipo === pzTipo()).sort((a, b) => String(b.actualizado || b.creado).localeCompare(String(a.actualizado || a.creado)));
-    const nuevo = el('button', 'mk-nuevo'); nuevo.innerHTML = '<i>+</i>Nuevo video<small>Escribe el guion y arma la pizarra</small>'; nuevo.type = 'button'; nuevo.addEventListener('click', () => { if (mkNuevo) mkNuevo(); });
+    const nuevo = el('button', 'mk-nuevo'); nuevo.innerHTML = '<i>+</i>Nuevo guion'; nuevo.type = 'button'; nuevo.addEventListener('click', () => { if (mkNuevo) mkNuevo(); });
     const gal = el('div', 'mk-gal'); gal.appendChild(nuevo);
     lista.forEach((p) => {
       const c = el('div', 'mk-card'); bordePor(c, (raw['pizarras'] || {})[p.id]); c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Abrir ' + p.nombre);
@@ -5056,7 +5056,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     $('pz-full').addEventListener('click', () => { const v = $('pz-caja').classList.toggle('pz-pantalla'); $('pz-full').setAttribute('aria-pressed', String(v)); $('pz-full').textContent = v ? 'Salir' : 'Pantalla completa'; document.body.classList.toggle('pz-bloq', v); });
     $('pz-sel').addEventListener('change', (e) => { pzId = e.target.value; pzSel = null; pzConectar = null; try { localStorage.setItem('libro-pizarra-' + negocio, pzId); } catch (er) {} const p = pizarras.find((q) => q.id === pzId); pz = p ? JSON.parse(JSON.stringify(p)) : null; pzVista = { x: 40, y: 40, z: 1 }; pzPintarMenu(); pzPintar(); });
     const nueva = async () => {
-      const n = (prompt('Nombre del video (por ejemplo: Video Casa Rentera, Terreno de 3 hectáreas)', 'Nuevo video') || '').trim(); if (!n) return;
+      // Opens straight away (no name prompt): 'Nuevo guion', numbered if that name already exists; it can be renamed later.
+      const usados = new Set(pizarras.map((q) => q.nombre)); let n = 'Nuevo guion'; for (let k = 2; usados.has(n); k++) n = 'Nuevo guion ' + k;
       const r = col('pizarras').doc(); const d = { nombre: n.slice(0, 60), creado: new Date().toISOString(), items: [], lineas: [], tipo: pzTipo() };
       r.set(d); pizarras.push({ id: r.id, ...d }); pzId = r.id; pz = JSON.parse(JSON.stringify({ id: r.id, ...d })); try { localStorage.setItem('libro-pizarra-' + negocio, pzId); } catch (er) {} pzVista = { x: 40, y: 40, z: 1 }; mkAbierto = true; mkVista(); pzPintarMenu(); pzPintar(); setTimeout(() => { if (mkTab === 'guion') { const r0 = $('pz-guion-rt'); r0.focus(); const rg = document.createRange(); rg.selectNodeContents(r0); rg.collapse(false); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(rg); } }, 60);
     };
