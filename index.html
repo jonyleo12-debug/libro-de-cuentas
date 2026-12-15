@@ -172,7 +172,7 @@ a.ghost { display: inline-block; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .chart { position: relative; min-height: 200px; }
-.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart svg { display: block; width: 100%; height: auto; max-height: 340px; overflow: visible; }
 .chart text { fill: var(--muted); font-size: 11px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
 .chart .hit { fill: transparent; cursor: pointer; }
@@ -899,6 +899,13 @@ button.por-chip:hover { background: color-mix(in srgb, var(--pc) 26%, var(--pane
 .hist-det > summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
 .hist-det[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
 .hist-det[open] > summary { margin-bottom: 8px; }
+/* Movimientos del mes (with the fijos in the same table) sits under Historial por mes */
+#app > .grid2 { grid-template-columns: minmax(0, 1fr) !important; }
+#app > .grid2 > .panel + .panel { border-left: 0 !important; border-top: 1px solid var(--line); }
+.fijos-sep td { padding: 18px 8px 8px !important; border-bottom: 1px solid var(--line); }
+.fijos-sep b { font-size: 15px; }
+.fijos-sep small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
+#sec-fijos[hidden], #sec-fijos[hidden] + #fijos, body.sin-t-fijos #fijos { display: none !important; }
 .graf-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .seg-per button { display: inline-flex; align-items: center; gap: 5px; }
 .seg-per svg, .chart-ciclo svg { width: 18px; height: 18px; flex: none; }
@@ -2470,15 +2477,6 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 </div>
 
   <div class="grid2" data-v="finanzas">
-    <section class="panel" aria-labelledby="h-mov">
-      <h2 id="h-mov">Movimientos del mes</h2>
-      <div class="tbox">
-        <table>
-          <thead><tr><th>Fecha</th><th>Detalle</th><th class="num">Monto</th><th></th></tr></thead>
-          <tbody id="lista"><tr><td colspan="4" class="empty">Cargando…</td></tr></tbody>
-        </table>
-      </div>
-    </section>
 
     <section class="panel" aria-labelledby="h-hist">
       <div class="budget-row"><h2 id="h-hist">Historial por mes</h2>
@@ -2499,6 +2497,17 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
         </table>
       </div>
       </details>
+    </section>
+    <section class="panel" aria-labelledby="h-mov">
+      <h2 id="h-mov">Movimientos del mes</h2>
+      <div class="tbox">
+        <table>
+          <thead><tr><th>Fecha</th><th>Detalle</th><th class="num">Monto</th><th></th></tr></thead>
+          <tbody id="lista"><tr><td colspan="4" class="empty">Cargando…</td></tr></tbody>
+          <tbody id="sec-fijos" class="fijos-sep" aria-labelledby="h-fijos"><tr><td colspan="4"><b id="h-fijos">Fijos de cada mes</b> <small>Se anotan solos en todos los meses. Para sumar otro, marca "Repetir cada mes" al agregarlo.</small></td></tr></tbody>
+          <tbody id="fijos"></tbody>
+        </table>
+      </div>
     </section>
     </div>
 
@@ -2625,16 +2634,6 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
     </div>
   </section>
 
-  <section class="panel tone" id="sec-fijos" aria-labelledby="h-fijos" data-v="finanzas">
-    <h2 id="h-fijos">Fijos de cada mes</h2>
-    <p class="sub" style="margin:0">Estos movimientos se anotan solos en todos los meses desde que los agregas. Para sumar otro, marca "Repetir cada mes" al agregarlo.</p>
-    <div class="tbox">
-      <table>
-        <thead><tr><th>Día</th><th>Detalle</th><th class="num">Monto</th><th></th></tr></thead>
-        <tbody id="fijos"><tr><td colspan="4" class="empty">Cargando…</td></tr></tbody>
-      </table>
-    </div>
-  </section>
 
 
   <section class="panel" aria-labelledby="h-resp" data-v="finanzas">
@@ -8638,7 +8637,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     pintarAmb();
   }
   // ── Finanzas inside the Notas card: the real summary cards, Nuevo movimiento and Historial are moved here while open, and put back when closed ──
-  { const piezas = [$('fin-amb'), document.querySelector('section.totals'), $('h-nuevo').closest('section'), $('h-hist').closest('section')].filter(Boolean);
+  { const piezas = [$('fin-amb'), document.querySelector('section.totals'), $('h-nuevo').closest('section'), $('h-hist').closest('section'), $('h-mov').closest('section')].filter(Boolean);
     const marcas = piezas.map((el) => { const c = document.createComment('fin'); el.before(c); return c; });
     let dentro = false;
     window.__finMover = (abrir) => {
