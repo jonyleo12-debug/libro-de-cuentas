@@ -1928,6 +1928,16 @@ body[data-vista] .fila-nuevo > #sec-notas { border-left: 0; }
 }
 body[data-vista="usuario"] #sec-notas .notas { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important; grid-auto-flow: row; overflow: visible; max-height: none; } body[data-vista="usuario"] #sec-notas, body[data-vista="usuario"] #fila-nuevo { min-width: 0; }
 body[data-vista="usuario"] #nota-form textarea, body[data-vista="usuario"] .nota-form textarea { height: 300px !important; min-height: 0; }
+/* Finanzas open: Nuevo movimiento sits under the note box, taking 40% of its height */
+#sec-notas.fin-izq .nf-cara { grid-template-areas: "cab acc" "form acc" "finm acc" "lista lista"; }
+.nf-cara > .fin-nuevo { grid-area: finm; margin: 0 !important; padding: 16px; box-shadow: none; border: 1px solid var(--line); overflow: auto; min-width: 0; }
+body[data-vista] .nf-cara > .fin-nuevo[data-v], .nf-cara > .fin-nuevo { display: block !important; }
+.nf-cara > .fin-nuevo h2 { margin-top: 0; }
+.nf-cara > .fin-nuevo .form { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+@media (min-width: 901px) {
+  body[data-vista="usuario"] #sec-notas.fin-izq #nota-form textarea { height: max(288px, calc((100dvh - 200px) * .8 * .6)) !important; }
+  #sec-notas.fin-izq .nf-cara > .fin-nuevo { height: max(192px, calc((100dvh - 200px) * .8 * .4)); }
+}
 @media (min-width: 901px) { body[data-vista="usuario"] #nota-form textarea, body[data-vista="usuario"] .nota-form textarea { height: max(480px, calc((100dvh - 200px) * .8)) !important; } }
 @media (min-width: 901px) { body[data-vista="usuario"] .ag-d { min-height: clamp(56px, calc((100dvh - 470px) * .8 / 6), 104px); } }
 #app.wrap { max-width: 1680px !important; margin-inline: auto; }
@@ -8597,7 +8607,10 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     let dentro = false;
     window.__finMover = (abrir) => {
       if (abrir === dentro) return; dentro = abrir;
-      if (abrir) { $('fin-cerrar').before(piezas[0]); $('fin-cuerpo').append(...piezas.slice(1)); } else piezas.forEach((el, i) => marcas[i].after(el));
+      // Nuevo movimiento goes under the note box (40% of its height); the summary cards and Historial go to the right pane.
+      const nuevo = $('h-nuevo').closest('section'), sn = $('sec-notas');
+      if (abrir) { $('fin-cerrar').before(piezas[0]); $('fin-cuerpo').append(...piezas.slice(1).filter((el) => el !== nuevo)); $('nota-form').after(nuevo); nuevo.classList.add('fin-nuevo'); sn.classList.add('fin-izq'); }
+      else { piezas.forEach((el, i) => marcas[i].after(el)); nuevo.classList.remove('fin-nuevo'); sn.classList.remove('fin-izq'); }
     };
     $('fin-btn').addEventListener('click', () => notasPanel($('fin-pane').hidden ? 'fin' : 'acc'));
     $('fin-cerrar').addEventListener('click', () => notasPanel('acc'));
