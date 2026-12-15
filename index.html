@@ -1064,6 +1064,31 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 /* CRM */
 #sec-crm { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 #sec-crm > * { min-width: 0; }
+
+/* ARM: AI agent on top of the CRM */
+.arm { border-radius: 16px; border: 1px solid color-mix(in srgb, #7a5cf0 30%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, #7a5cf0 8%, var(--panel)), var(--panel) 60%); padding: 12px 14px; display: grid; gap: 10px; }
+.arm-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.arm-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #7a5cf0; color: #fff; font-size: 17px; flex: none; }
+.arm-tit { display: grid; gap: 1px; min-width: 0; flex: 1; } .arm-tit b { font-size: 14.5px; } .arm-tit small { font-size: 12px; color: var(--muted); }
+.arm-cab .btn { background: #7a5cf0; border-color: #7a5cf0; color: #fff; } .arm-cab .btn:disabled { opacity: .6; }
+.arm-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.arm-p { display: grid; gap: 8px; align-content: start; padding: 11px 12px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); }
+.arm-p-cab { display: flex; align-items: center; gap: 7px; } .arm-p-cab b { font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .arm-p-cab b:hover { text-decoration: underline; }
+.arm-mot { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+.arm-p textarea, .crm-arm textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: vertical; font: 13.5px/1.45 var(--font-body); padding: 8px 10px; border-radius: 10px; }
+.arm-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .arm-acts button { font-size: 12.5px; padding: 6px 10px; border-radius: 999px; }
+.arm-acts .wa { background: #1f9d55; border-color: #1f9d55; color: #fff; }
+.arm-x { margin-left: auto; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12.5px; }
+.arm-props { font-size: 12px; color: #7a5cf0; }
+.calif { flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.calif.caliente { background: color-mix(in srgb, #ef4444 15%, transparent); color: #c0392b; } .calif.tibio { background: color-mix(in srgb, #f59e0b 18%, transparent); color: #a86a05; } .calif.frio { background: color-mix(in srgb, #3b82f6 15%, transparent); color: #2563c9; }
+.arm-reg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .arm-reg label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); } .arm-reg .w { grid-column: 1 / -1; } .arm-reg textarea { min-height: 70px; }
+.arm-aut { display: grid; gap: 7px; font-size: 13.5px; } .arm-aut label { display: flex; gap: 8px; align-items: center; text-transform: none; letter-spacing: normal; font-size: 13.5px; font-weight: 400; color: var(--fg); } .arm-aut input { width: 18px !important; height: 18px; flex: none; margin: 0; }
+#arm-ins { height: 90px; min-height: 70px; font: 13.5px/1.45 var(--font-body); padding: 8px 10px; border-radius: 10px; }
+.crm-arm { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #7a5cf0 7%, transparent); }
+.crm-arm textarea { min-height: 60px; }
+.crm-arm-cab { display: flex; align-items: center; gap: 8px; font-size: 13px; } .crm-arm-cab b { flex: 1; }
+@media (max-width: 700px) { .arm-reg { grid-template-columns: 1fr; } }
 .crm-bar { display: flex; gap: 8px; align-items: center; }
 .crm-bar input { flex: 1; min-width: 0; max-width: 360px; }
 .crm-bar .btn, .crm-bar .ghost { white-space: nowrap; } #crm-pegar { margin-left: auto; }
@@ -2431,6 +2456,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
       <span class="sub" style="display:inline">Tus clientes y su seguimiento</span>
     </div>
     <div class="crm-bar"><input type="search" id="crm-buscar" placeholder="Buscar por nombre, teléfono o interés" aria-label="Buscar contacto"><button type="button" class="ghost" id="crm-pegar">Pegar conversación</button><button type="button" class="btn" id="crm-nuevo">+ Contacto</button></div>
+    <div class="arm" id="arm"></div>
     <div class="crm-hoy" id="crm-hoy" hidden></div>
     <div class="crm-tablero" id="crm-tablero"></div>
     <button type="button" class="ghost crm-perd" id="crm-perd" hidden></button>
@@ -5502,6 +5528,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // ── CRM: each contact moves through a short pipeline, with one next step and a notes timeline. Stored in users/{uid}/crm (shared by every business). ──
   const CRM_ET = [['nuevo', 'Nuevo'], ['contactado', 'Contactado'], ['cita', 'Cita'], ['propuesta', 'Propuesta'], ['ganado', 'Ganado']];
   const CRM_NOM = Object.fromEntries([...CRM_ET, ['perdido', 'Perdido']]);
+  const ARM_CAL = { caliente: '🔥 Caliente', tibio: 'Tibio', frio: 'Frío' };
   const ICO_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M9.2 9.3c.3 2.2 2.2 4.2 4.5 4.6"/></svg>';
   const ICO_TEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>';
   const ICO_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5"/></svg>';
@@ -5527,7 +5554,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     t.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', 'crm:' + c.id); e.dataTransfer.effectAllowed = 'move'; t.classList.add('arr'); });
     t.addEventListener('dragend', () => t.classList.remove('arr'));
     t.addEventListener('click', () => crmAbrir(c)); t.addEventListener('keydown', (e) => { if (e.key === 'Enter') crmAbrir(c); });
-    const f1 = el('div', 'crm-f1'); f1.append(el('b', '', c.nombre || 'Sin nombre'));
+    const f1 = el('div', 'crm-f1'); f1.append(el('b', '', c.nombre || 'Sin nombre')); if (c.calif && ARM_CAL[c.calif] && crmAbierto(c)) { const p = el('span', 'calif ' + c.calif, ARM_CAL[c.calif]); if (c.califMotivo) p.title = c.califMotivo; f1.append(p); }
     const tel = crmTel(c.telefono);
     if (tel) { const a = el('a', 'crm-wa'); a.href = 'https://wa.me/' + tel; a.target = '_blank'; a.rel = 'noopener'; a.title = 'Escribir por WhatsApp'; a.setAttribute('aria-label', a.title); a.innerHTML = ICO_WA; a.draggable = false; a.addEventListener('click', (e) => e.stopPropagation()); f1.append(a); }
     t.append(f1);
@@ -5564,6 +5591,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const perd = vis.filter((c) => c.etapa === 'perdido').sort(crmOrden), pb = $('crm-perd'), pl = $('crm-perdl');
     pb.hidden = !perd.length; pb.textContent = (crmVerPerd ? 'Ocultar perdidos' : 'Ver perdidos') + ' (' + perd.length + ')';
     pl.hidden = !perd.length || !crmVerPerd; pl.replaceChildren(...perd.map(crmChip));
+    if (window.__armPintar) window.__armPintar();
   }
   function crmEtapas() {
     const c = crmAct, box = $('crm-etapas'); if (!c) return;
@@ -5593,7 +5621,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     $('crm-origen').replaceChildren(selectOrigen(c.origen || '', (v) => crmGuardar(crmAct, { origen: v })));
     $('crm-creado').textContent = c.creado ? 'Agregado el ' + new Date(c.creado).toLocaleDateString('es-EC', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     $('crm-del').replaceChildren(botonBorrar(() => { const id = c.id; crmAct = null; dlgC.close(); crm = crm.filter((x) => x.id !== id); col('crm').doc(id).delete(); crmPintar(); avisoDeshacer('Se eliminó el contacto · ⌘Z para deshacer'); }, 'contacto'));
-    crmEtapas(); crmLinks(); crmNotas();
+    crmEtapas(); crmLinks(); crmNotas(); if (window.__armContacto) window.__armContacto(c);
     if (!dlgC.open) dlgC.showModal();
     if (!c.nombre) setTimeout(() => $('crm-nom').focus(), 30);
   }
@@ -5648,12 +5676,146 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       ok.disabled = false;
     });
   }
+  // ARM (agentic relationship management): the connected AI reviews open CRM contacts, rates them, proposes the next step,
+  // drafts messages and suggests appointments. Safe actions run alone per the rules; messages and appointments wait for a tap.
+  { const K = 'libro-arm', KU = 'libro-arm-ultimo', dlgR = $('dlg-arm'), box = $('arm');
+    const BASE = { neg: 'Beltrán Inmobiliaria', firma: '', tono: 'cercano', hor: 'lunes a sábado, de 9:00 a 18:00', ins: '', cal: true, prox: true, et: false, dia: true };
+    let reglas = { ...BASE }; try { reglas = { ...BASE, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch (e) {}
+    let corriendo = false, avance = '';
+    const guardarReglas = () => { try { localStorage.setItem(K, JSON.stringify(reglas)); } catch (e) {} };
+    const iaOk = () => !!(window.__iaLista && window.__iaLista());
+    const ultimo = () => { try { return localStorage.getItem(KU) || ''; } catch (e) { return ''; } };
+    const hace = (iso) => { if (!iso) return 'nunca'; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+    const nota = (txt) => ({ t: new Date().toISOString(), txt: '🤖 ' + txt, auto: true });
+    const conNota = (c, txt) => [nota(txt), ...(Array.isArray(c.notas) ? c.notas : [])].slice(0, 200);
+    const TONO = { cercano: 'cercano, cálido y profesional, con tuteo respetuoso', formal: 'formal, de usted', breve: 'muy breve y directo, de 1 a 2 frases' };
+    const inventario = () => (typeof lugares !== 'undefined' ? lugares : []).filter((x) => x.estado !== 'Vendida' && x.estado !== 'Captación' && !x.archivada).slice(0, 40)
+      .map((x) => [x.nombre || x.tipo, x.tipo, x.precio ? '$' + x.precio : '', x.dir || x.zona || '', x.hab ? x.hab + ' hab' : '', x.area ? x.area + ' m²' : ''].filter(Boolean).join(' · ')).join('\n');
+    const sistema = () => ['Eres el agente comercial de ' + (reglas.neg || 'la empresa') + ' (Ecuador). Trabajas sobre su CRM con supervisión humana.',
+      'Hoy es ' + hoyYmd() + '. Horario para citas: ' + (reglas.hor || 'horario de oficina') + '. Tono de los mensajes: ' + (TONO[reglas.tono] || TONO.cercano) + '.' + (reglas.firma ? ' Firma los mensajes como ' + reglas.firma + '.' : ''),
+      reglas.ins ? 'Instrucciones del dueño: ' + reglas.ins : '',
+      'Propiedades disponibles (úsalas solo si encajan con lo que busca el cliente, nunca inventes otras):\n' + (inventario() || '(no hay propiedades cargadas)'),
+      'Reglas: no inventes datos del cliente; no prometas precios ni descuentos que no estén arriba; mensajes de WhatsApp naturales, sin emojis exagerados, máximo 4 frases, que terminen con una pregunta o propuesta concreta.'].filter(Boolean).join('\n\n');
+    const ficha = (c) => ({ id: c.id, nombre: c.nombre || '', etapa: c.etapa || 'nuevo', interes: c.interes || '', valor: Number(c.valor) || 0, origen: c.origen || '', telefono: c.telefono ? 'sí' : 'no',
+      proximo: c.proximo || '', proxNota: c.proxNota || '', creado: String(c.creado || '').slice(0, 10), actualizado: String(c.actualizado || '').slice(0, 10), calif: c.calif || '',
+      notas: (Array.isArray(c.notas) ? c.notas : []).slice(0, 6).map((n) => String(n.t || '').slice(0, 10) + ' ' + String(n.txt || '').slice(0, 220)) });
+    const leerJson = (r) => { const m = String(r || '').match(/\{[\s\S]*\}/); if (!m) throw new Error('La IA no devolvió datos.'); return JSON.parse(m[0]); };
+    const fecha = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '');
+    const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+    async function revisar(manual) {
+      if (corriendo) return; if (!iaOk()) { if (manual) setMsg('Primero conecta tu IA: botón Asistente → Conectar IA.', true); pintar(); return; }
+      const hoy = hoyYmd(), prio = (c) => (c.proximo && c.proximo < hoy ? 0 : !c.proximo ? 1 : c.proximo === hoy ? 2 : 3);
+      const xs = crm.filter((c) => crmAbierto(c) && (c.nombre || c.telefono || c.interes)).sort((a, b) => prio(a) - prio(b)).slice(0, 36);
+      if (!xs.length) { if (manual) setMsg('No hay contactos abiertos para revisar.'); return; }
+      corriendo = true; let hechos = 0, auto = 0;
+      try {
+        for (let i = 0; i < xs.length; i += 12) {
+          const lote = xs.slice(i, i + 12); avance = `Revisando ${Math.min(i + 12, xs.length)} de ${xs.length} contactos…`; pintar();
+          const pedido = ['Revisa estos contactos del CRM y decide la mejor acción para cada uno.',
+            'Responde SOLO con JSON: {"contactos":[{"id":"","calif":"caliente|tibio|frio","motivo":"por qué, 1 frase","proximo":"AAAA-MM-DD","proxNota":"siguiente paso corto","etapa":"misma etapa o nuevo|contactado|cita|propuesta|ganado|perdido si hay evidencia clara en las notas","mensaje":"WhatsApp listo para enviar o vacío si no conviene escribir ahora","cita":{"fecha":"AAAA-MM-DD","hora":"HH:MM","texto":"Visita a … con …"} o null,"props":["nombres de propiedades sugeridas"]}]}',
+            'caliente = presupuesto o interés concreto y respuesta reciente; tibio = interés pero sin avance; frío = sin respuesta o sin datos. Propón una cita solo si el cliente ya mostró interés en visitar o reunirse.',
+            'Contactos:\n' + JSON.stringify(lote.map(ficha))].join('\n');
+          const j = leerJson(await window.__iaTexto(sistema(), pedido, [], 6000)), lista = Array.isArray(j.contactos) ? j.contactos : [];
+          for (const p of lista) {
+            const c = crm.find((x) => x.id === p.id); if (!c) continue; hechos++;
+            const d = {}, cal = ARM_CAL[p.calif] ? p.calif : '', motivo = str(p.motivo, 200), et = CRM_NOM[p.etapa] && p.etapa !== (c.etapa || 'nuevo') ? p.etapa : '';
+            const prox = fecha(p.proximo), proxNota = str(p.proxNota, 120), cita = p.cita && fecha(p.cita.fecha) ? { fecha: fecha(p.cita.fecha), hora: /^\d{1,2}:\d{2}$/.test(p.cita.hora || '') ? p.cita.hora.padStart(5, '0') : '', texto: str(p.cita.texto, 140) || 'Cita con ' + (c.nombre || 'cliente') } : null;
+            const prop = { t: new Date().toISOString(), motivo, mensaje: str(p.mensaje, 1200), cita, props: (Array.isArray(p.props) ? p.props : []).map((x) => str(x, 80)).filter(Boolean).slice(0, 3) };
+            if (cal && reglas.cal) { d.calif = cal; d.califMotivo = motivo; } else if (cal) prop.calif = cal;
+            if (prox && (reglas.prox && (!c.proximo || c.proximo < hoy))) { d.proximo = prox; d.proxNota = proxNota; auto++; } else if (prox && prox !== c.proximo) { prop.proximo = prox; prop.proxNota = proxNota; }
+            if (et && reglas.et) { d.etapa = et; d.notas = conNota(c, 'Pasó a ' + CRM_NOM[et] + (motivo ? ': ' + motivo : '')); auto++; } else if (et) prop.etapa = et;
+            const pend = prop.mensaje || prop.cita || prop.etapa || prop.proximo || prop.calif;
+            d.arm = pend ? prop : null; if (d.calif && !c.calif) auto++;
+            crmGuardar(c, d);
+          }
+        }
+        try { localStorage.setItem(KU, new Date().toISOString()); } catch (e) {}
+        if (manual) setMsg(`El agente revisó ${hechos} contactos` + (auto ? ` e hizo ${auto} cambios solo` : '') + '.');
+      } catch (e) { setMsg('El agente no pudo terminar: ' + (e && e.message ? e.message : 'revisa tu IA o tu internet'), true); }
+      finally { corriendo = false; avance = ''; pintar(); }
+    }
+    function quitar(c, txt) { const d = { arm: null }; if (txt) d.notas = conNota(c, txt); crmGuardar(c, d); }
+    function enviarWa(c, texto) {
+      const tel = crmTel(c.telefono); if (!texto) return;
+      if (tel) window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+      else { try { navigator.clipboard.writeText(texto); } catch (e) {} setMsg('Este contacto no tiene teléfono: copié el mensaje para que lo pegues.'); }
+      const d = { notas: conNota(c, 'Mensaje enviado: ' + texto.slice(0, 300)) }; if ((c.etapa || 'nuevo') === 'nuevo') d.etapa = 'contactado'; return d;
+    }
+    function agendar(c, ci) {
+      const r = col('agenda').doc(); r.set({ fecha: ci.fecha, hora: ci.hora || '', texto: ci.texto, hecho: false, creado: new Date().toISOString() });
+      const d = { notas: conNota(c, `Cita agendada: ${ci.texto} (${crmCorta(ci.fecha)}${ci.hora ? ' ' + ci.hora : ''})`), proximo: ci.fecha, proxNota: ci.texto };
+      if (['nuevo', 'contactado'].includes(c.etapa || 'nuevo')) d.etapa = 'cita'; return d;
+    }
+    function tarjetaP(c) {
+      const p = c.arm, t = el('div', 'arm-p'), cab = el('div', 'arm-p-cab'), n = el('b', '', c.nombre || 'Sin nombre'); n.title = 'Abrir contacto'; n.addEventListener('click', () => crmAbrir(c));
+      cab.append(n); const cal = c.calif || p.calif; if (cal && ARM_CAL[cal]) cab.append(el('span', 'calif ' + cal, ARM_CAL[cal])); t.append(cab);
+      if (p.motivo) t.append(el('p', 'arm-mot', p.motivo));
+      if (p.props && p.props.length) t.append(el('span', 'arm-props', 'Sugerir: ' + p.props.join(', ')));
+      let ta = null; if (p.mensaje) { ta = el('textarea'); ta.value = p.mensaje; ta.setAttribute('aria-label', 'Mensaje para ' + (c.nombre || 'el contacto')); t.append(ta); }
+      const acts = el('div', 'arm-acts'), b = (txt, cls, fn) => { const x = el('button', cls, txt); x.type = 'button'; x.addEventListener('click', fn); acts.append(x); };
+      const resto = (d, hecho) => { const q = { ...c.arm }; delete q[hecho]; if (hecho === 'proximo') delete q.proxNota; const sigue = q.mensaje || q.cita || q.etapa || q.proximo || q.calif; crmGuardar(c, { ...d, arm: sigue ? q : null }); };
+      if (p.mensaje) b(crmTel(c.telefono) ? 'Enviar por WhatsApp' : 'Copiar mensaje', 'btn wa', () => resto(enviarWa(c, ta.value.trim()), 'mensaje'));
+      if (p.cita) b(`Agendar ${crmCorta(p.cita.fecha)}${p.cita.hora ? ' ' + p.cita.hora : ''}`, 'ghost', () => resto(agendar(c, p.cita), 'cita'));
+      if (p.etapa) b('Mover a ' + CRM_NOM[p.etapa], 'ghost', () => resto({ etapa: p.etapa, notas: conNota(c, 'Pasó a ' + CRM_NOM[p.etapa]) }, 'etapa'));
+      if (p.proximo) b(`Próximo paso ${crmCorta(p.proximo)}`, 'ghost', () => resto({ proximo: p.proximo, proxNota: p.proxNota || c.proxNota || '' }, 'proximo'));
+      if (p.calif) b('Marcar ' + ARM_CAL[p.calif], 'ghost', () => resto({ calif: p.calif, califMotivo: p.motivo || '' }, 'calif'));
+      const x = el('button', 'arm-x', 'Descartar'); x.type = 'button'; x.addEventListener('click', () => quitar(c)); acts.append(x);
+      t.append(acts); return t;
+    }
+    function pintar() {
+      if (!box) return; const props = crm.filter((c) => c.arm && crmAbierto(c)).sort((a, b) => String(b.arm.t).localeCompare(String(a.arm.t)));
+      const cab = el('div', 'arm-cab'), ico = el('span', 'arm-ico', '🤖'), tit = el('div', 'arm-tit');
+      tit.append(el('b', '', 'Agente ARM'), el('small', '', avance || (!iaOk() ? 'Conecta tu IA (botón Asistente) para activarlo' : `Última revisión ${hace(ultimo())}` + (props.length ? ` · ${props.length} propuesta${props.length === 1 ? '' : 's'} para aprobar` : ' · nada pendiente'))));
+      const go = el('button', 'btn', corriendo ? 'Revisando…' : 'Revisar ahora'); go.type = 'button'; go.disabled = corriendo; go.addEventListener('click', () => revisar(true));
+      const rg = el('button', 'ghost', 'Reglas'); rg.type = 'button'; rg.addEventListener('click', abrirReglas);
+      cab.append(ico, tit, rg, go); const hijos = [cab];
+      if (props.length) { const l = el('div', 'arm-lista'); l.append(...props.map(tarjetaP)); hijos.push(l); }
+      box.replaceChildren(...hijos);
+    }
+    window.__armPintar = pintar;
+    // Per-contact helper inside the contact dialog: paste the client's last message and get a reply draft.
+    window.__armContacto = (c) => {
+      const b = $('crm-arm'); if (!b) return; const cab = el('div', 'crm-arm-cab'); cab.append(el('span', '', '🤖'), el('b', '', 'Responder con el agente'));
+      const ent = el('textarea'); ent.placeholder = 'Pega aquí el último mensaje del cliente (opcional)'; ent.maxLength = 4000; ent.setAttribute('aria-label', 'Mensaje del cliente');
+      const out = el('textarea'); out.hidden = true; out.setAttribute('aria-label', 'Respuesta sugerida');
+      const acts = el('div', 'arm-acts'), sug = el('button', 'ghost', 'Sugerir respuesta'), env = el('button', 'btn wa', crmTel(c.telefono) ? 'Enviar por WhatsApp' : 'Copiar'), st = el('small', 'pg-msg', '');
+      sug.type = env.type = 'button'; env.hidden = true;
+      sug.addEventListener('click', async () => {
+        if (!iaOk()) { st.textContent = 'Primero conecta tu IA: botón Asistente → Conectar IA.'; return; }
+        sug.disabled = true; st.textContent = 'Pensando…';
+        try {
+          const pedido = ['Redacta la respuesta de WhatsApp para este cliente y actualiza su ficha.', 'Responde SOLO con JSON: {"mensaje":"","interes":"qué busca, corto, o vacío","proximo":"AAAA-MM-DD o vacío","proxNota":"","calif":"caliente|tibio|frio","motivo":""}',
+            'Cliente: ' + JSON.stringify(ficha(c)), ent.value.trim() ? 'Último mensaje del cliente:\n' + ent.value.trim() : 'No hay mensaje nuevo: escribe un seguimiento oportuno.'].join('\n');
+          const j = leerJson(await window.__iaTexto(sistema(), pedido, [], 3000)); out.value = str(j.mensaje, 1200); out.hidden = env.hidden = !out.value; st.textContent = out.value ? 'Revisa y edita antes de enviar.' : 'La IA no sugirió mensaje.';
+          const d = {}; if (j.interes && !c.interes) d.interes = str(j.interes, 120); if (ARM_CAL[j.calif] && reglas.cal) { d.calif = j.calif; d.califMotivo = str(j.motivo, 200); }
+          if (fecha(j.proximo) && reglas.prox) { d.proximo = fecha(j.proximo); d.proxNota = str(j.proxNota, 120); }
+          if (ent.value.trim()) d.notas = [{ t: new Date().toISOString(), txt: 'Cliente escribió: ' + ent.value.trim().slice(0, 400) }, ...(Array.isArray(c.notas) ? c.notas : [])].slice(0, 200);
+          if (Object.keys(d).length) { crmGuardar(c, d); CRM_CAMPOS.forEach(([id, k]) => { if (d[k] != null) $(id).value = d[k]; }); crmNotas(); }
+        } catch (e) { st.textContent = 'No se pudo: ' + (e && e.message ? e.message : 'revisa tu IA'); }
+        sug.disabled = false;
+      });
+      env.addEventListener('click', () => { const d = enviarWa(c, out.value.trim()); if (d) { crmGuardar(c, d); crmEtapas(); crmNotas(); ent.value = ''; out.hidden = env.hidden = true; st.textContent = 'Enviado y anotado.'; } });
+      acts.append(sug, env); b.replaceChildren(cab, ent, out, acts, st);
+    };
+    function abrirReglas() {
+      $('arm-neg').value = reglas.neg; $('arm-firma').value = reglas.firma; $('arm-tono').value = reglas.tono; $('arm-hor').value = reglas.hor; $('arm-ins').value = reglas.ins;
+      $('arm-a-cal').checked = reglas.cal; $('arm-a-prox').checked = reglas.prox; $('arm-a-et').checked = reglas.et; $('arm-a-dia').checked = reglas.dia; dlgR.showModal();
+    }
+    const leerReglas = () => { reglas = { neg: $('arm-neg').value.trim(), firma: $('arm-firma').value.trim(), tono: $('arm-tono').value, hor: $('arm-hor').value.trim(), ins: $('arm-ins').value.trim(),
+      cal: $('arm-a-cal').checked, prox: $('arm-a-prox').checked, et: $('arm-a-et').checked, dia: $('arm-a-dia').checked }; guardarReglas(); pintar(); };
+    dlgR.addEventListener('change', leerReglas); dlgR.addEventListener('close', leerReglas);
+    $('arm-cerrar').addEventListener('click', () => dlgR.close()); dlgR.addEventListener('click', (e) => { if (e.target === dlgR) dlgR.close(); });
+    // Daily run: the first time the CRM view is open on a new day (with contacts loaded and an AI connected).
+    const alDia = () => { if (!reglas.dia || corriendo || document.body.dataset.vista !== 'crm' || !crm.length || !iaOk()) return; if (ultimo().slice(0, 10) === hoyYmd()) return; revisar(false); };
+    new MutationObserver(() => setTimeout(alDia, 1500)).observe(document.body, { attributes: true, attributeFilter: ['data-vista'] });
+    window.__armDia = alDia; pintar(); setInterval(() => { if (document.body.dataset.vista === 'crm' && !corriendo) pintar(); }, 60000);
+  }
   function suscribirCrm() {
     try { col('crm').onSnapshot((snap) => {
       try { raw['crm'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego();
       const viejo = crmAct; crm = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) }));
       if (viejo) { const n = crm.find((x) => x.id === viejo.id); if (n) { CRM_CAMPOS.forEach(([, k]) => { n[k] = viejo[k]; }); crmAct = n; crmEtapas(); crmNotas(); } }
-      crmPintar();
+      crmPintar(); if (window.__armDia) setTimeout(window.__armDia, 2000);
     }, () => {}); } catch (e) {}
   }
   crmPintar();
@@ -9498,11 +9660,33 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     <div class="pg-pie"><label class="ghost pg-foto">+ Captura<input type="file" id="pg-file" accept="image/*" multiple></label><button type="button" class="btn" id="pg-ok">Crear contacto</button></div>
   </div>
 </dialog>
+<dialog class="dlg-usr dlg-pegar" id="dlg-arm" aria-labelledby="arm-tit">
+  <div class="pg-d">
+    <div class="cats-cab"><h3 id="arm-tit">Reglas del agente</h3><button type="button" class="ghost" id="arm-cerrar">Listo</button></div>
+    <p class="sub" style="margin:0">El agente usa tu IA conectada. Revisa tus contactos, los califica, propone el próximo paso, redacta mensajes y sugiere citas. Tú decides qué hace solo y qué te pregunta primero.</p>
+    <div class="arm-reg">
+      <label>Nombre del negocio<input type="text" id="arm-neg" maxlength="80"></label>
+      <label>Quién firma los mensajes<input type="text" id="arm-firma" maxlength="60" placeholder="Ej.: Jonathan"></label>
+      <label>Tono<select id="arm-tono"><option value="cercano">Cercano y amable</option><option value="formal">Formal</option><option value="breve">Muy breve</option></select></label>
+      <label>Horario para citas<input type="text" id="arm-hor" maxlength="100"></label>
+      <label class="w">Instrucciones extra<textarea id="arm-ins" maxlength="1500" placeholder="Ej.: no des precios por mensaje, ofrece siempre una visita; si preguntan por crédito, menciona el BIESS."></textarea></label>
+    </div>
+    <b style="font-size:13.5px">Qué puede hacer solo</b>
+    <div class="arm-aut">
+      <label><input type="checkbox" id="arm-a-cal"> Calificar prospectos (caliente, tibio, frío)</label>
+      <label><input type="checkbox" id="arm-a-prox"> Poner el próximo paso cuando falta o está atrasado</label>
+      <label><input type="checkbox" id="arm-a-et"> Mover de etapa</label>
+      <label><input type="checkbox" id="arm-a-dia"> Revisar los contactos una vez al día al abrir el CRM</label>
+    </div>
+    <p class="pg-msg" style="margin:0">Las citas y los mensajes siempre te los pregunta primero. Los mensajes se envían con un toque por WhatsApp, desde tu número.</p>
+  </div>
+</dialog>
 <dialog class="dlg-usr dlg-crm" id="dlg-crm" aria-label="Contacto">
   <div class="crm-d">
     <div class="crm-dcab"><input type="text" id="crm-nom" class="crm-nom" maxlength="80" placeholder="Nombre del contacto" aria-label="Nombre"><button type="button" class="ghost" id="crm-listo">Listo</button></div>
     <div class="crm-etapas" id="crm-etapas" role="radiogroup" aria-label="Etapa"></div>
     <div class="crm-acc" id="crm-acc"></div>
+    <div class="crm-arm" id="crm-arm"></div>
     <div class="crm-campos">
       <label>Teléfono<input type="tel" id="crm-tel" maxlength="30" placeholder="0991234567"></label>
       <label>Correo<input type="email" id="crm-mail" maxlength="100" placeholder="nombre@correo.com"></label>
