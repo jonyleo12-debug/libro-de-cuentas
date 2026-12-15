@@ -8802,7 +8802,10 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const NOCHE = (() => { try { return localStorage.getItem('libro-lectura-noche') === '1'; } catch (e) { return false; } })();
     const ancho = () => (window.innerWidth < 900 ? 1 : 2);
     let tGuardar = 0;
-    const guardar = () => { clearTimeout(tGuardar); tGuardar = setTimeout(() => { if (!L) return; const { resaltes, notas, marcas } = L.data; L.ref.set({ nombre: L.d.nombre, resaltes, notas, marcas, ultima: L.p, actualizado: new Date().toISOString() }); }, 500); };
+    // Firestore does not accept arrays inside arrays: highlight rects are saved as {x,y,w,h}.
+    const paraGuardar = () => ({ nombre: L.d.nombre, resaltes: L.data.resaltes.map((r) => ({ ...r, rects: (r.rects || []).map(([x, y, w, h]) => ({ x, y, w, h })) })), notas: L.data.notas, marcas: L.data.marcas, ultima: L.p, actualizado: new Date().toISOString() });
+    const escribir = () => { try { const pr = L.ref.set(paraGuardar()); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} };
+    const guardar = () => { clearTimeout(tGuardar); tGuardar = setTimeout(() => { if (L) escribir(); }, 500); };
     const cargarLib = () => (window.__cargarPdfjs ? window.__cargarPdfjs() : Promise.reject(new Error('pdf.js')));
     async function abrir(d) {
       cerrar(); const sec = $('sec-notas'); if (!sec) return;
@@ -8816,11 +8819,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         const lib = await cargarLib(); const [pdf, snap] = await Promise.all([lib.getDocument({ url: d.url }).promise, new Promise((ok) => { let hecho = false; try { L.ref.onSnapshot((s) => { if (!hecho) { hecho = true; ok(s); } }, () => ok(null)); } catch (e) { ok(null); } setTimeout(() => { if (!hecho) { hecho = true; ok(null); } }, 4000); })]);
         if (!L || L.d !== d) return; L.pdf = pdf; L.n = pdf.numPages;
         const x = snap && (typeof snap.exists === 'function' ? snap.exists() : snap.exists) ? (snap.data() || {}) : {};
-        L.data = { resaltes: Array.isArray(x.resaltes) ? x.resaltes : [], notas: Array.isArray(x.notas) ? x.notas : [], marcas: Array.isArray(x.marcas) ? x.marcas : [] };
+        L.data = { resaltes: Array.isArray(x.resaltes) ? x.resaltes.map((r) => ({ ...r, rects: (r.rects || []).map((q) => (Array.isArray(q) ? q : [q.x, q.y, q.w, q.h])) })) : [], notas: Array.isArray(x.notas) ? x.notas : [], marcas: Array.isArray(x.marcas) ? x.marcas : [] };
         L.p = Math.min(Math.max(1, Number(x.ultima) || 1), L.n); box.querySelector('.lec-msg').remove(); pintarCab(); await mostrar();
       } catch (e) { const m = box.querySelector('.lec-msg'); if (m) m.textContent = 'No se pudo abrir el documento. Revisa tu internet o vuelve a intentarlo.'; }
     }
-    function cerrar() { if (!L) return; clearTimeout(tGuardar); if (L.pdf) { const { resaltes, notas, marcas } = L.data; L.ref.set({ nombre: L.d.nombre, resaltes, notas, marcas, ultima: L.p, actualizado: new Date().toISOString() }); }
+    function cerrar() { if (!L) return; clearTimeout(tGuardar); if (L.pdf) escribir();
       L.box.remove(); $('sec-notas').classList.remove('leyendo'); document.removeEventListener('keydown', teclas); L = null; }
     function teclas(e) { if (!L || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName)) return; if (e.key === 'ArrowRight') { e.preventDefault(); ir(L.p + ancho()); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(L.p - ancho()); } else if (e.key === 'Escape') cerrar(); }
     const primera = (p) => (ancho() === 2 ? p - ((p - 1) % 2) : p);
