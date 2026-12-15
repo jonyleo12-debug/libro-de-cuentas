@@ -553,6 +553,20 @@ body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-
 .ag-d .n { font-size: 12.5px; font-weight: 600; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; }
 .ag-d.hoy .n { background: #e5484d; color: #fff; }
 .ag-d.sel { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
+.ag-d-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.ag-bq { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #111; color: #fff; opacity: 0; transition: opacity .15s, transform .15s; cursor: pointer; flex: none; }
+.ag-bq svg { width: 14px; height: 14px; }
+.ag-d:hover .ag-bq, .ag-d.sel .ag-bq, .ag-d.bloq .ag-bq { opacity: 1; }
+.ag-bq:hover { transform: scale(1.1); }
+.ag-d.bloq { background: #111; border-color: #111; color: #fff; }
+.ag-d.bloq .ag-bq { background: #fff; color: #111; }
+.ag-d.bloq i { display: none; }
+.ag-d.bloq.sel { box-shadow: 0 0 0 2px #ff8a3d; border-color: #111; }
+.ag-d.bloq.hoy .n { background: #e5484d; }
+.ag-lista li.ag-bloq-aviso { background: #111; color: #fff; border-left-color: #111; justify-content: space-between; }
+.ag-lista li.ag-bloq-aviso .ghost { color: #fff; border-color: rgba(255,255,255,.4); background: transparent; padding: 4px 10px; font-size: 13px; }
+@media (hover: none) { .ag-d:not(.sel):not(.bloq) .ag-bq { display: none; } }
+
 .ag-d i { font-style: normal; font-size: 10.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; padding: 1px 4px; background: color-mix(in srgb, var(--c) 16%, transparent); color: color-mix(in srgb, var(--c) 75%, var(--fg)); }
 .ag-d i.mas { background: none; color: var(--muted); }
 .c-mio { --c: #3b6fd8; } .c-aud { --c: #e5484d; } .c-dil { --c: #8b5cf6; } .c-vis { --c: #16a34a; }
@@ -5827,13 +5841,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     async function libres(n) {
       const hoy = hoyYmd(), ocup = new Set(), dur = Math.max(15, Number(reglas.dur) || 60), mins = (h) => { const [a, b] = String(h).split(':').map(Number); return a * 60 + (b || 0); };
       const marcar = (f, h) => { if (f && h) ocup.add(f + ' ' + hora(h)); };
-      try { const s = await col('agenda').getDonde('fecha', '>=', hoy); s.docs.forEach((d) => { const x = d.data() || {}; if (!x.hecho) marcar(x.fecha, x.hora); }); } catch (e) {}
+      const bloq = window.__agBloq || (window.__agBloq = new Set());
+      try { const s = await col('agenda').getDonde('fecha', '>=', hoy); s.docs.forEach((d) => { const x = d.data() || {}; if (x.bloqueado) bloq.add(x.fecha); else if (!x.hecho) marcar(x.fecha, x.hora); }); } catch (e) {}
       (typeof auds !== 'undefined' ? auds : []).forEach((a) => marcar(a.fecha, a.hora)); (typeof visitas !== 'undefined' ? visitas : []).forEach((v) => marcar(v.fecha, v.hora));
       const choca = (f, t) => [...ocup].some((o) => o.slice(0, 10) === f && Math.abs(mins(o.slice(11)) - t) < dur);
       const out = [], ahora = new Date(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
       for (let i = 0; i < 21 && out.length < (n || 14); i++) {
         const d = new Date(d0); d.setDate(d.getDate() + i); if (!reglas.dias.includes(d.getDay())) continue;
-        const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (bloq.has(f)) continue;
         for (let t = mins(reglas.desde || '09:00'); t + dur <= mins(reglas.hasta || '18:00') && out.length < (n || 14); t += dur) {
           if (i === 0 && t < ahora.getHours() * 60 + ahora.getMinutes() + 120) continue; if (choca(f, t)) continue;
           out.push(`${f} ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')} (${DIAS[d.getDay()]})`); if (out.filter((x) => x.startsWith(f)).length >= 3) break;
@@ -5923,6 +5938,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       registrar(c, 'Mensaje enviado (aprobado)', 'aprobado', '', texto); return d;
     }
     function agendar(c, ci, notas) {
+      if (window.__agBloq && window.__agBloq.has(ci.fecha)) { estado = 'El ' + crmCorta(ci.fecha) + ' está bloqueado en la agenda: elige otra fecha.'; return {}; }
       const ev = { fecha: ci.fecha, hora: ci.hora || '', texto: ci.texto, hecho: false, creado: new Date().toISOString(), crm: c.id };
       let agId = c.cita && c.cita.agId;
       if (agId) col('agenda').doc(agId).update({ fecha: ev.fecha, hora: ev.hora, texto: ev.texto }).catch(() => {}); else { const r = col('agenda').doc(); r.set(ev); agId = r.id; }
@@ -8468,7 +8484,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   const dlgCalc = { close: () => notasPanel('acc') };
   $('calc-btn').addEventListener('click', () => notasPanel($('dlg-calc').hidden ? 'calc' : 'acc'));
   // Agenda: month calendar in the right half of the Notas card. Own events in col('agenda') {fecha, hora, texto, hecho, creado}; also shows audiencias/diligencias and property visits.
-  let agEventos = [], agSub = null, agMes = null, agSel = null;
+  // Blocked days (black in the calendar): docs col('agenda').doc('bloq-YYYY-MM-DD') {fecha, bloqueado: true}; nothing can be scheduled there.
+  let agEventos = [], agSub = null, agMes = null, agSel = null; const agBloq = window.__agBloq || (window.__agBloq = new Set());
+  function agBloquear(f) {
+    const r = col('agenda').doc('bloq-' + f);
+    if (agBloq.has(f)) { agBloq.delete(f); r.delete().catch(() => {}); } else { agBloq.add(f); r.set({ fecha: f, bloqueado: true, creado: new Date().toISOString() }).catch(() => setMsg('No se pudo bloquear el día. Revisa tu internet.', true)); }
+    agPintar();
+  }
   const agYmd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const agMk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   function agItems(f) {
@@ -8487,8 +8509,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const ini = new Date(y, m, 1), off = (ini.getDay() + 6) % 7, semanas = Math.ceil((off + new Date(y, m + 1, 0).getDate()) / 7);
     for (let i = 0; i < semanas * 7; i++) {
       const d = new Date(y, m, 1 - off + i), f = agYmd(d), its = agItems(f);
-      const b = agMk('button', 'ag-d' + (d.getMonth() !== m ? ' fuera' : '') + (f === hoy ? ' hoy' : '') + (f === agSel ? ' sel' : '') + (its.length ? ' tiene c-' + its[0].k : '')); b.type = 'button';
-      b.append(agMk('span', 'n', String(d.getDate())));
+      const bq = agBloq.has(f), b = agMk('button', 'ag-d' + (d.getMonth() !== m ? ' fuera' : '') + (f === hoy ? ' hoy' : '') + (f === agSel ? ' sel' : '') + (bq ? ' bloq' : '') + (its.length ? ' tiene c-' + its[0].k : '')); b.type = 'button';
+      const fila = agMk('span', 'ag-d-top'); fila.append(agMk('span', 'n', String(d.getDate())));
+      if (!invitado) { const k = agMk('span', 'ag-bq'); k.setAttribute('role', 'button'); k.tabIndex = -1; k.title = bq ? 'Desbloquear este día' : 'Bloquear este día (no se podrá agendar)'; k.setAttribute('aria-label', k.title); k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6 18 18 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'; k.addEventListener('click', (e) => { e.stopPropagation(); agSel = f; agBloquear(f); }); fila.append(k); }
+      else if (bq) fila.append(agMk('span', 'ag-bq solo', '⦸'));
+      b.append(fila);
       its.slice(0, 2).forEach((it) => { const x = agMk('i', 'c-' + it.k, it.t); x.title = (it.h ? it.h + ' ' : '') + it.t; b.append(x); });
       if (its.length > 2) b.append(agMk('i', 'mas', `+${its.length - 2} más`));
       b.addEventListener('click', () => { agSel = f; if (d.getMonth() !== m) agMes = new Date(d.getFullYear(), d.getMonth(), 1); agPintar(); });
@@ -8496,8 +8521,10 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }
     const sd = new Date(agSel + 'T12:00:00');
     $('ag-dia-t').textContent = may(sd.toLocaleDateString('es-EC', { weekday: 'long', day: 'numeric', month: 'long' }));
-    const L = $('ag-lista'), its = agItems(agSel); L.replaceChildren();
-    if (!its.length) L.append(agMk('li', 'vacio', 'Nada para este día. Agrega algo abajo.'));
+    const L = $('ag-lista'), its = agItems(agSel), selBloq = agBloq.has(agSel); L.replaceChildren();
+    $('ag-form').hidden = selBloq;
+    if (selBloq) { const li = agMk('li', 'ag-bloq-aviso', 'Día bloqueado: no se puede agendar en esta fecha.'); if (!invitado) { const u = agMk('button', 'ghost', 'Desbloquear'); u.type = 'button'; u.addEventListener('click', () => agBloquear(agSel)); li.append(u); } L.append(li); }
+    else if (!its.length) L.append(agMk('li', 'vacio', 'Nada para este día. Agrega algo abajo.'));
     its.forEach((it) => {
       const li = agMk('li', 'c-' + it.k + ((it.ev ? it.ev.hecho : it.hecho) ? ' hecho' : ''));
       if (it.ev) { const c = agMk('input'); c.type = 'checkbox'; c.checked = !!it.ev.hecho; c.setAttribute('aria-label', 'Hecho'); c.addEventListener('change', () => { it.ev.hecho = c.checked; col('agenda').doc(it.ev.id).update({ hecho: c.checked }).catch(() => {}); agPintar(); }); li.append(c); }
@@ -8509,7 +8536,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   function agAbrir() {
     if (!agMes) { const h = new Date(); agMes = new Date(h.getFullYear(), h.getMonth(), 1); agSel = agYmd(h); }
-    if (!agSub) { try { agSub = col('agenda').onSnapshot((snap) => { try { raw['agenda'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego(); agEventos = snap.docs.map((d) => { const x = d.data() || {}; return { id: d.id, fecha: String(x.fecha || ''), hora: String(x.hora || ''), texto: String(x.texto || ''), hecho: !!x.hecho }; }); agPintar(); }, () => {}); } catch (e) {} }
+    if (!agSub) { try { agSub = col('agenda').onSnapshot((snap) => { try { raw['agenda'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego(); agBloq.clear(); snap.docs.forEach((d) => { const x = d.data() || {}; if (x.bloqueado && x.fecha) agBloq.add(String(x.fecha)); }); agEventos = snap.docs.filter((d) => !(d.data() || {}).bloqueado).map((d) => { const x = d.data() || {}; return { id: d.id, fecha: String(x.fecha || ''), hora: String(x.hora || ''), texto: String(x.texto || ''), hecho: !!x.hecho }; }); agPintar(); }, () => {}); } catch (e) {} }
     setTimeout(agPintar, 0);
   }
   // "Todas las notas": every note split into Pendientes / Realizadas / Borradas (borrada = soft delete, can be restored).
@@ -8580,7 +8607,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   $('ag-sig').addEventListener('click', () => { agMes = new Date(agMes.getFullYear(), agMes.getMonth() + 1, 1); agPintar(); });
   $('ag-hoy').addEventListener('click', () => { const h = new Date(); agMes = new Date(h.getFullYear(), h.getMonth(), 1); agSel = agYmd(h); agPintar(); });
   $('ag-form').addEventListener('submit', (e) => {
-    e.preventDefault(); const texto = $('ag-txt').value.trim(); if (!texto) { $('ag-txt').focus(); return; }
+    e.preventDefault(); if (agBloq.has(agSel)) { setMsg('Ese día está bloqueado: no se puede agendar.', true); return; } const texto = $('ag-txt').value.trim(); if (!texto) { $('ag-txt').focus(); return; }
     const r = col('agenda').doc(), ev = { fecha: agSel, hora: $('ag-hora').value || '', texto, hecho: false, creado: new Date().toISOString() };
     r.set(ev).catch(() => setMsg('No se pudo guardar en la agenda. Revisa tu internet.', true));
     if (!agEventos.some((q) => q.id === r.id)) agEventos.push({ id: r.id, ...ev });
