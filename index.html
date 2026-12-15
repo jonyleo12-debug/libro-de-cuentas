@@ -92,6 +92,7 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px s
 .fin-amb button { border: 0; background: none; box-shadow: none; padding: 8px 18px; border-radius: 999px; font: 600 14px var(--font-body); color: var(--muted); cursor: pointer; }
 .fin-amb button[aria-pressed="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .amb-tag { margin-left: 6px; border: 1px solid var(--line); background: transparent; box-shadow: none; border-radius: 999px; padding: 1px 8px; font: 600 11px var(--font-body); color: var(--muted); cursor: pointer; }
+.tag-btn { border: 0; cursor: pointer; font: inherit; box-shadow: none; } .tag-btn:hover { filter: brightness(.95); outline: 1px solid currentColor; }
 .amb-tag.personal { border-color: color-mix(in srgb, #7a5cf0 45%, var(--line)); color: #7a5cf0; }
 /* Summary cards palette: emerald / coral / violet / ocean, each with a soft tint and a matching accent */
 .tot[data-k="in"] { --tc: #12a07a; } .tot[data-k="out"] { --tc: #ef6a4c; } .tot[data-k="inv"] { --tc: #7a5cf0; } .tot[data-k="disp"] { --tc: #1f8fd6; }
@@ -7021,6 +7022,15 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
 
   const td = (text, cls) => { const el = document.createElement('td'); el.textContent = text; if (cls) el.className = cls; return el; };
   const emptyRow = (cols, text) => { const tr = document.createElement('tr'); const c = td(text, 'empty'); c.colSpan = cols; tr.appendChild(c); return tr; };
+  // Small menu under a chip (category or account) to change it.
+  function menuFicha(ancla, opciones, actual, fn) {
+    document.querySelectorAll('.ag-menu').forEach((q) => q.remove());
+    const m = document.createElement('div'); m.className = 'ag-menu';
+    opciones.forEach(([k, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = (k === actual ? '✓ ' : '') + t; if (k === actual) b.style.fontWeight = '600'; b.addEventListener('click', () => { m.remove(); if (k !== actual) fn(k); }); m.append(b); });
+    document.body.append(m); const r = ancla.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = (r.bottom + 6 + m.offsetHeight > window.innerHeight ? Math.max(8, r.top - m.offsetHeight - 6) : r.bottom + 6) + 'px';
+    setTimeout(() => { const fuera = (e) => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', fuera, true); } }; document.addEventListener('pointerdown', fuera, true); }, 0);
+  }
   const colorOf = (t) => t === 'Ingreso' ? 'c-in' : t === 'Gasto' ? 'c-out' : 'c-inv';
   // One fixed color per category (same in Movimientos del mes and the charts): income in greens, expenses in the card colors, Suscripciones red.
   const COL_TIPO = { Ingreso: '#12a07a', Gasto: '#ef6a4c', 'Inversión': '#7a5cf0' };
@@ -7118,12 +7128,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (r.por) { tr.classList.add('por-cambio'); tr.style.setProperty('--pc', colorPor(r.por)); tr.title = `Registrado por ${r.por.nombre || 'un usuario'}`; }
       tr.appendChild(td(`${r.fecha.slice(8, 10)} ${MESES[Number(r.fecha.slice(5, 7)) - 1]}`));
       const det = document.createElement('td');
-      const tag = document.createElement('span');
-      tag.className = 'tag ' + colorOf(r.tipo);
+      const tag = document.createElement(r.casoId ? 'span' : 'button');
+      tag.className = 'tag ' + colorOf(r.tipo) + (r.casoId ? '' : ' tag-btn');
       tag.textContent = catTxt(r.categoria);
+      if (!r.casoId) { tag.type = 'button'; tag.title = 'Cambiar de categoría'; tag.addEventListener('click', (e) => { e.stopPropagation(); menuFicha(tag, (CATS[r.tipo] || []).map((c) => [c, catTxt(c)]), r.categoria, (c) => { const ref = r.fijo ? col('fijos').doc(r.fijoId) : col('movimientos').doc(r.id); ref.update({ categoria: c }).then(() => setMsg(`Categoría cambiada a ${catTxt(c)}.`)).catch(() => setMsg('No se pudo cambiar.', true)); }); }); }
       { const cc = colorCat(r.tipo, r.categoria); tag.style.color = cc; tag.style.background = `color-mix(in srgb, ${cc} 14%, transparent)`; }
       det.appendChild(tag);
-      { const am = document.createElement('button'); am.type = 'button'; am.className = 'amb-tag ' + (r.ambito || 'oficina'); am.textContent = r.ambito === 'personal' ? 'Personal' : 'Oficina'; am.title = 'Tocar para pasarlo a ' + (r.ambito === 'personal' ? 'Oficina' : 'Personal'); am.addEventListener('click', () => { const v = r.ambito === 'personal' ? null : 'personal'; const ref = r.fijo ? col('fijos').doc(r.fijoId) : col('movimientos').doc(r.id); ref.update({ ambito: v || deleteField() }).then(() => setMsg(`Movido a ${v ? 'Personal' : 'Oficina'}.`)).catch(() => setMsg('No se pudo cambiar.', true)); }); det.appendChild(am); }
+      { const am = document.createElement('button'); am.type = 'button'; am.className = 'amb-tag ' + (r.ambito || 'oficina'); am.textContent = r.ambito === 'personal' ? 'Personal' : 'Oficina'; am.title = 'Cambiar de cuenta'; am.addEventListener('click', (e) => { e.stopPropagation(); menuFicha(am, [['oficina', 'Oficina'], ['personal', 'Personal']], r.ambito === 'personal' ? 'personal' : 'oficina', (k) => { const v = k === 'personal' ? 'personal' : null; const ref = r.fijo ? col('fijos').doc(r.fijoId) : col('movimientos').doc(r.id); ref.update({ ambito: v || deleteField() }).then(() => setMsg(`Se pasó a ${v ? 'Personal' : 'Oficina'}.` + (finAmbito !== 'todo' && finAmbito !== k ? ` Lo verás en ${v ? 'Personal' : 'Oficina'} o en Todo.` : ''))).catch(() => setMsg('No se pudo cambiar.', true)); }); }); det.appendChild(am); }
       if (r.registro) { const rg = document.createElement('span'); rg.className = 'tag c-reg'; rg.textContent = 'Solo registro'; rg.title = 'No se suma a los totales'; rg.style.marginLeft = '6px'; det.appendChild(rg); }
       const caso = r.casoId ? casos.find((c) => c.id === r.casoId) : null;
       const txt = [caso ? caso.nombre : '', r.descripcion, r.fijo ? 'fijo mensual' : ''].filter(Boolean).join(' · ');
