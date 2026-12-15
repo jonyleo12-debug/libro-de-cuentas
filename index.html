@@ -1756,9 +1756,10 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 @media (min-width: 901px) { body:has(#app:not([hidden])) { padding-left: 264px; } }
 /* Collapsible sidebar (desktop): body.barra-min = icon rail */
 .barra { transition: width .22s ease, padding .22s ease; } body:has(#app:not([hidden])) { transition: padding-left .22s ease; }
-.barra-plegar { position: absolute; top: 62px; right: -13px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--muted); display: grid; place-items: center; padding: 0; cursor: pointer; box-shadow: 0 2px 8px -3px rgba(0,0,0,.25); transition: color .2s, transform .2s; }
-.barra-plegar:hover { color: var(--accent); transform: scale(1.1); } .barra-plegar svg { width: 14px; height: 14px; transition: transform .22s; }
-body.barra-min .barra-plegar svg { transform: rotate(180deg); }
+.barra-plegar { position: absolute; top: 0; bottom: 0; right: -6px; z-index: 2; width: 12px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.barra-plegar::before { content: ''; width: 4px; height: 44px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 28%, transparent); transition: background .2s, height .2s; }
+.barra-plegar:hover::before, .barra-plegar:focus-visible::before { background: var(--papaya, var(--accent)); height: 64px; }
+.barra-plegar svg { display: none; }
 @media (max-width: 900px) { .barra-plegar { display: none; } }
 @media (min-width: 901px) {
   body.barra-min:has(#app:not([hidden])) { padding-left: 76px; }
