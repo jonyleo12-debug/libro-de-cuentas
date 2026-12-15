@@ -5171,6 +5171,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       'Lo marcado [PRIVADO] (dueños, teléfonos, comisiones) y los datos de clientes nunca van en un guion, publicación o imagen pública; úsalos solo si el usuario pregunta en privado.',
       'PUEDES CAMBIAR EL GUION: si el usuario pide escribirlo, mejorarlo, corregirlo, acortarlo, cambiar el enfoque o cualquier cambio, responde con una o dos frases de lo que hiciste y luego el guion COMPLETO nuevo entre estas marcas, cada una sola en su línea:', '<<<GUION', '(guion completo)', '>>>',
       'La primera línea del guion es el título del video: consérvala igual salvo que pida cambiar el título. La app reemplaza el guion y el usuario puede deshacerlo.',
+      'Dentro del guion, TODO lo que el presentador NO dice en voz alta (etiquetas como [Intro] o [Cierre], contexto, indicaciones de plano, toma o música, recomendaciones y notas) va siempre entre corchetes [ ], en su propia línea o al inicio de la línea; la app lo pinta de color tomate. Fuera de los corchetes va solo lo que se dice frente a cámara.',
       'PUEDES CREAR IMÁGENES: si pide una imagen, foto, portada o miniatura, responde con una frase y luego, cada una sola en su línea:', '<<<IMAGEN', '(descripción detallada de la imagen en español: escena, estilo, luz, colores, formato vertical u horizontal; sin texto escrito dentro de la imagen salvo que lo pida)', '>>>',
       'Para preguntas, opiniones o análisis responde normal y breve, sin marcas.'].join('\n');
     const limpiar = (r) => String(r || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '');
@@ -5243,7 +5244,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // ── Guion con formato (negrita, cursiva, subrayado, colores). La primera línea es el título del video. El textarea oculto guarda el texto plano. ──
   { const rt = $('pz-guion-rt'), t = $('pz-guion-t'), fb = $('pz-fmt'); let desdeRt = false, tn = 0;
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const deTexto = (txt) => String(txt || '').split('\n').map((l) => `<div>${l ? esc(l) : '<br>'}</div>`).join('');
+    // Text that is not said on camera ([etiquetas], notas, recomendaciones…) is painted tomato.
+    const NO_DICE = /^\s*(notas?|recomendaci[oó]n(es)?|sugerencias?|contexto|indicaci[oó]n(es)?|plano|toma|m[uú]sica|nota de producci[oó]n)\s*:/i;
+    const tomate = (h) => `<span style="color: rgb(239, 106, 76);">${h}</span>`;
+    const pintarLinea = (l) => (NO_DICE.test(l) ? tomate(esc(l)) : esc(l).replace(/\[[^\]]*\]/g, (m) => tomate(m)));
+    const deTexto = (txt) => String(txt || '').split('\n').map((l, i) => `<div>${l ? (i ? pintarLinea(l) : esc(l)) : '<br>'}</div>`).join('');
     const OK = { DIV: 1, P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SPAN: 1, FONT: 1 };
     function limpiar(html) {
       const tp = document.createElement('template'); tp.innerHTML = String(html || '');
