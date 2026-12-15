@@ -89,6 +89,10 @@ const CSS = `
 .ed-nom { min-width: 0; width: min(320px, 40vw); padding: 7px 9px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--fg); font-weight: 600; font-size: 15px; font-family: inherit; }
 .ed-nom:hover, .ed-nom:focus { border-color: var(--line); outline: none; background: var(--panel); }
 .ed-est { font-size: 12px; color: var(--muted); white-space: nowrap; } .ed-esp { flex: 1; }
+.ed-4k { position: fixed; z-index: 80; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 14px; background: #161c35; color: #fff; font-size: 13.5px; box-shadow: 0 14px 34px -12px rgba(0,0,0,.45); min-width: min(360px, 90vw); }
+.ed-4k b { font-weight: 600; } .ed-4k small { display: block; opacity: .7; font-size: 11.5px; margin-top: 2px; }
+.ed-4k i { flex: none; width: 70px; height: 6px; border-radius: 6px; background: rgba(255,255,255,.18); overflow: hidden; } .ed-4k i::after { content: ''; display: block; height: 100%; width: var(--p, 0%); background: #ff8a3d; transition: width .3s; }
+.ed-b.ed-b4k { font-weight: 700; letter-spacing: .02em; }
 .ed-b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); font-weight: 500; font-size: 13px; font-family: inherit; white-space: nowrap; cursor: pointer; transition: background .12s, border-color .12s; }
 .ed-b:hover { background: var(--accent-soft); } .ed-b:disabled { opacity: .4; cursor: default; background: var(--panel); }
 .ed-b svg { width: 18px; height: 18px; flex: none; } .ed-b small { color: var(--muted); font-size: 11.5px; margin-left: auto; padding-left: 10px; }
@@ -338,7 +342,7 @@ function pintarBase(ctx, raiz) {
     est('Subiendo foto…');
     try {
       const png = f0.type === 'image/png' || f0.type === 'image/webp';
-      const [blob, w, h] = await new Promise((ok, mal) => { const img = new Image(), u = URL.createObjectURL(f0); img.onload = () => { const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => (b ? ok([b, c.width, c.height]) : mal(new Error('canvas'))), png ? 'image/png' : 'image/jpeg', .9); }; img.onerror = () => mal(new Error('img')); img.src = u; });
+      const [blob, w, h] = await new Promise((ok, mal) => { const img = new Image(), u = URL.createObjectURL(f0); img.onload = () => { const k = Math.min(1, 3840 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => (b ? ok([b, c.width, c.height]) : mal(new Error('canvas'))), png ? 'image/png' : 'image/jpeg', .9); }; img.onerror = () => mal(new Error('img')); img.src = u; });
       const nombre = (f0.name || 'foto').replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_').slice(0, 40) + (png ? '.png' : '.jpg');
       const r = await ctx.subir(blob, nombre);
       try { ctx.col('edfotos').doc().set({ url: r.url, ruta: r.ruta, w, h, creado: new Date().toISOString() }); } catch (e) {}
@@ -509,7 +513,7 @@ function pintarBase(ctx, raiz) {
   const nuevo = (w, h, n) => mostrarEditor(n, w, h, null, null);
   const abrir = (d) => mostrarEditor(d.nombre, d.w, d.h, d.json, d.id, d.raw && d.raw.origen);
   async function editarFoto(url, w, h, nombre, propId) {
-    const k = Math.min(1, 2400 / Math.max(w, h)); await mostrarEditor(nombre || 'Foto editada', Math.round(w * k), Math.round(h * k), null, null, propId ? { p: propId, u: url } : null);
+    const k = Math.min(1, 3840 / Math.max(w, h)); await mostrarEditor(nombre || 'Foto editada', Math.round(w * k), Math.round(h * k), null, null, propId ? { p: propId, u: url } : null);
     const img = await imgP(url); if (!img) { ctx.msg('No se pudo abrir la foto.', true); return; }
     cubrir(img, W, H); img.set({ left: 0, top: 0 }); cv.add(img); cv.setActiveObject(img); abrirPanel('ajustes'); tocar();
   }
@@ -533,6 +537,50 @@ function pintarBase(ctx, raiz) {
     const bw = o.width * o.scaleX, bh = o.height * o.scaleY, c = o.getCenterPoint(), i = cv.getObjects().indexOf(o);
     cubrir(img, bw, bh); img.set({ angle: o.angle || 0, opacity: o.opacity, nombre: o.nombre }); img.setPositionByOrigin(c, 'center', 'center'); img.setCoords();
     cv.remove(o); cv.insertAt(img, Math.max(0, i)); cv.setActiveObject(img); cv.requestRenderAll();
+  }
+
+  // ───────── 4K: AI upscaling in the browser (UpscalerJS ESRGAN, files in assets/up) ─────────
+  let upCarga = null, upOcupado = false; const upModelos = {};
+  const cargarScript = (src) => new Promise((ok, mal) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => mal(new Error(src)); document.head.appendChild(e); });
+  function cargarUp() { if (!upCarga) upCarga = (async () => { if (!window.tf) await cargarScript('assets/up/tf.min.js'); if (!window.Upscaler) await cargarScript('assets/up/upscaler.min.js'); try { await window.tf.setBackend('webgl'); } catch (e) {} await window.tf.ready(); })().catch((e) => { upCarga = null; throw e; }); return upCarga; }
+  const upModelo = (k) => upModelos[k] || (upModelos[k] = new window.Upscaler({ model: { scale: k === 'm2' ? 2 : 4, modelType: 'layers', path: `assets/up/${k}/model.json`, inputRange: [0, 255], outputRange: [0, 255] } }));
+  function avance4k(t, sub, p) {
+    let b = document.getElementById('ed-4k'); if (t == null) { if (b) b.remove(); return; }
+    if (!b) { b = el('div', 'ed-4k'); b.id = 'ed-4k'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+    b.innerHTML = `<div style="flex:1"><b>${escH(t)}</b><small>${escH(sub || '')}</small></div>` + (p == null ? '' : `<i style="--p:${Math.round(p * 100)}%"></i>`);
+  }
+  async function mejorar4k(o) {
+    if (upOcupado) { ctx.msg('Ya se está mejorando una foto. Espera a que termine.'); return; }
+    if (!o || o.type !== 'image' || o.bloq) return;
+    const el0 = o._originalElement || o.getElement(), nw = el0.naturalWidth || el0.width, nh = el0.naturalHeight || el0.height, M = 3840;
+    if (Math.max(nw, nh) >= M * .95) { ctx.msg(`Esta foto ya tiene calidad 4K (${nw} × ${nh} px).`); return; }
+    const f = M / Math.max(nw, nh), clave = f <= 2.4 ? 'm2' : 's4', tw = Math.round(nw * f), th = Math.round(nh * f);
+    upOcupado = true; const t0 = Date.now(); avance4k('Mejorando a 4K…', 'Preparando la IA (la primera vez tarda un poco más)', 0);
+    try {
+      await cargarUp(); const up = upModelo(clave);
+      // Feed the original pixels (filters are re-applied after)
+      const ci = document.createElement('canvas'); ci.width = nw; ci.height = nh; ci.getContext('2d').drawImage(el0, 0, 0);
+      const r = await up.upscale(ci, { patchSize: 128, padding: 6, awaitNextFrame: true, progress: (p) => { const seg = (Date.now() - t0) / 1000, rest = p > .03 ? Math.max(0, seg / p - seg) : 0; avance4k('Mejorando a 4K… ' + Math.round(p * 100) + ' %', rest ? `Faltan unos ${rest > 90 ? Math.round(rest / 60) + ' min' : Math.round(rest) + ' s'}. Puedes seguir mirando, no cierres la app.` : 'La IA está trabajando en tu computadora.', p); } });
+      avance4k('Guardando la foto en 4K…', `${tw} × ${th} px`, 1);
+      const im = await new Promise((ok, mal) => { const x = new Image(); x.onload = () => ok(x); x.onerror = mal; x.src = r; });
+      const co = document.createElement('canvas'); co.width = tw; co.height = th; const g = co.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, tw, th);
+      const blob = await new Promise((ok) => co.toBlob(ok, 'image/jpeg', .93)); if (!blob) throw new Error('blob');
+      const sub = await ctx.subir(blob, 'foto-4k-' + Date.now().toString(36) + '.jpg');
+      try { ctx.col('edfotos').doc().set({ url: sub.url, ruta: sub.ruta, w: tw, h: th, creado: new Date().toISOString() }); } catch (e) {}
+      const nuevo = await imgP(sub.url); if (!nuevo) throw new Error('carga');
+      if (!cv.getObjects().includes(o)) { ctx.msg('La foto 4K quedó guardada en tus fotos subidas.'); return; }
+      // Same size on the page, k times more pixels
+      const k = tw / nw, cub = (() => { const b = o.getBoundingRect(true, true); return Math.abs(b.left) < 2 && Math.abs(b.top) < 2 && Math.abs(b.width - W) < 3 && Math.abs(b.height - H) < 3 && !o.angle; })();
+      const w2 = o.width * k, h2 = o.height * k;
+      o.set({ cropX: (o.cropX || 0) * k, cropY: (o.cropY || 0) * k, scaleX: o.scaleX / k, scaleY: o.scaleY / k });
+      o.setElement(nuevo.getElement(), { width: w2, height: h2 }); o.set({ dirty: true }); o.setCoords();
+      if (o.ajustes) { try { aplicarAjustes(o, o.ajustes, false); } catch (e) {} }
+      // A photo that fills the page: grow the page too, so downloads and "Reemplazar en la propiedad" come out in 4K
+      if (cub && Math.max(W, H) < M * .95) { const kp = Math.min(k, M / Math.max(W, H)); cambiarTamano(Math.round(W * kp), Math.round(H * kp)); }
+      cv.requestRenderAll(); tocar(); if (cv.getObjects().includes(o)) cv.setActiveObject(o);
+      ctx.msg(`Listo: la foto ahora tiene ${tw} × ${th} px` + (cub ? ` y la hoja ${W} × ${H} px.` : '.'));
+    } catch (e) { console.error(e); ctx.msg('No se pudo mejorar la foto a 4K. Prueba en Chrome en una computadora, o con una foto más pequeña.', true); }
+    finally { upOcupado = false; avance4k(null); }
   }
   function insignia(texto, o = {}) {
     const fs = o.fs || 60, t = new F.Text(String(texto), { fontFamily: o.font || 'Bebas Neue', fontSize: fs, fill: o.color || '#fff', originX: 'center', originY: 'center', charSpacing: o.cs == null ? 40 : o.cs, fontWeight: o.peso || 'normal' });
@@ -1249,6 +1297,7 @@ function pintarBase(ctx, raiz) {
     if (t === 'img') {
       c.appendChild(boton('ed-b', svg(ICO.ajustes) + 'Ajustes', () => abrirPanel('ajustes')));
       c.appendChild(boton('ed-b', svg(ICO.varita) + 'Mejorar', () => { aplicarAjustes(o, FILTROS[1][1], true); if (panelAct === 'ajustes') setTimeout(pintarPanel, 30); }));
+      c.appendChild(boton('ed-b ed-b4k', svg(ICO.varita) + '4K', () => mejorar4k(o), 'Mejorar la resolución a 4K con IA'));
       c.appendChild(boton('ed-b', svg(ICO.recortar) + 'Recortar', () => empezarRecorte(o)));
       c.appendChild(bPop(svg(ICO.voltear) + 'Voltear', 'Voltear', (p) => { p.appendChild(boton('ed-b ed-ancho', 'Horizontal', () => cambiar(o, { flipX: !o.flipX }))); p.appendChild(boton('ed-b ed-ancho', 'Vertical', () => cambiar(o, { flipY: !o.flipY }))); }));
       c.appendChild(boton('ed-b', 'Reemplazar', () => abrirPanel('fotos')));
