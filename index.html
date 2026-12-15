@@ -629,6 +629,80 @@ body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-
 .bib-tabs button { padding: 5px 12px; font-size: 12.5px; }
 .bib-lista { overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; min-height: 0; padding-right: 4px; }
 .bib-it { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 8px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+/* Lectura (book reader over the Notas card) */
+.bib-lec { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 5px 10px; font-size: 12.5px; }
+.bib-lec svg { width: 16px; height: 16px; }
+#sec-notas.leyendo { min-height: max(560px, calc(100vh - 110px)); }
+.lec { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--panel); border-radius: inherit; overflow: hidden; --lec-papel: #fffdf8; --lec-fondo: color-mix(in srgb, var(--bg) 80%, #d8cbb3); color: var(--ink); }
+.lec.noche { --lec-papel: #23252b; --lec-fondo: #121317; background: #17181c; color: #e7e3da; }
+.lec-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.lec.noche .lec-cab { border-color: #2c2e35; }
+.lec .ghost, .lec-nav input { background: transparent !important; color: inherit !important; box-shadow: none !important; border: 1px solid var(--line); }
+.lec.noche .ghost, .lec.noche .lec-nav input, .lec.noche .lec-ib, .lec.noche .lec-pop textarea { border-color: #3a3c44; background: transparent !important; color: #eee !important; }
+.lec.noche .lec-pop .ghost { color: #eee !important; }
+.lec-tit { flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.lec-vol { padding: 6px 10px; font-size: 13px; }
+.lec button { color: inherit; }
+.lec-nav, .lec-zoom, .lec-herr { display: flex; align-items: center; gap: 4px; }
+.lec-nav input { width: 54px; text-align: center; padding: 5px 4px; font-size: 13px; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 8px; }
+.lec-nav span { font-size: 12.5px; opacity: .75; white-space: nowrap; }
+.lec-ib { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: transparent; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
+.lec-ib:hover, .lec-h:hover { background: color-mix(in srgb, #ff8a3d 14%, transparent); }
+.lec-herr { flex-wrap: wrap; }
+.lec-h { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border-radius: 9px; border: 1px solid transparent; background: transparent; font-size: 12.5px; cursor: pointer; }
+.lec-h svg { width: 17px; height: 17px; }
+.lec-h.on { background: #ff8a3d; color: #fff !important; border-color: #ff8a3d; }
+.lec-cols { display: inline-flex; gap: 4px; margin: 0 4px; }
+.lec-col { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.lec-col.on { border-color: var(--ink); }
+.lec.noche .lec-col.on { border-color: #fff; }
+.lec-cuerpo { flex: 1; display: flex; min-height: 0; background: var(--lec-fondo); }
+.lec-libro { flex: 1; min-width: 0; overflow: auto; display: grid; place-items: center; padding: 12px; }
+.lec-hojas { display: flex; align-items: stretch; filter: drop-shadow(0 10px 22px rgba(40,30,10,.22)); }
+.lec.noche .lec-hojas { filter: drop-shadow(0 10px 22px rgba(0,0,0,.6)); }
+.lec-hojas.sig { animation: lecSig .32s ease-out; transform-origin: left center; }
+.lec-hojas.ant { animation: lecAnt .32s ease-out; transform-origin: right center; }
+@keyframes lecSig { from { opacity: .35; transform: perspective(1400px) rotateY(-9deg) translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes lecAnt { from { opacity: .35; transform: perspective(1400px) rotateY(9deg) translateX(-18px); } to { opacity: 1; transform: none; } }
+.lec-hoja { position: relative; background: var(--lec-papel); overflow: hidden; }
+.lec-hoja.izq { border-radius: 6px 0 0 6px; }
+.lec-hoja.der { border-radius: 0 6px 6px 0; }
+.lec-hoja.sola { border-radius: 6px; }
+.lec-hoja.izq::after, .lec-hoja.der::after { content: ''; position: absolute; top: 0; bottom: 0; width: 34px; pointer-events: none; z-index: 3; }
+.lec-hoja.izq::after { right: 0; background: linear-gradient(to left, rgba(0,0,0,.16), transparent); }
+.lec-hoja.der::after { left: 0; background: linear-gradient(to right, rgba(0,0,0,.2), transparent); }
+.lec-hoja canvas { display: block; }
+.lec.noche .lec-hoja canvas { filter: invert(.9) hue-rotate(180deg) brightness(.95); }
+.lec-num { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 11px; opacity: .45; pointer-events: none; z-index: 4; }
+.lec-anot { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.lec-anot > * { pointer-events: auto; }
+.lec-res { position: absolute; opacity: .42; mix-blend-mode: multiply; border-radius: 2px; cursor: pointer; }
+.lec.noche .lec-res { mix-blend-mode: screen; opacity: .38; }
+.lec-pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50% 50% 50% 4px; background: #ff8a3d; color: #fff !important; border: 2px solid #fff; font-size: 13px; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.25); z-index: 5; }
+.lec-cinta { position: absolute; top: -4px; right: 26px; width: 22px; height: 54px; padding: 0; border: 0; background: #ff8a3d; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); cursor: pointer; z-index: 5; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.lec .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; z-index: 2; opacity: 1; -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; }
+.lec .textLayer span, .lec .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.lec .textLayer ::selection { background: rgba(255,138,61,.35); color: transparent; }
+.lec .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: -1; cursor: default; user-select: none; }
+.lec[data-herr="nota"] .lec-hoja, .lec[data-herr="nota"] .textLayer span { cursor: crosshair; }
+.lec[data-herr="subrayar"] .textLayer span { cursor: text; }
+.lec-lado { width: 280px; flex: none; overflow: auto; padding: 12px 14px; background: var(--panel); border-left: 1px solid var(--line); }
+.lec.noche .lec-lado { background: #1c1d22; border-color: #2c2e35; }
+.lec-lado h4 { margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+.lec-lado h4:first-child { margin-top: 0; }
+.lec-it { display: flex; align-items: flex-start; gap: 7px; width: 100%; text-align: left; padding: 7px 8px; border: 0; border-radius: 9px; background: transparent; font-size: 12.5px; cursor: pointer; }
+.lec-it:hover { background: color-mix(in srgb, #ff8a3d 12%, transparent); }
+.lec-it i { width: 10px; height: 10px; border-radius: 50%; flex: none; margin-top: 3px; }
+.lec-it-p { flex: none; font-weight: 600; opacity: .7; min-width: 34px; }
+.lec-vacio { font-size: 12.5px; opacity: .55; margin: 0 0 4px; }
+.lec-pop { position: absolute; z-index: 60; width: 280px; display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 14px 34px rgba(0,0,0,.22); }
+.lec.noche .lec-pop { background: #24262c; color: #eee; border-color: #34363e; }
+.lec-pop textarea { min-height: 84px; resize: vertical; font: inherit; font-size: 13px; padding: 8px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: inherit; }
+.lec-pop b { font-size: 13px; }
+.lec-pop-acc { display: flex; justify-content: space-between; gap: 8px; }
+.lec-cita { margin: 0; font-size: 12.5px; font-style: italic; opacity: .85; max-height: 80px; overflow: auto; }
+.lec-msg { position: absolute; inset: 60px 0 0; display: grid; place-items: center; font-size: 14px; opacity: .7; pointer-events: none; }
+@media (max-width: 700px) { .lec-h span { display: none; } .lec-h { padding: 0 8px; } .lec-lado { position: absolute; right: 0; top: 0; bottom: 0; z-index: 20; box-shadow: -10px 0 30px rgba(0,0,0,.2); } .lec-cuerpo { position: relative; } }
 .bib-it .arch-ic { width: 32px; height: 32px; border-radius: 8px; font-size: 8px; flex: none; }
 .bib-it .bib-nom { display: grid; min-width: 0; flex: 1; }
 .bib-it .bib-nom a { color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
@@ -8687,7 +8761,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
           if (t === 'img') { const im = document.createElement('img'); im.src = a.url; im.alt = ''; im.loading = 'lazy'; ic.appendChild(im); } else ic.textContent = { pdf: 'PDF', doc: 'WORD', xls: 'EXCEL', aud: 'AUDIO' }[t] || 'ARCH';
           const nm = document.createElement('span'); nm.className = 'bib-nom'; const ln = document.createElement('a'); ln.href = a.url; ln.target = '_blank'; ln.rel = 'noopener'; ln.textContent = a.nombre; ln.title = a.nombre;
           const sm = document.createElement('small'); sm.textContent = [a.causa ? 'Causa ' + a.causa : '', tamTexto(a.tam), a.subido ? new Date(a.subido).toLocaleDateString('es-EC', { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' · ');
-          nm.append(ln, sm); it.append(ic, nm); out.push(it);
+          nm.append(ln, sm); it.append(ic, nm);
+          if (t === 'pdf') { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost bib-lec'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z M12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Lectura</span>'; b.title = 'Leer como libro'; b.addEventListener('click', () => window.__lectura && window.__lectura({ id: 'caso-' + String(a.ruta || a.url || a.nombre).split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7).toString(36), nombre: a.nombre, url: a.url })); it.appendChild(b); }
+          out.push(it);
         });
       });
       if (!out.length) { const p = document.createElement('p'); p.className = 'bib-vacio'; p.textContent = 'No hay documentos que coincidan.'; out.push(p); }
@@ -8696,6 +8772,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (bibTab && !cuenta(bibTab)) bibTab = '';
     const q = window.__normBusca ? window.__normBusca(bibBusca) : bibBusca.toLowerCase();
     const xs = biblio.filter((d) => (!bibTab || d.categoria === bibTab) && (!q || (window.__normBusca ? window.__normBusca(d.nombre + ' ' + d.categoria) : (d.nombre + ' ' + d.categoria).toLowerCase()).includes(q))).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    const lecBtn = (d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost bib-lec'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6.5c3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z M12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Lectura</span>'; b.title = 'Leer como libro'; b.addEventListener('click', () => window.__lectura && window.__lectura(d)); return b; };
     const items = xs.map((d) => {
       const it = document.createElement('div'); it.className = 'bib-it';
       const t = tipoArchivo(d.nombre, d.tipo);
@@ -8705,6 +8782,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const ln = document.createElement('a'); ln.href = d.url; ln.target = '_blank'; ln.rel = 'noopener'; ln.textContent = d.nombre; ln.title = d.nombre;
       const sm = document.createElement('small'); sm.textContent = [bibTab ? '' : d.categoria, tamTexto(d.tam), d.porNombre ? 'subió ' + d.porNombre : ''].filter(Boolean).join(' · ');
       nm.append(ln, sm); it.append(ic, nm);
+      if (t === 'pdf') it.appendChild(lecBtn({ id: d.id, nombre: d.nombre, url: d.url }));
       if (!invitado || d.por === yoUid) it.appendChild(delBtn('bib:' + d.id, async () => {
         try { await deleteObject(sRef(storage, d.ruta)); } catch (e) { if (e && e.code !== 'storage/object-not-found') { setMsg('No se pudo borrar el documento. Intenta de nuevo.', true); return; } }
         await baseNegocio('biblioteca').collection('biblioteca').doc(d.id).delete(); setMsg(`Se borró ${d.nombre}.`);
@@ -8714,6 +8792,131 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     bibSubiendo.forEach((u) => { const p = document.createElement('p'); p.className = 'bib-vacio'; p.id = 'bu-' + u.key; p.textContent = `Subiendo ${u.nombre}… ${u.pct}%`; items.push(p); });
     if (!items.length) { const p = document.createElement('p'); p.className = 'bib-vacio'; p.textContent = biblio.length ? 'No hay documentos que coincidan.' : 'Aún no hay documentos. Sube modelos de demandas, la Constitución, códigos y otras normas para tenerlos siempre a mano.'; items.push(p); }
     $('bib-lista').replaceChildren(...items);
+  }
+  // Lectura: reads a library PDF like a book (two pages), over the whole Notas card. Highlights, notes, bookmarks and night mode,
+  // saved per document in col('lecturas').
+  { const COLS = [['amarillo', '#ffd84d'], ['verde', '#7ee08a'], ['azul', '#7cc0ff'], ['rosa', '#ff9ccf'], ['tomate', '#ff8a3d']];
+    let L = null; // { d, pdf, n, p, zoom, data, ref, noche, color, herr, render }
+    const mkE = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    const btn = (cls, html, title, fn) => { const b = mkE('button', cls); b.type = 'button'; b.innerHTML = html; if (title) { b.title = title; b.setAttribute('aria-label', title); } if (fn) b.addEventListener('click', fn); return b; };
+    const NOCHE = (() => { try { return localStorage.getItem('libro-lectura-noche') === '1'; } catch (e) { return false; } })();
+    const ancho = () => (window.innerWidth < 900 ? 1 : 2);
+    let tGuardar = 0;
+    const guardar = () => { clearTimeout(tGuardar); tGuardar = setTimeout(() => { if (!L) return; const { resaltes, notas, marcas } = L.data; L.ref.set({ nombre: L.d.nombre, resaltes, notas, marcas, ultima: L.p, actualizado: new Date().toISOString() }); }, 500); };
+    const cargarLib = () => (window.__cargarPdfjs ? window.__cargarPdfjs() : Promise.reject(new Error('pdf.js')));
+    async function abrir(d) {
+      cerrar(); const sec = $('sec-notas'); if (!sec) return;
+      const box = mkE('div', 'lec' + (NOCHE ? ' noche' : '')); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Lectura: ' + d.nombre);
+      const cab = mkE('div', 'lec-cab'), cuerpo = mkE('div', 'lec-cuerpo'), libro = mkE('div', 'lec-libro'), lado = mkE('aside', 'lec-lado'); lado.hidden = true;
+      cuerpo.append(libro, lado); box.append(cab, cuerpo, mkE('div', 'lec-msg', 'Abriendo el documento…')); sec.append(box); sec.classList.add('leyendo');
+      const id = String(d.id || '').replace(/[\/.#$\[\]]/g, '_').slice(0, 140) || 'doc';
+      L = { d, pdf: null, n: 0, p: 1, zoom: 1, data: { resaltes: [], notas: [], marcas: [] }, ref: col('lecturas').doc(id), noche: NOCHE, color: COLS[0][1], herr: '', box, libro, lado, cab, gen: 0 };
+      pintarCab(); document.addEventListener('keydown', teclas);
+      try {
+        const lib = await cargarLib(); const [pdf, snap] = await Promise.all([lib.getDocument({ url: d.url }).promise, new Promise((ok) => { let hecho = false; try { L.ref.onSnapshot((s) => { if (!hecho) { hecho = true; ok(s); } }, () => ok(null)); } catch (e) { ok(null); } setTimeout(() => { if (!hecho) { hecho = true; ok(null); } }, 4000); })]);
+        if (!L || L.d !== d) return; L.pdf = pdf; L.n = pdf.numPages;
+        const x = snap && (typeof snap.exists === 'function' ? snap.exists() : snap.exists) ? (snap.data() || {}) : {};
+        L.data = { resaltes: Array.isArray(x.resaltes) ? x.resaltes : [], notas: Array.isArray(x.notas) ? x.notas : [], marcas: Array.isArray(x.marcas) ? x.marcas : [] };
+        L.p = Math.min(Math.max(1, Number(x.ultima) || 1), L.n); box.querySelector('.lec-msg').remove(); pintarCab(); await mostrar();
+      } catch (e) { const m = box.querySelector('.lec-msg'); if (m) m.textContent = 'No se pudo abrir el documento. Revisa tu internet o vuelve a intentarlo.'; }
+    }
+    function cerrar() { if (!L) return; clearTimeout(tGuardar); if (L.pdf) { const { resaltes, notas, marcas } = L.data; L.ref.set({ nombre: L.d.nombre, resaltes, notas, marcas, ultima: L.p, actualizado: new Date().toISOString() }); }
+      L.box.remove(); $('sec-notas').classList.remove('leyendo'); document.removeEventListener('keydown', teclas); L = null; }
+    function teclas(e) { if (!L || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName)) return; if (e.key === 'ArrowRight') { e.preventDefault(); ir(L.p + ancho()); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(L.p - ancho()); } else if (e.key === 'Escape') cerrar(); }
+    const primera = (p) => (ancho() === 2 ? p - ((p - 1) % 2) : p);
+    function ir(p) { if (!L || !L.n) return; const q = primera(Math.min(Math.max(1, p), L.n)); if (q === primera(L.p) && L.libro.childNodes.length) return; const adelante = q > L.p; L.p = q; guardar(); pintarCab(); mostrar(adelante ? 'sig' : 'ant'); }
+    function pintarCab() {
+      const c = L.cab, n = L.n, p0 = primera(L.p), p1 = Math.min(n, p0 + ancho() - 1);
+      const vol = btn('ghost lec-vol', '‹ Biblioteca', 'Volver a la biblioteca', cerrar);
+      const tit = mkE('b', 'lec-tit', L.d.nombre.replace(/\.pdf$/i, '')); tit.title = L.d.nombre;
+      const nav = mkE('div', 'lec-nav'), pin = mkE('input'); pin.type = 'number'; pin.min = 1; pin.max = n || 1; pin.value = p0; pin.setAttribute('aria-label', 'Ir a la página');
+      pin.addEventListener('change', () => ir(Number(pin.value) || 1));
+      nav.append(btn('lec-ib', '‹', 'Página anterior', () => ir(L.p - ancho())), pin, mkE('span', '', (p1 > p0 ? '–' + p1 : '') + ' de ' + (n || '…')), btn('lec-ib', '›', 'Página siguiente', () => ir(L.p + ancho())));
+      const herr = mkE('div', 'lec-herr');
+      const hb = (k, html, t) => { const b = btn('lec-h' + (L.herr === k ? ' on' : ''), html, t, () => { L.herr = L.herr === k ? '' : k; L.box.dataset.herr = L.herr; pintarCab(); }); return b; };
+      herr.append(hb('subrayar', '<svg viewBox="0 0 24 24"><path d="M4 20h16M7 16l3-9 4 0 3 9M8.5 12h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Subrayar</span>', 'Subrayar: selecciona el texto'));
+      const cs = mkE('span', 'lec-cols'); COLS.forEach(([nm, hex]) => { const b = btn('lec-col' + (L.color === hex ? ' on' : ''), '', 'Color ' + nm, () => { L.color = hex; L.herr = 'subrayar'; L.box.dataset.herr = 'subrayar'; pintarCab(); }); b.style.background = hex; cs.append(b); }); herr.append(cs);
+      herr.append(hb('nota', '<svg viewBox="0 0 24 24"><path d="M5 4h14v12l-4 4H5zM15 20v-4h4M8 9h8M8 13h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Nota</span>', 'Nota: toca donde quieres dejarla'));
+      const marcada = L.data.marcas.some((m) => m.p >= p0 && m.p <= p1);
+      herr.append(btn('lec-h' + (marcada ? ' on' : ''), '<svg viewBox="0 0 24 24"><path d="M7 3h10v18l-5-4-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Viñeta</span>', 'Poner o quitar la viñeta de esta hoja', () => marcar(p0)));
+      herr.append(btn('lec-h' + (L.noche ? ' on' : ''), '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Noche</span>', 'Modo noche', () => { L.noche = !L.noche; L.box.classList.toggle('noche', L.noche); try { localStorage.setItem('libro-lectura-noche', L.noche ? '1' : '0'); } catch (e) {} pintarCab(); }));
+      const tot = L.data.resaltes.length + L.data.notas.length + L.data.marcas.length;
+      herr.append(btn('lec-h' + (!L.lado.hidden ? ' on' : ''), '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Índice' + (tot ? ' ' + tot : '') + '</span>', 'Viñetas, subrayados y notas', () => { L.lado.hidden = !L.lado.hidden; pintarLado(); pintarCab(); requestAnimationFrame(() => mostrar()); }));
+      const zm = mkE('div', 'lec-zoom'); zm.append(btn('lec-ib', '−', 'Alejar', () => { L.zoom = Math.max(.6, L.zoom - .15); mostrar(); }), btn('lec-ib', '+', 'Acercar', () => { L.zoom = Math.min(2.5, L.zoom + .15); mostrar(); }));
+      c.replaceChildren(vol, tit, nav, herr, zm); L.box.dataset.herr = L.herr;
+    }
+    function marcar(p) { const i = L.data.marcas.findIndex((m) => m.p === p || (ancho() === 2 && m.p === p + 1)); if (i >= 0) L.data.marcas.splice(i, 1); else L.data.marcas.push({ p, t: new Date().toISOString() }); guardar(); pintarCab(); pintarAnot(); pintarLado(); }
+    async function mostrar(dir) {
+      if (!L || !L.pdf) return; const gen = ++L.gen, n = ancho(), p0 = primera(L.p), lib = L.libro;
+      const W = lib.clientWidth - 24, H = lib.clientHeight - 24, ps = [];
+      for (let i = 0; i < n && p0 + i <= L.n; i++) ps.push(await L.pdf.getPage(p0 + i));
+      if (gen !== L.gen) return;
+      const v1 = ps[0].getViewport({ scale: 1 }), esc = Math.max(.3, Math.min(H / v1.height, (W - (n - 1) * 2) / n / v1.width)) * L.zoom;
+      const hojas = mkE('div', 'lec-hojas' + (dir ? ' ' + dir : '')); if (n === 2) hojas.classList.add('doble');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      for (const [i, pg] of ps.entries()) {
+        const vp = pg.getViewport({ scale: esc }), hoja = mkE('div', 'lec-hoja ' + (n === 2 ? (i === 0 ? 'izq' : 'der') : 'sola')); hoja.dataset.p = p0 + i;
+        hoja.style.width = vp.width + 'px'; hoja.style.height = vp.height + 'px';
+        const cv = mkE('canvas'); cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr); cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
+        const capa = mkE('div', 'lec-anot'), txt = mkE('div', 'textLayer'); txt.style.setProperty('--scale-factor', esc);
+        hoja.append(cv, capa, txt, mkE('span', 'lec-num', String(p0 + i))); hojas.append(hoja);
+        pg.render({ canvasContext: cv.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
+        pg.getTextContent().then((tc) => { if (gen !== L.gen) return; try { const lb = window.pdfjsLib; (lb.renderTextLayer({ textContentSource: tc, container: txt, viewport: vp, textDivs: [] }).promise || Promise.resolve()); } catch (e) {} });
+        hoja.addEventListener('click', (e) => { if (L.herr !== 'nota' || e.target.closest('.lec-pin,.lec-pop')) return; e.stopPropagation(); const r = hoja.getBoundingClientRect(); L.herr = ''; pintarCab(); nuevaNota(p0 + i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
+      }
+      if (gen !== L.gen) return; lib.replaceChildren(hojas); pintarAnot();
+    }
+    function pintarAnot() {
+      if (!L) return; L.libro.querySelectorAll('.lec-hoja').forEach((h) => {
+        const p = Number(h.dataset.p), capa = h.querySelector('.lec-anot'); capa.replaceChildren();
+        L.data.resaltes.filter((r) => r.p === p).forEach((r) => { (r.rects || []).forEach(([x, y, w, hh]) => { const b = mkE('div', 'lec-res'); Object.assign(b.style, { left: x * 100 + '%', top: y * 100 + '%', width: w * 100 + '%', height: hh * 100 + '%', background: r.c }); b.title = 'Toca para quitar o anotar'; b.addEventListener('click', (e) => { e.stopPropagation(); popResalte(r, b); }); capa.append(b); }); });
+        L.data.notas.filter((x) => x.p === p).forEach((x) => { const pin = btn('lec-pin', '✎', 'Nota: ' + (x.texto || '').slice(0, 60), (e) => { e.stopPropagation(); popNota(x, pin); }); pin.style.left = x.x * 100 + '%'; pin.style.top = x.y * 100 + '%'; capa.append(pin); });
+        if (L.data.marcas.some((m) => m.p === p)) { const v = btn('lec-cinta', '', 'Viñeta: toca para quitarla', (e) => { e.stopPropagation(); marcar(p); }); capa.append(v); }
+      });
+    }
+    function cerrarPop() { if (L) L.box.querySelectorAll('.lec-pop').forEach((x) => x.remove()); }
+    function pop(ancla, hijos) { cerrarPop(); const p = mkE('div', 'lec-pop'); p.append(...hijos); L.box.append(p); const r = ancla.getBoundingClientRect(), b = L.box.getBoundingClientRect();
+      p.style.left = Math.max(8, Math.min(b.width - 290, r.left - b.left)) + 'px'; p.style.top = Math.min(b.height - 180, r.bottom - b.top + 8) + 'px'; p.addEventListener('click', (e) => e.stopPropagation()); return p; }
+    function nuevaNota(p, x, y) { const n = { id: 'n' + Date.now().toString(36), p, x: Math.min(.96, x), y: Math.min(.96, y), texto: '', t: new Date().toISOString() }; L.data.notas.push(n); pintarAnot(); const pin = [...L.libro.querySelectorAll('.lec-pin')].pop(); popNota(n, pin, true); }
+    function popNota(n, ancla, nueva) {
+      const ta = mkE('textarea'); ta.value = n.texto || ''; ta.placeholder = 'Escribe tu nota…'; ta.maxLength = 2000;
+      const ok = btn('btn', 'Guardar', null, () => { n.texto = ta.value.trim(); if (!n.texto) L.data.notas = L.data.notas.filter((x) => x !== n); guardar(); cerrarPop(); pintarAnot(); pintarLado(); pintarCab(); });
+      const del = btn('ghost', 'Borrar', null, () => { L.data.notas = L.data.notas.filter((x) => x !== n); guardar(); cerrarPop(); pintarAnot(); pintarLado(); pintarCab(); });
+      const fila = mkE('div', 'lec-pop-acc'); fila.append(del, ok); pop(ancla, [mkE('b', '', 'Nota · página ' + n.p), ta, fila]); setTimeout(() => ta.focus(), 20);
+      if (nueva) ta.addEventListener('blur', () => setTimeout(() => { if (!ta.isConnected && !n.texto) { L.data.notas = L.data.notas.filter((x) => x !== n); pintarAnot(); } }, 50));
+    }
+    function popResalte(r, ancla) {
+      const ta = mkE('textarea'); ta.value = r.nota || ''; ta.placeholder = 'Comentario sobre este subrayado (opcional)'; ta.maxLength = 1000;
+      const cs = mkE('div', 'lec-cols'); COLS.forEach(([nm, hex]) => { const b = btn('lec-col' + (r.c === hex ? ' on' : ''), '', nm, () => { r.c = hex; guardar(); pintarAnot(); cerrarPop(); }); b.style.background = hex; cs.append(b); });
+      const ok = btn('btn', 'Guardar', null, () => { r.nota = ta.value.trim(); guardar(); cerrarPop(); pintarLado(); });
+      const del = btn('ghost', 'Quitar subrayado', null, () => { L.data.resaltes = L.data.resaltes.filter((x) => x !== r); guardar(); cerrarPop(); pintarAnot(); pintarLado(); pintarCab(); });
+      const fila = mkE('div', 'lec-pop-acc'); fila.append(del, ok); pop(ancla, [mkE('p', 'lec-cita', '“' + (r.texto || '').slice(0, 220) + '”'), cs, ta, fila]);
+    }
+    function pintarLado() {
+      if (!L || L.lado.hidden) return; const s = [];
+      const sec = (t, xs, fila) => { s.push(mkE('h4', '', t + ' (' + xs.length + ')')); if (!xs.length) s.push(mkE('p', 'lec-vacio', 'Nada todavía.')); xs.forEach((x) => { const b = btn('lec-it', '', null, () => ir(x.p)); fila(b, x); s.push(b); }); };
+      sec('Viñetas', [...L.data.marcas].sort((a, b) => a.p - b.p), (b, x) => { b.append(mkE('span', 'lec-it-p', 'p. ' + x.p), mkE('span', '', 'Hoja ' + x.p)); });
+      sec('Subrayados', [...L.data.resaltes].sort((a, b) => a.p - b.p), (b, x) => { const dot = mkE('i'); dot.style.background = x.c; b.append(mkE('span', 'lec-it-p', 'p. ' + x.p), dot, mkE('span', '', (x.texto || '').slice(0, 120) + (x.nota ? ' — ' + x.nota : ''))); });
+      sec('Notas', [...L.data.notas].sort((a, b) => a.p - b.p), (b, x) => { b.append(mkE('span', 'lec-it-p', 'p. ' + x.p), mkE('span', '', (x.texto || '').slice(0, 140))); });
+      L.lado.replaceChildren(...s);
+    }
+    // Highlight: select text on a page with the Subrayar tool on.
+    document.addEventListener('mouseup', subrayarSel); document.addEventListener('touchend', () => setTimeout(subrayarSel, 30));
+    function subrayarSel() {
+      if (!L || L.herr !== 'subrayar') return; const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+      const rg = sel.getRangeAt(0), hoja = (rg.commonAncestorContainer.nodeType === 1 ? rg.commonAncestorContainer : rg.commonAncestorContainer.parentElement).closest('.lec-hoja');
+      const hojas = hoja ? [hoja] : [...L.libro.querySelectorAll('.lec-hoja')].filter((h) => rg.intersectsNode(h));
+      hojas.forEach((h) => { const hr = h.getBoundingClientRect(), rects = [];
+        [...rg.getClientRects()].forEach((r) => { if (r.width < 2 || r.height < 2) return; const l = Math.max(r.left, hr.left), t = Math.max(r.top, hr.top), rr = Math.min(r.right, hr.right), b = Math.min(r.bottom, hr.bottom); if (rr - l < 2 || b - t < 2) return;
+          const q = rects.find((o) => Math.abs((o[1] + o[3] / 2) * hr.height + hr.top - (t + b) / 2) < (b - t) * .6 && l <= (o[0] + o[2]) * hr.width + hr.left + 3 && rr >= o[0] * hr.width + hr.left - 3);
+          if (q) { const x0 = Math.min(q[0] * hr.width + hr.left, l), y0 = Math.min(q[1] * hr.height + hr.top, t), x1 = Math.max((q[0] + q[2]) * hr.width + hr.left, rr), y1 = Math.max((q[1] + q[3]) * hr.height + hr.top, b); q.splice(0, 4, +((x0 - hr.left) / hr.width).toFixed(4), +((y0 - hr.top) / hr.height).toFixed(4), +((x1 - x0) / hr.width).toFixed(4), +((y1 - y0) / hr.height).toFixed(4)); return; }
+          rects.push([+((l - hr.left) / hr.width).toFixed(4), +((t - hr.top) / hr.height).toFixed(4), +((rr - l) / hr.width).toFixed(4), +((b - t) / hr.height).toFixed(4)]); });
+        if (rects.length) L.data.resaltes.push({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 4), p: Number(h.dataset.p), rects: rects.slice(0, 60), c: L.color, texto: sel.toString().replace(/\s+/g, ' ').trim().slice(0, 600), t: new Date().toISOString() }); });
+      sel.removeAllRanges(); guardar(); pintarAnot(); pintarLado(); pintarCab();
+    }
+    window.addEventListener('resize', () => { if (L && L.pdf) { clearTimeout(L.tr); L.tr = setTimeout(() => mostrar(), 200); } });
+    document.addEventListener('click', (e) => { if (L && !e.target.closest('.lec-pop,.lec-pin,.lec-res')) cerrarPop(); });
+    window.__lectura = abrir;
   }
   function subirBiblio(f) {
     if (!libroRef) return;
@@ -9710,7 +9913,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     function avisoAdj(t) { const er = document.createElement('div'); er.className = 'ia-msg err'; er.textContent = t; if (iaVista === 'chat') { cuerpo.appendChild(er); cuerpo.scrollTop = cuerpo.scrollHeight; } }
     const aB64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
     let pdfjsP = null;
-    const cargarPdfjs = () => pdfjsP || (pdfjsP = new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); }; sc.onerror = () => { pdfjsP = null; mal(new Error('pdf.js')); }; document.head.appendChild(sc); }));
+    const cargarPdfjs = () => pdfjsP || (pdfjsP = new Promise((ok, mal) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); }; sc.onerror = () => { pdfjsP = null; mal(new Error('pdf.js')); }; document.head.appendChild(sc); })); window.__cargarPdfjs = cargarPdfjs;
     async function pdfATexto(b64, tope) {
       tope = tope || 60000; let u8 = b64; if (typeof b64 === 'string') { const bin = atob(b64); u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); }
       const lib = await cargarPdfjs();
