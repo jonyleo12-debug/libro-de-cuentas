@@ -1451,7 +1451,9 @@ function pintarBase(ctx, raiz) {
   // ───────── Download / share / save to a property ─────────
   async function exportar(tipo) {
     salirModos(); const a = cv.getActiveObject(); cv.discardActiveObject(); cv.renderAll();
-    try { const c = cv.toCanvasElement(1 / z, { left: ox, top: oy, width: W * z, height: H * z }); return await new Promise((ok) => c.toBlob(ok, tipo, .92)); }
+    // Export at up to 2× the page size (max 3840 px) so text, lines and shapes stay sharp on large and retina screens (the web).
+    const k = Math.max(1, Math.min(2, 3840 / Math.max(W, H)));
+    try { const c = cv.toCanvasElement(k / z, { left: ox, top: oy, width: W * z, height: H * z }); return await new Promise((ok) => c.toBlob(ok, tipo, .95)); }
     catch (e) { ctx.msg('No se pudo exportar: una de las imágenes no permite descargarse.', true); return null; }
     finally { if (a) { cv.setActiveObject(a); cv.requestRenderAll(); } }
   }

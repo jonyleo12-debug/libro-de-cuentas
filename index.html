@@ -6552,7 +6552,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     return new Promise((ok) => {
       if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { ok(f); return; }
       const img = new Image(), u = URL.createObjectURL(f);
-      img.onload = () => { const k = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => ok(b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f), 'image/jpeg', 0.82); };
+      img.onload = () => { const k = Math.min(1, 2560 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((b) => ok(b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f), 'image/jpeg', 0.88); };
       img.onerror = () => { URL.revokeObjectURL(u); ok(f); };
       img.src = u;
     });
@@ -10137,7 +10137,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (edCargado || document.body.dataset.vista !== 'foto' || !yoUid) return; edCargado = true;
       const sec = document.getElementById('sec-foto');
       if (!tablaInv('mkt')) { sec.innerHTML = '<p class="sub">Para usar Edición de fotografías, el dueño de la cuenta debe darte acceso a Marketing.</p>'; return; }
-      import('./editor.js?v=19').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
+      import('./editor.js?v=20').then((m) => m.iniciar(edCtx, sec)).catch(() => { edCargado = false; sec.innerHTML = '<p class="sub">No se pudo abrir el editor. Revisa tu internet y vuelve a entrar.</p>'; });
     };
     new MutationObserver(abrirEd).observe(document.body, { attributes: true, attributeFilter: ['data-vista', 'class'] });
     setTimeout(abrirEd, 0); const tEd = setInterval(() => { if (edCargado) clearInterval(tEd); else abrirEd(); }, 1500);
