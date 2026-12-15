@@ -5039,7 +5039,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       ['Separar en escenas', 'Organiza el guion en escenas con el formato "NOMBRE (inicio-fin s, plano)" y debajo lo que se dice y lo que se ve.'],
       ['🖼 Crear una imagen', 'Crea una imagen de portada para este video, vertical 9:16, con el estilo de Beltrán Inmobiliaria.']];
     const SYS = ['Eres el asistente de guiones de Beltrán Inmobiliaria (inmobiliaria de Puyo, Pastaza, Ecuador) dentro de su app. Hablas en español de Ecuador, cercano y profesional, en texto simple sin Markdown (nada de ** ni #). Escribe guiones para videos cortos de redes sociales (Reels, TikTok, Shorts).',
-      'Usa los documentos de referencia del usuario como fuente: respeta sus datos y no inventes precios ni características que no estén ahí.',
+      'Tienes los DATOS DE LA APP: todas las propiedades de la inmobiliaria (terrenos, casas, precios, m², ubicación, servicios, descripción, lotes), clientes, interesados y campañas. Úsalos junto con los documentos de referencia como fuente: si el usuario habla de "mis terrenos" o de una propiedad, búscala ahí. Respeta los datos y no inventes precios ni características.',
+      'Lo marcado [PRIVADO] (dueños, teléfonos, comisiones) y los datos de clientes nunca van en un guion, publicación o imagen pública; úsalos solo si el usuario pregunta en privado.',
       'PUEDES CAMBIAR EL GUION: si el usuario pide escribirlo, mejorarlo, corregirlo, acortarlo, cambiar el enfoque o cualquier cambio, responde con una o dos frases de lo que hiciste y luego el guion COMPLETO nuevo entre estas marcas, cada una sola en su línea:', '<<<GUION', '(guion completo)', '>>>',
       'La primera línea del guion es el título del video: consérvala igual salvo que pida cambiar el título. La app reemplaza el guion y el usuario puede deshacerlo.',
       'PUEDES CREAR IMÁGENES: si pide una imagen, foto, portada o miniatura, responde con una frase y luego, cada una sola en su línea:', '<<<IMAGEN', '(descripción detallada de la imagen en español: escena, estilo, luz, colores, formato vertical u horizontal; sin texto escrito dentro de la imagen salvo que lo pida)', '>>>',
@@ -5083,6 +5084,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const hist = ch.slice(0, -2).slice(-8).map((x) => (x.de === 'yo' ? 'Usuario: ' : 'IA: ') + String(x.texto || x.error || '').slice(0, 1500)).join('\n');
       let msg = `Título del video: ${nom || 'Video para redes'}\n\nGuion actual:\n${g || '(vacío)'}`;
       if (m.txt) msg += `\n\n=== DOCUMENTOS DE REFERENCIA ===\n${m.txt}`;
+      try { if (window.__iaDatosApp) msg += `\n\n=== DATOS DE LA APP (propiedades, clientes, campañas, etc.) ===\n${window.__iaDatosApp(window.__iaLigero && window.__iaLigero() ? 9000 : 30000)}`; } catch (e) {}
       if (hist) msg += `\n\n=== CONVERSACIÓN ANTERIOR ===\n${hist}`;
       msg += `\n\n=== PEDIDO DEL USUARIO ===\n${q}`;
       try {
@@ -9393,6 +9395,51 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     // Free plans (Groq, OpenRouter) allow few tokens per minute: send a shorter book and less history.
     const LIGERO = () => iaCfg.prov === 'groq' || iaCfg.prov === 'openrouter';
     const recortar = (t, n) => t.length <= n ? t : t.slice(0, n) + '\n[… datos recortados para el plan gratuito; si falta algo, pídelo con más detalle]';
+    // Real estate, clients and marketing data, so the AI (Asistente, guion IA, ARM) knows the whole app.
+    function datosNegocio() {
+      const L = [], f2 = (n) => (Math.round(n * 100) / 100).toFixed(2), dinero = !sinDinero(), cl = (t, n) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
+      const veo = (k) => !invitado || document.body.classList.contains('acc-' + k);
+      const LG = typeof lugares !== 'undefined' ? lugares : [], nomL = new Map(LG.map((x) => [x.id, x.nombre || x.tipo || 'Propiedad']));
+      if (veo('inmo')) {
+        L.push('', '## Inmobiliaria: propiedades');
+        if (!LG.length) L.push('(sin propiedades)');
+        const orden = { Disponible: 0, Reservada: 1, Captacion: 2, Vendida: 3 };
+        [...LG].sort((a, b) => (orden[a.estado] ?? 4) - (orden[b.estado] ?? 4) || String(a.tipo).localeCompare(String(b.tipo))).slice(0, 120).forEach((x) => {
+          const sv = (typeof SERVICIOS !== 'undefined' ? SERVICIOS : []).filter(([k]) => (x.servicios || []).includes(k)).map(([, t]) => t);
+          const p = [`- ${x.nombre || 'Sin título'} [${x.tipo || 'Propiedad'}] estado ${({ Captacion: 'Captación' })[x.estado] || x.estado || 'Disponible'}${x.archivada ? ' (archivada)' : ''}`];
+          if (x.precio) p.push('precio $' + Number(x.precio).toLocaleString('es-EC')); if (x.area) p.push(x.area + ' m²');
+          if (x.hab) p.push(x.hab + ' hab'); if (x.banos) p.push(x.banos + ' baños'); if (x.parq) p.push(x.parq + ' parqueaderos');
+          if (sv.length) p.push('servicios: ' + sv.join(', ')); if (x.dir) p.push('ubicación: ' + cl(x.dir, 120));
+          if (x.lat && x.lng) p.push(`mapa https://maps.google.com/?q=${Number(x.lat).toFixed(6)},${Number(x.lng).toFixed(6)}`);
+          if (x.lotes && Array.isArray(x.lotes.cortes)) p.push((x.lotes.cortes.length + 1) + ' lotes');
+          if (Array.isArray(x.ambientes) && x.ambientes.length) p.push('ambientes: ' + x.ambientes.map((a) => a.nombre + (a.m2 ? ' ' + a.m2 + ' m²' : '')).join(', '));
+          p.push((Array.isArray(x.fotos) ? x.fotos.length : 0) + ' fotos'); if (Array.isArray(x.videos) && x.videos.length) p.push(x.videos.length + ' videos');
+          if (x.web) p.push('publicada en la web' + (x.promo ? ' (' + (x.promo === 'oferta' ? 'oferta especial' : 'descuento') + ')' : ''));
+          if (x.desc) p.push('descripción: ' + cl(x.desc, 400));
+          const ds = Array.isArray(x.duenos) ? x.duenos.filter((d) => d && d.nombre) : [];
+          if (ds.length) p.push('[PRIVADO] dueño: ' + ds.map((d) => d.nombre + (d.telefono ? ' ' + d.telefono : '') + (dinero && d.comision ? ' comisión ' + d.comision : '')).join('; '));
+          L.push(p.join(' | '));
+        });
+        const ints = typeof interesados !== 'undefined' ? interesados.filter((q) => q.nombre) : [];
+        if (ints.length) { L.push('', '## Interesados (compradores)'); ints.slice(0, 60).forEach((q) => L.push(`- ${q.nombre}${q.tipo ? ' | busca ' + q.tipo : ''}${q.presupuesto ? ' | presupuesto $' + q.presupuesto : ''}${q.zona ? ' | zona ' + q.zona : ''}${q.nota ? ' | ' + cl(q.nota, 160) : ''}`)); }
+        const vs = typeof visitas !== 'undefined' ? visitas.filter((v) => v.fecha >= new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10)) : [];
+        if (vs.length) { L.push('', '## Visitas a propiedades (desde hace 30 días)'); vs.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).slice(0, 60).forEach((v) => { const q = (typeof interesados !== 'undefined' ? interesados : []).find((i) => i.id === v.interesado); L.push(`- ${v.fecha} ${v.hora || ''} | ${nomL.get(v.prop) || 'propiedad'}${q ? ' | con ' + q.nombre : ''}${v.hecha ? ' | hecha' : ''}${v.nota ? ' | ' + cl(v.nota, 120) : ''}`); }); }
+      }
+      const CR = typeof crm !== 'undefined' ? crm : [];
+      if (veo('crm') && CR.length) {
+        L.push('', '## CRM (clientes y prospectos)');
+        CR.filter((c) => c.nombre || c.interes).slice(0, 80).forEach((c) => L.push(`- ${c.nombre || 'Sin nombre'} | etapa ${c.etapa || 'nuevo'}${c.calif ? ' | ' + c.calif : ''}${c.interes ? ' | quiere ' + cl(c.interes, 100) : ''}${dinero && Number(c.valor) ? ' | valor $' + c.valor : ''}${c.origen ? ' | vino por ' + c.origen : ''}${c.proximo ? ' | próximo ' + c.proximo + ' ' + cl(c.proxNota, 80) : ''}`));
+      }
+      if (veo('mkt')) {
+        const CA = typeof campanas !== 'undefined' ? campanas.filter((c) => c.nombre) : [];
+        if (CA.length) { L.push('', '## Campañas de marketing'); CA.slice(0, 40).forEach((c) => L.push(`- ${c.nombre} | ${c.canal || ''} | ${c.estado || ''}${c.inicio ? ' | desde ' + c.inicio : ''}${c.fin ? ' hasta ' + c.fin : ''}${dinero ? ` | presupuesto $${f2(Number(c.presupuesto) || 0)}, gastado $${f2(Number(c.gastado) || 0)}, ingresos $${f2(Number(c.ingresos) || 0)}` : ''}${c.promo ? ' | ' + cl(c.promo, 100) : ''}`)); }
+        const PZ = typeof pizarras !== 'undefined' ? pizarras.filter((x) => x.nombre) : [];
+        if (PZ.length) { L.push('', '## Guiones de video'); PZ.slice(0, 40).forEach((x) => L.push(`- ${x.nombre}`)); }
+      }
+      if (dinero && !invitado && typeof invs !== 'undefined' && invs.length) { L.push('', '## Inversiones'); invs.forEach((x) => L.push(`- ${x.nombre}${x.categoria ? ' | ' + x.categoria : ''}${x.tasa ? ' | tasa ' + x.tasa + '% anual' : ''}`)); }
+      return L.join('\n');
+    }
+    window.__iaDatosApp = (tope) => { const t = 'Datos de la app (fuente real, no inventes nada fuera de esto):' + datosNegocio() + '\n\n' + contexto(); return tope && t.length > tope ? t.slice(0, tope) + '\n[… recortado]' : t; };
     function contexto() {
       const dinero = !sinDinero();
       const hoy = hoyYmd(), mes = $('mes').value || thisMonth;
@@ -9440,7 +9487,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       return L.join('\n');
     }
     const sistema = () => [
-      'Eres el asistente del "Libro de cuentas", una app que usa un abogado en Ecuador para llevar sus casos, audiencias, notas y finanzas.',
+      'Eres el asistente del "Libro de cuentas", la app de un abogado en Ecuador que también tiene la inmobiliaria Beltrán: casos, audiencias, notas, finanzas, propiedades, clientes (CRM), interesados, visitas y marketing. Tienes abajo todos esos datos.',
       'Responde siempre en español. Para preguntas, sé breve y claro, con listas cortas cuando ayuden. Usa solo los datos de abajo; si algo no está, dilo y no lo inventes.',
       'Solo puedes cambiar en la app lo que se indica en la sección «# Pantalla actual» del final. Para todo lo demás no puedes cambiar nada: si te piden registrar o editar algo, explica dónde hacerlo en la app.',
       '',
@@ -9454,7 +9501,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       '- Escribe el documento con formato limpio: títulos en una línea con **negrita**, párrafos completos, numeración en los hechos. No pongas comentarios dentro del documento; si necesitas aclarar algo, agrégalo en una nota breve al final, separada por una línea con ---.',
       '- Si falta un dato esencial para saber qué redactar (por ejemplo, qué tipo de demanda o contra quién), pregúntalo antes en una sola línea.',
       sinDinero() ? 'Esta persona no tiene acceso a montos ni pagos: no hables de dinero.' : '',
-      '', '# Datos del libro', LIGERO() ? recortar(contexto(), 9000) : contexto(),
+      '', '# Datos del libro', LIGERO() ? recortar(datosNegocio() + '\n' + contexto(), 12000) : datosNegocio() + '\n' + contexto(),
       '', '# Pantalla actual', pantallaIA()
     ].filter((x) => x !== null).join('\n');
 
