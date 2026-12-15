@@ -1754,6 +1754,22 @@ tr.sel-borrar > td { background: color-mix(in srgb, var(--accent) 8%, transparen
 .barra-pie .usr { background: none; box-shadow: none; padding: 4px 6px; justify-content: space-between; flex-wrap: wrap; }
 .barra-pie .ajustes-btn { justify-self: start; }
 @media (min-width: 901px) { body:has(#app:not([hidden])) { padding-left: 264px; } }
+/* Collapsible sidebar (desktop): body.barra-min = icon rail */
+.barra { transition: width .22s ease, padding .22s ease; } body:has(#app:not([hidden])) { transition: padding-left .22s ease; }
+.barra-plegar { position: absolute; top: 62px; right: -13px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--muted); display: grid; place-items: center; padding: 0; cursor: pointer; box-shadow: 0 2px 8px -3px rgba(0,0,0,.25); transition: color .2s, transform .2s; }
+.barra-plegar:hover { color: var(--accent); transform: scale(1.1); } .barra-plegar svg { width: 14px; height: 14px; transition: transform .22s; }
+body.barra-min .barra-plegar svg { transform: rotate(180deg); }
+@media (max-width: 900px) { .barra-plegar { display: none; } }
+@media (min-width: 901px) {
+  body.barra-min:has(#app:not([hidden])) { padding-left: 76px; }
+  body.barra-min .barra { width: 76px; padding-left: 12px; padding-right: 12px; }
+  body.barra-min .barra-logo { justify-content: center; padding-left: 0; padding-right: 0; }
+  body.barra-min .barra-logo > b, body.barra-min .barra-logo .hero-fecha, body.barra-min .barra-it > span, body.barra-min .barra-add, body.barra-min .barra-pie .usr > div { display: none !important; }
+  body.barra-min .barra-it { justify-content: center; padding: 12px 0; }
+  body.barra-min .barra-it[aria-current="page"]::before { left: -12px; }
+  body.barra-min .barra-pie { justify-items: center; } body.barra-min .barra-pie .ajustes-btn { justify-self: center; }
+  body.barra-min .barra-pie .usr { justify-content: center; padding: 0; } body.barra-min .barra-pie .usr #logout { padding: 6px 8px; font-size: 12px; }
+}
 body[data-vista] [data-v] { display: none !important; }
 body[data-vista="usuario"] [data-v="usuario"]:not([hidden]), body[data-vista="finanzas"] [data-v="finanzas"]:not([hidden]), body[data-vista="casos"] [data-v="casos"]:not([hidden]), body[data-vista="inmo"] [data-v="inmo"]:not([hidden]), body[data-vista="mkt"] [data-v="mkt"]:not([hidden]), body[data-vista="crm"] [data-v="crm"]:not([hidden]), body[data-vista="foto"] [data-v="foto"]:not([hidden]) { display: revert !important; }
 @media (max-width: 900px) { .barra-it[data-vista="foto"] span { font-size: 0; } .barra-it[data-vista="foto"] span::after { content: 'Edición'; font-size: 10.5px; } }
@@ -2103,6 +2119,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 </div>
 <div class="wrap" id="app" hidden>
   <aside class="barra" id="barra" aria-label="Secciones">
+    <button type="button" class="barra-plegar" id="barra-plegar" aria-label="Plegar la barra" title="Plegar la barra"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
     <div class="barra-logo"><span class="barra-marca" aria-hidden="true"><img src="assets/icono-app-64.png" alt="" width="32" height="32"></span><b>Libro</b></div>
     <nav class="barra-nav"><button type="button" class="barra-it" data-vista="usuario"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Usuario</span></button><button type="button" class="barra-it" data-vista="finanzas"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 20V10m5.3 10V4m5.4 16v-7m5.3 7V8"/></svg><span>Finanzas</span></button><button type="button" class="barra-it" data-vista="casos"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 8h16v11H4zM9 8V5.5h6V8M4 13h16"/></svg><span>Casos</span></button><button type="button" class="barra-it" data-vista="inmo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg><span>Inmobiliaria</span></button><button type="button" class="barra-it" data-vista="mkt"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 0 1 0 6"/></svg><span>Marketing</span></button><button type="button" class="barra-it" data-vista="crm"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M16 7h4.5M16 11h4.5M18 15h2.5"/></svg><span>CRM</span></button><button type="button" class="barra-it" data-vista="foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v13H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18M15.5 10h.01M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z"/></svg><span>Edición</span></button></nav>
     <button type="button" class="barra-add" id="barra-add">+ Añadir área</button>
@@ -2810,6 +2827,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       miembros.forEach((m) => { db.doc('accesos/' + m.id).update({ colorFijo: colorFijo || deleteField() }).catch(() => {}); });
       setMsg(colorFijo ? `Listo: todos los usuarios usarán el color ${COLORS[colorFijo].name}.` : 'Cada usuario vuelve a usar su propio color.');
     }); }
+
+  // Collapsible sidebar: remembered per browser
+  { const b = document.getElementById('barra-plegar'), K = 'libro-barra-min';
+    const poner = (on) => { document.body.classList.toggle('barra-min', on); b.title = on ? 'Desplegar la barra' : 'Plegar la barra'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!on));
+      document.querySelectorAll('.barra-it').forEach((x) => { const t = x.querySelector('span'); if (on && t) x.title = t.textContent.trim(); else if (!on && x.dataset.vista !== undefined) x.removeAttribute('title'); });
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 240); };
+    let ini = false; try { ini = localStorage.getItem(K) === '1'; } catch (e) {} poner(ini);
+    b.addEventListener('click', () => { const on = !document.body.classList.contains('barra-min'); poner(on); try { localStorage.setItem(K, on ? '1' : '0'); } catch (e) {} }); }
   { const lg = document.querySelector('.barra-marca'); if (lg) { lg.removeAttribute('aria-hidden'); lg.setAttribute('role', 'button'); lg.tabIndex = 0; lg.title = 'Usuario';
     const cerrarU = () => { document.body.classList.remove('usu-abierto'); lg.classList.remove('on'); };
     const abrir = (e) => { e.stopPropagation(); e.preventDefault(); const ab = !document.body.classList.contains('usu-abierto'); document.body.classList.toggle('usu-abierto', ab); lg.classList.toggle('on', ab); };
