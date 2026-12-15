@@ -1177,6 +1177,7 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 .arm { border-radius: 16px; border: 1px solid color-mix(in srgb, #ff8a3d 30%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, #ff8a3d 8%, var(--panel)), var(--panel) 60%); padding: 12px 14px; display: grid; gap: 10px; }
 .arm-cab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .arm-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #ff8a3d; color: #fff; font-size: 17px; flex: none; }
+.arm-ico-s { width: 24px; height: 24px; border-radius: 7px; } .arm-ico-s svg { width: 14px; height: 14px; }
 .arm-tit { display: grid; gap: 1px; min-width: 0; flex: 1; } .arm-tit b { font-size: 14.5px; } .arm-tit small { font-size: 12px; color: var(--muted); }
 .arm-cab .btn { background: #ff8a3d; border-color: #ff8a3d; color: #fff; } .arm-cab .btn:disabled { opacity: .6; }
 .arm-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
@@ -6038,7 +6039,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     function pintar() {
       if (!box) return; const props = crm.filter((c) => c.arm && (crmAbierto(c) || c.arm.accion === 'postventa')).sort((a, b) => String(b.arm.t).localeCompare(String(a.arm.t)));
       const escs = crm.filter((c) => c.escalar), lpend = modo('captar') === 'aprobar' ? leads : [];
-      const cab = el('div', 'arm-cab'), ico = el('span', 'arm-ico', '🤖'), tit = el('div', 'arm-tit'), tot = props.length + escs.length + lpend.length;
+      const cab = el('div', 'arm-cab'), ico = el('span', 'arm-ico'), tit = el('div', 'arm-tit'), tot = props.length + escs.length + lpend.length; ico.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
       tit.append(el('b', '', 'Agente ARM'), el('small', '', avance || estado || (!iaOk() ? 'Conecta tu IA (botón Asistente) para activarlo' : `Última revisión ${hace(ultimo())}` + (tot ? ` · ${tot} pendiente${tot === 1 ? '' : 's'}` : ' · nada pendiente'))));
       const go = el('button', 'btn', corriendo ? 'Revisando…' : 'Revisar ahora'); go.type = 'button'; go.disabled = corriendo; go.addEventListener('click', () => { estado = ''; revisar(true); });
       const rg = el('button', 'ghost', 'Reglas'), lg = el('button', 'ghost', 'Registro'); rg.type = lg.type = 'button'; rg.addEventListener('click', abrirReglas); lg.addEventListener('click', abrirRegistro);
@@ -6053,7 +6054,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     window.__armPintar = pintar;
     // Inside the contact dialog: BANT, escalation, reply with the agent, proposal.
     window.__armContacto = (c) => {
-      const b = $('crm-arm'); if (!b) return; const cab = el('div', 'crm-arm-cab'); cab.append(el('span', '', '🤖'), el('b', '', 'Agente'));
+      const b = $('crm-arm'); if (!b) return; const cab = el('div', 'crm-arm-cab'); { const ic = el('span', 'arm-ico arm-ico-s'); ic.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>'; cab.append(ic, el('b', '', 'Agente')); }
       if (c.calif && ARM_CAL[c.calif]) cab.append(el('span', 'calif ' + c.calif, ARM_CAL[c.calif])); const hijos = [cab];
       if (c.escalar) { const e = el('div', 'arm-esc-m'); e.append(el('b', '', 'Necesita atención humana: ' + (c.escalar.motivo || '')), el('p', '', c.escalar.resumen || '')); const tomo = el('button', 'ghost', 'Lo tomo yo'); tomo.type = 'button'; tomo.addEventListener('click', () => { registrar(c, 'El asesor tomó el caso', 'humano', c.escalar.motivo); crmGuardar(c, { escalar: null, notas: conNota(c, 'Caso tomado por el asesor') }); window.__armContacto(c); crmNotas(); }); e.append(tomo); hijos.push(e); }
       if (c.bant && Object.keys(c.bant).length) { const g = el('div', 'arm-bant'); [['presupuesto', 'Presupuesto'], ['necesidad', 'Necesidad'], ['autoridad', 'Decide'], ['plazo', 'Plazo']].forEach(([k, t]) => { const x = el('span', ''); x.append(el('small', '', t), el('b', '', c.bant[k] || '—')); g.append(x); }); hijos.push(g); }
