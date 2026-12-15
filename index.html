@@ -554,18 +554,16 @@ body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-
 .ag-d.hoy .n { background: #e5484d; color: #fff; }
 .ag-d.sel { border-color: var(--fg); box-shadow: 0 0 0 1px var(--fg); }
 .ag-d-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.ag-bq { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #111; color: #fff; opacity: 0; transition: opacity .15s, transform .15s; cursor: pointer; flex: none; }
-.ag-bq svg { width: 14px; height: 14px; }
-.ag-d:hover .ag-bq, .ag-d.sel .ag-bq, .ag-d.bloq .ag-bq { opacity: 1; }
-.ag-bq:hover { transform: scale(1.1); }
 .ag-d.bloq { background: #111; border-color: #111; color: #fff; }
-.ag-d.bloq .ag-bq { background: #fff; color: #111; }
 .ag-d.bloq i { display: none; }
 .ag-d.bloq.sel { box-shadow: 0 0 0 2px #ff8a3d; border-color: #111; }
 .ag-d.bloq.hoy .n { background: #e5484d; }
 .ag-lista li.ag-bloq-aviso { background: #111; color: #fff; border-left-color: #111; justify-content: space-between; }
 .ag-lista li.ag-bloq-aviso .ghost { color: #fff; border-color: rgba(255,255,255,.4); background: transparent; padding: 4px 10px; font-size: 13px; }
-@media (hover: none) { .ag-d:not(.sel):not(.bloq) .ag-bq { display: none; } }
+.ag-menu { position: fixed; z-index: 1000; min-width: 160px; padding: 5px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+.ag-menu button { display: block; width: 100%; text-align: left; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; box-shadow: none; color: var(--fg); font: 14px var(--font-body); cursor: pointer; }
+.ag-menu button:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.ag-d { -webkit-touch-callout: none; }
 
 .ag-d i { font-style: normal; font-size: 10.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; padding: 1px 4px; background: color-mix(in srgb, var(--c) 16%, transparent); color: color-mix(in srgb, var(--c) 75%, var(--fg)); }
 .ag-d i.mas { background: none; color: var(--muted); }
@@ -8496,6 +8494,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // Agenda: month calendar in the right half of the Notas card. Own events in col('agenda') {fecha, hora, texto, hecho, creado}; also shows audiencias/diligencias and property visits.
   // Blocked days (black in the calendar): docs col('agenda').doc('bloq-YYYY-MM-DD') {fecha, bloqueado: true}; nothing can be scheduled there.
   let agEventos = [], agSub = null, agMes = null, agSel = null; const agBloq = window.__agBloq || (window.__agBloq = new Set());
+  function agMenu(f, x, y) {
+    document.querySelectorAll('.ag-menu').forEach((q) => q.remove());
+    const m = agMk('div', 'ag-menu'), bq = agBloq.has(f), op = agMk('button', '', bq ? 'Desbloquear día' : 'Bloquear día'); op.type = 'button';
+    op.addEventListener('click', () => { m.remove(); agSel = f; agBloquear(f); }); m.append(op); document.body.append(m);
+    m.style.left = Math.min(x, window.innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(y, window.innerHeight - m.offsetHeight - 8) + 'px';
+    setTimeout(() => { const fuera = (e) => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', fuera, true); } }; document.addEventListener('pointerdown', fuera, true); }, 0);
+  }
   function agBloquear(f) {
     const r = col('agenda').doc('bloq-' + f);
     if (agBloq.has(f)) { agBloq.delete(f); r.delete().catch(() => {}); } else { agBloq.add(f); r.set({ fecha: f, bloqueado: true, creado: new Date().toISOString() }).catch(() => setMsg('No se pudo bloquear el día. Revisa tu internet.', true)); }
@@ -8521,12 +8526,16 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const d = new Date(y, m, 1 - off + i), f = agYmd(d), its = agItems(f);
       const bq = agBloq.has(f), b = agMk('button', 'ag-d' + (d.getMonth() !== m ? ' fuera' : '') + (f === hoy ? ' hoy' : '') + (f === agSel ? ' sel' : '') + (bq ? ' bloq' : '') + (its.length ? ' tiene c-' + its[0].k : '')); b.type = 'button';
       const fila = agMk('span', 'ag-d-top'); fila.append(agMk('span', 'n', String(d.getDate())));
-      if (!invitado) { const k = agMk('span', 'ag-bq'); k.setAttribute('role', 'button'); k.tabIndex = -1; k.title = bq ? 'Desbloquear este día' : 'Bloquear este día (no se podrá agendar)'; k.setAttribute('aria-label', k.title); k.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6 18 18 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'; k.addEventListener('click', (e) => { e.stopPropagation(); agSel = f; agBloquear(f); }); fila.append(k); }
-      else if (bq) fila.append(agMk('span', 'ag-bq solo', '⦸'));
+      if (!invitado) {
+        // Right click (or long press on a phone) opens a small menu to block / unblock the day.
+        b.addEventListener('contextmenu', (e) => { e.preventDefault(); agMenu(f, e.clientX, e.clientY); });
+        let tl = 0; b.addEventListener('touchstart', (e) => { const t = e.touches[0]; tl = setTimeout(() => { b.dataset.largo = '1'; agMenu(f, t.clientX, t.clientY); }, 550); }, { passive: true });
+        ['touchend', 'touchmove', 'touchcancel'].forEach((ev) => b.addEventListener(ev, () => clearTimeout(tl), { passive: true }));
+      }
       b.append(fila);
       its.slice(0, 2).forEach((it) => { const x = agMk('i', 'c-' + it.k, it.t); x.title = (it.h ? it.h + ' ' : '') + it.t; b.append(x); });
       if (its.length > 2) b.append(agMk('i', 'mas', `+${its.length - 2} más`));
-      b.addEventListener('click', () => { agSel = f; if (d.getMonth() !== m) agMes = new Date(d.getFullYear(), d.getMonth(), 1); agPintar(); });
+      b.addEventListener('click', () => { if (b.dataset.largo) { delete b.dataset.largo; return; } agSel = f; if (d.getMonth() !== m) agMes = new Date(d.getFullYear(), d.getMonth(), 1); agPintar(); });
       g.append(b);
     }
     const sd = new Date(agSel + 'T12:00:00');
