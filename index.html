@@ -2476,7 +2476,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
           <button type="button" class="ghost periodo" id="periodo" aria-label="Cambiar entre mensual y anual">Mensual</button><button type="button" class="ghost" data-chart="barras">Barras</button><button type="button" class="ghost" data-chart="lineas">Líneas</button><button type="button" class="ghost" data-chart="circular">Circular</button>
         </div>
       </div>
-      <div class="legend" id="chart-legend"><span><i class="sw" style="background:var(--in)"></i>Ingresos</span><span><i class="sw" style="background:var(--out)"></i>Gastos</span><span class="sub" style="margin:0">Últimos 12 meses</span></div>
+      <div class="legend" id="chart-legend"><span><i class="sw" style="background:#12a07a"></i>Ingresos</span><span><i class="sw" style="background:#ef6a4c"></i>Gastos</span><span class="sub" style="margin:0">Últimos 12 meses</span></div>
       <div class="chart" id="chart"></div>
       <div class="tbox">
         <table>
@@ -7791,8 +7791,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   document.querySelectorAll('[data-chart]').forEach((b) => b.addEventListener('click', () => {
     chartType = b.dataset.chart; try { localStorage.setItem('libro-chart', chartType); } catch (e) {} render();
   }));
-  const PIE_IN = ['var(--in)', '#2a9d8f', '#e0a030', '#7a5cc0', '#5a7fb0', '#d0607a', '#8c8c94'];
-  const PIE_OUT = ['var(--out)', '#e0a030', '#7a5cc0', '#2a9d8f', '#5a7fb0', '#d0607a', '#8c8c94'];
+  // Chart colors follow the summary cards: income green, expenses tomato, then purple / blue like Invertido and Disponible.
+  const PIE_IN = ['#12a07a', '#5cc9a2', '#0b7a5c', '#9fdcc4', '#2f8f6f', '#c3eadb', '#6fae96'];
+  const PIE_OUT = ['#ef6a4c', '#7a5cf0', '#1f8fd6', '#f59e0b', '#db2777', '#0d9488', '#8c8c94'];
   function drawPie(data, etiqueta) {
     const box = $('chart');
     const wrap = document.createElement('div'); wrap.className = 'pies';
@@ -7866,7 +7867,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const hit = svgEl('rect', { class: 'hit', x: x0, y: m.t, width: band, height: ih, rx: 4 });
       svg.appendChild(hit);
       const cx = x0 + band / 2;
-      if (chartType !== 'lineas') [[d.i, 'var(--in)', cx - bw - 1], [d.g, 'var(--out)', cx + 1]].forEach(([v, c, x]) => {
+      if (chartType !== 'lineas') [[d.i, '#12a07a', cx - bw - 1], [d.g, '#ef6a4c', cx + 1]].forEach(([v, c, x]) => {
         const h = Math.max(v > 0 ? 1.5 : 0, (v / max) * ih);
         svg.appendChild(svgEl('rect', { x, y: m.t + ih - h, width: bw, height: h, rx: Math.min(3, bw / 2), style: `fill:${c};pointer-events:none` }));
       });
@@ -7888,7 +7889,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     });
     if (chartType === 'lineas') {
       const X = (k) => m.l + k * band + band / 2;
-      [['i', 'var(--in)'], ['g', 'var(--out)']].forEach(([key, c]) => {
+      [['i', '#12a07a'], ['g', '#ef6a4c']].forEach(([key, c]) => {
         const pts = data.map((d, k) => `${X(k)},${y(d[key])}`);
         const area = svgEl('path', { d: `M ${X(0)},${y(0)} L ${pts.join(' L ')} L ${X(data.length - 1)},${y(0)} Z`, style: `fill:${c};opacity:.08;pointer-events:none` });
         svg.appendChild(area);
