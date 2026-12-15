@@ -633,8 +633,8 @@ body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-
 .bib-lec { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 5px 10px; font-size: 12.5px; }
 .bib-lec svg { width: 16px; height: 16px; }
 #sec-notas.leyendo { min-height: max(560px, calc(100vh - 110px)); }
-.lec { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--panel); border-radius: inherit; overflow: hidden; --lec-papel: #fffdf8; --lec-fondo: color-mix(in srgb, var(--bg) 80%, #d8cbb3); color: var(--ink); }
-.lec.noche { --lec-papel: #23252b; --lec-fondo: #121317; background: #17181c; color: #e7e3da; }
+.lec { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; background: var(--panel); border-radius: inherit; overflow: hidden; --lec-papel: #fffdf8; --lec-fondo: #161C35; color: var(--ink); }
+.lec.noche { --lec-papel: #23252b; --lec-fondo: #0d1022; background: #17181c; color: #e7e3da; }
 .lec-cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .lec.noche .lec-cab { border-color: #2c2e35; }
 .lec .ghost, .lec-nav input { background: transparent !important; color: inherit !important; box-shadow: none !important; border: 1px solid var(--line); }
@@ -658,7 +658,11 @@ body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-
 .lec.noche .lec-col.on { border-color: #fff; }
 .lec-cuerpo { flex: 1; display: flex; min-height: 0; background: var(--lec-fondo); }
 .lec-libro { flex: 1; min-width: 0; overflow: auto; display: grid; place-items: center; padding: 12px; }
-.lec-hojas { display: flex; align-items: stretch; filter: drop-shadow(0 10px 22px rgba(40,30,10,.22)); }
+.lec-hojas { display: flex; align-items: stretch; filter: drop-shadow(0 12px 26px rgba(0,0,0,.45)); }
+.lec-libro.lista { display: block; padding: 12px 12px 40px; }
+.lec-hojas.lista { flex-direction: column; align-items: center; gap: 18px; filter: none; }
+.lec-hojas.lista .lec-hoja { flex: none; box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+.lec-libro { scrollbar-color: rgba(255,255,255,.25) transparent; }
 .lec.noche .lec-hojas { filter: drop-shadow(0 10px 22px rgba(0,0,0,.6)); }
 .lec-hojas.sig { animation: lecSig .32s ease-out; transform-origin: left center; }
 .lec-hojas.ant { animation: lecAnt .32s ease-out; transform-origin: right center; }
@@ -678,6 +682,7 @@ body[data-vista] .fin-cuerpo > .totals[data-v] { display: grid !important; grid-
 .lec-anot > * { pointer-events: auto; }
 .lec-res { position: absolute; opacity: .42; mix-blend-mode: multiply; border-radius: 2px; cursor: pointer; }
 .lec.noche .lec-res { mix-blend-mode: screen; opacity: .38; }
+.lec:not([data-herr="subrayar"]) .lec-anot { z-index: 3; }
 .lec-pin { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50% 50% 50% 4px; background: #ff8a3d; color: #fff !important; border: 2px solid #fff; font-size: 13px; line-height: 1; padding: 0; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.25); z-index: 5; }
 .lec-cinta { position: absolute; top: -4px; right: 26px; width: 22px; height: 54px; padding: 0; border: 0; background: #ff8a3d; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); cursor: pointer; z-index: 5; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
 .lec .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1; z-index: 2; opacity: 1; -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; }
@@ -8800,7 +8805,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const mkE = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
     const btn = (cls, html, title, fn) => { const b = mkE('button', cls); b.type = 'button'; b.innerHTML = html; if (title) { b.title = title; b.setAttribute('aria-label', title); } if (fn) b.addEventListener('click', fn); return b; };
     const NOCHE = (() => { try { return localStorage.getItem('libro-lectura-noche') === '1'; } catch (e) { return false; } })();
-    const ancho = () => (window.innerWidth < 900 ? 1 : 2);
+    // Modo: 'doble' = libro a dos hojas (una en pantallas chicas), 'una' = una hoja seguida de otra, con scroll.
+    let MODO = (() => { try { return localStorage.getItem('libro-lectura-modo') === 'una' ? 'una' : 'doble'; } catch (e) { return 'doble'; } })();
+    const ancho = () => (MODO === 'una' || window.innerWidth < 900 ? 1 : 2);
     let tGuardar = 0;
     // Firestore does not accept arrays inside arrays: highlight rects are saved as {x,y,w,h}.
     const paraGuardar = () => ({ nombre: L.d.nombre, resaltes: L.data.resaltes.map((r) => ({ ...r, rects: (r.rects || []).map(([x, y, w, h]) => ({ x, y, w, h })) })), notas: L.data.notas, marcas: L.data.marcas, ultima: L.p, actualizado: new Date().toISOString() });
@@ -8813,6 +8820,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const cab = mkE('div', 'lec-cab'), cuerpo = mkE('div', 'lec-cuerpo'), libro = mkE('div', 'lec-libro'), lado = mkE('aside', 'lec-lado'); lado.hidden = true;
       cuerpo.append(libro, lado); box.append(cab, cuerpo, mkE('div', 'lec-msg', 'Abriendo el documento…')); sec.append(box); sec.classList.add('leyendo');
       const id = String(d.id || '').replace(/[\/.#$\[\]]/g, '_').slice(0, 140) || 'doc';
+      libro.addEventListener('scroll', () => { clearTimeout(libro._t); libro._t = setTimeout(alBajar, 80); }, { passive: true });
       L = { d, pdf: null, n: 0, p: 1, zoom: 1, data: { resaltes: [], notas: [], marcas: [] }, ref: col('lecturas').doc(id), noche: NOCHE, color: COLS[0][1], herr: '', box, libro, lado, cab, gen: 0 };
       pintarCab(); document.addEventListener('keydown', teclas);
       try {
@@ -8824,10 +8832,12 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       } catch (e) { const m = box.querySelector('.lec-msg'); if (m) m.textContent = 'No se pudo abrir el documento. Revisa tu internet o vuelve a intentarlo.'; }
     }
     function cerrar() { if (!L) return; clearTimeout(tGuardar); if (L.pdf) escribir();
-      L.box.remove(); $('sec-notas').classList.remove('leyendo'); document.removeEventListener('keydown', teclas); L = null; }
+      if (L.obs) L.obs.disconnect(); L.box.remove(); $('sec-notas').classList.remove('leyendo'); document.removeEventListener('keydown', teclas); L = null; }
     function teclas(e) { if (!L || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName)) return; if (e.key === 'ArrowRight') { e.preventDefault(); ir(L.p + ancho()); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(L.p - ancho()); } else if (e.key === 'Escape') cerrar(); }
     const primera = (p) => (ancho() === 2 ? p - ((p - 1) % 2) : p);
-    function ir(p) { if (!L || !L.n) return; const q = primera(Math.min(Math.max(1, p), L.n)); if (q === primera(L.p) && L.libro.childNodes.length) return; const adelante = q > L.p; L.p = q; guardar(); pintarCab(); mostrar(adelante ? 'sig' : 'ant'); }
+    function ir(p) { if (!L || !L.n) return; const q = primera(Math.min(Math.max(1, p), L.n));
+      if (MODO === 'una') { const h = L.libro.querySelector('.lec-hoja[data-p="' + q + '"]'); L.p = q; guardar(); pintarCab(); if (h) { L.saltando = Date.now(); L.libro.scrollTo({ top: topDe(h) - 12, behavior: 'smooth' }); } else mostrar(); return; }
+      if (q === primera(L.p) && L.libro.childNodes.length) return; const adelante = q > L.p; L.p = q; guardar(); pintarCab(); mostrar(adelante ? 'sig' : 'ant'); }
     function pintarCab() {
       const c = L.cab, n = L.n, p0 = primera(L.p), p1 = Math.min(n, p0 + ancho() - 1);
       const vol = btn('ghost lec-vol', '‹ Biblioteca', 'Volver a la biblioteca', cerrar);
@@ -8845,30 +8855,54 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       herr.append(btn('lec-h' + (L.noche ? ' on' : ''), '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Noche</span>', 'Modo noche', () => { L.noche = !L.noche; L.box.classList.toggle('noche', L.noche); try { localStorage.setItem('libro-lectura-noche', L.noche ? '1' : '0'); } catch (e) {} pintarCab(); }));
       const tot = L.data.resaltes.length + L.data.notas.length + L.data.marcas.length;
       herr.append(btn('lec-h' + (!L.lado.hidden ? ' on' : ''), '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Índice' + (tot ? ' ' + tot : '') + '</span>', 'Viñetas, subrayados y notas', () => { L.lado.hidden = !L.lado.hidden; pintarLado(); pintarCab(); requestAnimationFrame(() => mostrar()); }));
+      herr.append(btn('lec-h lec-modo', MODO === 'una' ? '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="8" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Dos hojas</span>' : '<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 8h6M9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Una hoja</span>', MODO === 'una' ? 'Ver como libro, a dos hojas' : 'Ver una hoja a la vez, bajando con el scroll', () => { MODO = MODO === 'una' ? 'doble' : 'una'; try { localStorage.setItem('libro-lectura-modo', MODO); } catch (e) {} L.p = primera(L.p); pintarCab(); mostrar(); }));
       const zm = mkE('div', 'lec-zoom'); zm.append(btn('lec-ib', '−', 'Alejar', () => { L.zoom = Math.max(.6, L.zoom - .15); mostrar(); }), btn('lec-ib', '+', 'Acercar', () => { L.zoom = Math.min(2.5, L.zoom + .15); mostrar(); }));
       c.replaceChildren(vol, tit, nav, herr, zm); L.box.dataset.herr = L.herr;
     }
     function marcar(p) { const i = L.data.marcas.findIndex((m) => m.p === p || (ancho() === 2 && m.p === p + 1)); if (i >= 0) L.data.marcas.splice(i, 1); else L.data.marcas.push({ p, t: new Date().toISOString() }); guardar(); pintarCab(); pintarAnot(); pintarLado(); }
+    const topDe = (h) => h.getBoundingClientRect().top - L.libro.getBoundingClientRect().top + L.libro.scrollTop;
+    function pintarHoja(pg, hoja, vp, esc, gen) {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cv = mkE('canvas'); cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr); cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
+      const txt = mkE('div', 'textLayer'); txt.style.setProperty('--scale-factor', esc);
+      hoja.prepend(cv); hoja.querySelector('.lec-anot').after(txt);
+      pg.render({ canvasContext: cv.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
+      pg.getTextContent().then((tc) => { if (!L || gen !== L.gen) return; try { window.pdfjsLib.renderTextLayer({ textContentSource: tc, container: txt, viewport: vp, textDivs: [] }); } catch (e) {} });
+    }
+    function hojaVacia(p, cls, w, h) {
+      const hoja = mkE('div', 'lec-hoja ' + cls); hoja.dataset.p = p; hoja.style.width = w + 'px'; hoja.style.height = h + 'px';
+      hoja.append(mkE('div', 'lec-anot'), mkE('span', 'lec-num', String(p)));
+      hoja.addEventListener('click', (e) => { if (L.herr !== 'nota' || e.target.closest('.lec-pin,.lec-pop')) return; e.stopPropagation(); const r = hoja.getBoundingClientRect(); L.herr = ''; pintarCab(); nuevaNota(p, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
+      return hoja;
+    }
     async function mostrar(dir) {
       if (!L || !L.pdf) return; const gen = ++L.gen, n = ancho(), p0 = primera(L.p), lib = L.libro;
-      const W = lib.clientWidth - 24, H = lib.clientHeight - 24, ps = [];
-      for (let i = 0; i < n && p0 + i <= L.n; i++) ps.push(await L.pdf.getPage(p0 + i));
+      if (L.obs) { L.obs.disconnect(); L.obs = null; }
+      lib.classList.toggle('lista', MODO === 'una'); L.box.classList.toggle('una', MODO === 'una');
+      const W = lib.clientWidth - 24, H = lib.clientHeight - 24;
+      if (MODO === 'una') {
+        // Una hoja: all pages one under another, fitted to the width (max 1000px); each page is drawn when it comes near the screen.
+        const v1 = (await L.pdf.getPage(1)).getViewport({ scale: 1 }); if (gen !== L.gen) return;
+        const esc = Math.max(.3, Math.min(1000, W - 8) / v1.width) * L.zoom;
+        const hojas = mkE('div', 'lec-hojas lista'), pend = new Map();
+        for (let p = 1; p <= L.n; p++) { const h = hojaVacia(p, 'sola', v1.width * esc, v1.height * esc); hojas.append(h); pend.set(h, p); }
+        lib.replaceChildren(hojas); pintarAnot();
+        L.obs = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting || !pend.has(e.target)) return; const h = e.target, p = pend.get(h); pend.delete(h); L.obs && L.obs.unobserve(h);
+          L.pdf.getPage(p).then((pg) => { if (!L || gen !== L.gen) return; const vp = pg.getViewport({ scale: esc }); h.style.width = vp.width + 'px'; h.style.height = vp.height + 'px'; pintarHoja(pg, h, vp, esc, gen); }); }), { root: lib, rootMargin: '900px 0px' });
+        hojas.querySelectorAll('.lec-hoja').forEach((h) => L.obs.observe(h));
+        const h0 = hojas.querySelector('.lec-hoja[data-p="' + L.p + '"]'); if (h0) lib.scrollTop = topDe(h0) - 12;
+        return;
+      }
+      const ps = []; for (let i = 0; i < n && p0 + i <= L.n; i++) ps.push(await L.pdf.getPage(p0 + i));
       if (gen !== L.gen) return;
       const v1 = ps[0].getViewport({ scale: 1 }), esc = Math.max(.3, Math.min(H / v1.height, (W - (n - 1) * 2) / n / v1.width)) * L.zoom;
       const hojas = mkE('div', 'lec-hojas' + (dir ? ' ' + dir : '')); if (n === 2) hojas.classList.add('doble');
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      for (const [i, pg] of ps.entries()) {
-        const vp = pg.getViewport({ scale: esc }), hoja = mkE('div', 'lec-hoja ' + (n === 2 ? (i === 0 ? 'izq' : 'der') : 'sola')); hoja.dataset.p = p0 + i;
-        hoja.style.width = vp.width + 'px'; hoja.style.height = vp.height + 'px';
-        const cv = mkE('canvas'); cv.width = Math.floor(vp.width * dpr); cv.height = Math.floor(vp.height * dpr); cv.style.width = vp.width + 'px'; cv.style.height = vp.height + 'px';
-        const capa = mkE('div', 'lec-anot'), txt = mkE('div', 'textLayer'); txt.style.setProperty('--scale-factor', esc);
-        hoja.append(cv, capa, txt, mkE('span', 'lec-num', String(p0 + i))); hojas.append(hoja);
-        pg.render({ canvasContext: cv.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
-        pg.getTextContent().then((tc) => { if (gen !== L.gen) return; try { const lb = window.pdfjsLib; (lb.renderTextLayer({ textContentSource: tc, container: txt, viewport: vp, textDivs: [] }).promise || Promise.resolve()); } catch (e) {} });
-        hoja.addEventListener('click', (e) => { if (L.herr !== 'nota' || e.target.closest('.lec-pin,.lec-pop')) return; e.stopPropagation(); const r = hoja.getBoundingClientRect(); L.herr = ''; pintarCab(); nuevaNota(p0 + i, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
-      }
-      if (gen !== L.gen) return; lib.replaceChildren(hojas); pintarAnot();
+      for (const [i, pg] of ps.entries()) { const vp = pg.getViewport({ scale: esc }), h = hojaVacia(p0 + i, n === 2 ? (i === 0 ? 'izq' : 'der') : 'sola', vp.width, vp.height); hojas.append(h); pintarHoja(pg, h, vp, esc, gen); }
+      lib.replaceChildren(hojas); lib.scrollTop = 0; pintarAnot();
     }
+    // In 'una' mode the page number follows the scroll.
+    function alBajar() { if (!L || MODO !== 'una' || !L.n || Date.now() - (L.saltando || 0) < 900) return; const lib = L.libro, mid = lib.scrollTop + lib.clientHeight / 3; let p = 1;
+      lib.querySelectorAll('.lec-hoja').forEach((h) => { if (topDe(h) <= mid) p = Number(h.dataset.p); }); if (p !== L.p) { L.p = p; guardar(); const inp = L.cab.querySelector('.lec-nav input'); if (inp) inp.value = p; } }
     function pintarAnot() {
       if (!L) return; L.libro.querySelectorAll('.lec-hoja').forEach((h) => {
         const p = Number(h.dataset.p), capa = h.querySelector('.lec-anot'); capa.replaceChildren();
