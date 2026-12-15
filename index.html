@@ -905,7 +905,7 @@ button.por-chip:hover { background: color-mix(in srgb, var(--pc) 26%, var(--pane
 .fijos-sep td { padding: 18px 8px 8px !important; border-bottom: 1px solid var(--line); }
 .fijos-sep b { font-size: 15px; }
 .fijos-sep small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
-#sec-fijos[hidden], #sec-fijos[hidden] + #fijos, body.sin-t-fijos #fijos { display: none !important; }
+#sec-fijos, #fijos { display: none !important; } /* fijos are managed from their rows in Movimientos del mes (Quitar) */
 .graf-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .seg-per button { display: inline-flex; align-items: center; gap: 5px; }
 .seg-per svg, .chart-ciclo svg { width: 18px; height: 18px; flex: none; }
@@ -7120,6 +7120,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       { const mc = td((r.registro ? '' : signOf(r.tipo)) + usd.format(r.monto), 'num ' + (r.registro ? 'c-reg' : colorOf(r.tipo))); if (r.parte < 100) { const sm = document.createElement('div'); sm.className = 'sub'; sm.style.fontSize = '12px'; sm.style.margin = '0'; sm.textContent = `tu ${r.parte}% de ${usd.format(r.bruto)}`; mc.appendChild(sm); } tr.appendChild(mc); }
       const act = document.createElement('td'); act.className = 'num';
       if (!r.fijo) act.appendChild(delBtn(r.id, () => col('movimientos').doc(r.id).delete()));
+      else { const f = fijos.find((q) => q.id === r.fijoId); if (f) act.appendChild(delBtn('fx:' + f.id, () => quitarFijo(f), 'Quitar', '¿Quitar?')); }
       tr.appendChild(act);
       return tr;
     }));
