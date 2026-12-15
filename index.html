@@ -7803,6 +7803,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       let parts = Object.entries(tot).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
       if (parts.length > pal.length) { const rest = parts.slice(pal.length - 1).reduce((s2, [, v]) => s2 + v, 0); parts = parts.slice(0, pal.length - 1).concat([['Otros', rest]]); }
       const total = parts.reduce((s2, [, v]) => s2 + v, 0);
+      // Fixed colors for some categories (Suscripciones always red); the rest take the palette in order.
+      const FIJO = (n) => (/suscrip/i.test(n) ? '#e5484d' : null); let j = 0; const cols = parts.map(([n]) => FIJO(n) || pal[j++ % pal.length]);
       const fig = document.createElement('figure'); fig.className = 'pie';
       const cap = document.createElement('figcaption'); cap.textContent = titulo; fig.appendChild(cap);
       const S = 180, R = 80, r0 = 50, c0 = S / 2;
@@ -7812,11 +7814,11 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const pt = (a, rad) => `${c0 + rad * Math.cos(a)} ${c0 + rad * Math.sin(a)}`;
       parts.forEach(([, v], k) => {
         const frac = v / total; const a1 = a0 + frac * Math.PI * 2;
-        if (frac >= 0.9999) { svg.appendChild(svgEl('circle', { cx: c0, cy: c0, r: (R + r0) / 2, fill: 'none', style: `stroke:${pal[k]};stroke-width:${R - r0}` })); }
+        if (frac >= 0.9999) { svg.appendChild(svgEl('circle', { cx: c0, cy: c0, r: (R + r0) / 2, fill: 'none', style: `stroke:${cols[k]};stroke-width:${R - r0}` })); }
         else {
           const big = a1 - a0 > Math.PI ? 1 : 0, gap = parts.length > 1 ? 0.012 : 0;
           const s0 = a0 + gap, s1 = a1 - gap;
-          svg.appendChild(svgEl('path', { d: `M ${pt(s0, R)} A ${R} ${R} 0 ${big} 1 ${pt(s1, R)} L ${pt(s1, r0)} A ${r0} ${r0} 0 ${big} 0 ${pt(s0, r0)} Z`, style: `fill:${pal[k]}` }));
+          svg.appendChild(svgEl('path', { d: `M ${pt(s0, R)} A ${R} ${R} 0 ${big} 1 ${pt(s1, R)} L ${pt(s1, r0)} A ${r0} ${r0} 0 ${big} 0 ${pt(s0, r0)} Z`, style: `fill:${cols[k]}` }));
         }
         a0 = a1;
       });
@@ -7827,7 +7829,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (!parts.length) { const li = document.createElement('li'); li.className = 'sub'; li.textContent = 'Sin datos todavía.'; ul.appendChild(li); }
       parts.forEach(([n, v], k) => {
         const li = document.createElement('li');
-        const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = pal[k];
+        const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = cols[k];
         const nm = document.createElement('span'); nm.textContent = n;
         const vl = document.createElement('b'); vl.textContent = `${usd.format(v)} · ${Math.round((v / total) * 100)}%`;
         li.append(sw, nm, vl); ul.appendChild(li);
