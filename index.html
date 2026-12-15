@@ -7022,6 +7022,14 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   const td = (text, cls) => { const el = document.createElement('td'); el.textContent = text; if (cls) el.className = cls; return el; };
   const emptyRow = (cols, text) => { const tr = document.createElement('tr'); const c = td(text, 'empty'); c.colSpan = cols; tr.appendChild(c); return tr; };
   const colorOf = (t) => t === 'Ingreso' ? 'c-in' : t === 'Gasto' ? 'c-out' : 'c-inv';
+  // One fixed color per category (same in Movimientos del mes and the charts): income in greens, expenses in the card colors, Suscripciones red.
+  const COL_TIPO = { Ingreso: '#12a07a', Gasto: '#ef6a4c', 'Inversión': '#7a5cf0' };
+  const PAL_CAT = { Ingreso: ['#12a07a', '#0d9488', '#16a34a', '#2f8f6f', '#5cc9a2', '#0b7a5c', '#65a30d'], Gasto: ['#ef6a4c', '#7a5cf0', '#1f8fd6', '#f59e0b', '#db2777', '#0d9488', '#8b5e3c', '#3b6fd8', '#c2410c', '#9333ea', '#64748b'], 'Inversión': ['#7a5cf0', '#1f8fd6', '#9333ea', '#3b6fd8', '#0d9488'] };
+  const colorCat = (tipo, cat) => {
+    const n = String(cat || ''); if (/suscrip/i.test(n)) return '#e5484d'; if (/^otros?$/i.test(n)) return '#8c8c94';
+    const pal = PAL_CAT[tipo] || PAL_CAT.Gasto, lista = CATS[tipo] || [], i = lista.findIndex((c) => c === n || catTxt(c) === n);
+    if (i >= 0) return pal[i % pal.length]; let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return pal[h % pal.length];
+  };
   const signOf = (t) => t === 'Ingreso' ? '+' : t === 'Gasto' ? '−' : '';
 
   function monthsBetween(a, b) {
@@ -7113,6 +7121,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const tag = document.createElement('span');
       tag.className = 'tag ' + colorOf(r.tipo);
       tag.textContent = catTxt(r.categoria);
+      { const cc = colorCat(r.tipo, r.categoria); tag.style.color = cc; tag.style.background = `color-mix(in srgb, ${cc} 14%, transparent)`; }
       det.appendChild(tag);
       { const am = document.createElement('button'); am.type = 'button'; am.className = 'amb-tag ' + (r.ambito || 'oficina'); am.textContent = r.ambito === 'personal' ? 'Personal' : 'Oficina'; am.title = 'Tocar para pasarlo a ' + (r.ambito === 'personal' ? 'Oficina' : 'Personal'); am.addEventListener('click', () => { const v = r.ambito === 'personal' ? null : 'personal'; const ref = r.fijo ? col('fijos').doc(r.fijoId) : col('movimientos').doc(r.id); ref.update({ ambito: v || deleteField() }).then(() => setMsg(`Movido a ${v ? 'Personal' : 'Oficina'}.`)).catch(() => setMsg('No se pudo cambiar.', true)); }); det.appendChild(am); }
       if (r.registro) { const rg = document.createElement('span'); rg.className = 'tag c-reg'; rg.textContent = 'Solo registro'; rg.title = 'No se suma a los totales'; rg.style.marginLeft = '6px'; det.appendChild(rg); }
@@ -7120,7 +7129,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const txt = [caso ? caso.nombre : '', r.descripcion, r.fijo ? 'fijo mensual' : ''].filter(Boolean).join(' · ');
       if (txt) { const d = document.createElement('div'); d.textContent = txt; d.style.marginTop = '2px'; det.appendChild(d); }
       tr.appendChild(det);
-      { const mc = td((r.registro ? '' : signOf(r.tipo)) + usd.format(r.monto), 'num ' + (r.registro ? 'c-reg' : colorOf(r.tipo))); if (r.parte < 100) { const sm = document.createElement('div'); sm.className = 'sub'; sm.style.fontSize = '12px'; sm.style.margin = '0'; sm.textContent = `tu ${r.parte}% de ${usd.format(r.bruto)}`; mc.appendChild(sm); } tr.appendChild(mc); }
+      { const mc = td((r.registro ? '' : signOf(r.tipo)) + usd.format(r.monto), 'num ' + (r.registro ? 'c-reg' : colorOf(r.tipo))); if (!r.registro && COL_TIPO[r.tipo]) mc.style.color = COL_TIPO[r.tipo]; if (r.parte < 100) { const sm = document.createElement('div'); sm.className = 'sub'; sm.style.fontSize = '12px'; sm.style.margin = '0'; sm.textContent = `tu ${r.parte}% de ${usd.format(r.bruto)}`; mc.appendChild(sm); } tr.appendChild(mc); }
       const act = document.createElement('td'); act.className = 'num';
       if (!r.fijo) act.appendChild(delBtn(r.id, () => col('movimientos').doc(r.id).delete()));
       else { const f = fijos.find((q) => q.id === r.fijoId); if (f) act.appendChild(delBtn('fx:' + f.id, () => quitarFijo(f), 'Quitar', '¿Quitar?')); }
@@ -7824,7 +7833,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       if (parts.length > pal.length) { const rest = parts.slice(pal.length - 1).reduce((s2, [, v]) => s2 + v, 0); parts = parts.slice(0, pal.length - 1).concat([['Otros', rest]]); }
       const total = parts.reduce((s2, [, v]) => s2 + v, 0);
       // Fixed colors for some categories (Suscripciones always red); the rest take the palette in order.
-      const FIJO = (n) => (/suscrip/i.test(n) ? '#e5484d' : null); let j = 0; const cols = parts.map(([n]) => FIJO(n) || pal[j++ % pal.length]);
+      const cols = parts.map(([n]) => colorCat(tipo, n));
       const fig = document.createElement('figure'); fig.className = 'pie';
       const cap = document.createElement('figcaption'); cap.textContent = titulo; fig.appendChild(cap);
       const S = 180, R = 80, r0 = 50, c0 = S / 2;
