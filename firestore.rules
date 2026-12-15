@@ -67,6 +67,7 @@ service cloud.firestore {
       match /videos/{id} { allow read, write: if puede(uid, 'mkt'); }
       // CRM
       match /crm/{id} { allow read, write: if puede(uid, 'crm'); }
+      match /armlog/{id} { allow read, write: if puede(uid, 'crm'); }
       match /movimientos/{id} {
         allow read, write: if puede(uid, 'finanzas') && veDinero(uid);
         allow read, delete: if esAsistente(uid) && veDinero(uid) && resource.data.casoId > '';
@@ -77,6 +78,19 @@ service cloud.firestore {
 
     // Aviso para que cada usuario sepa a qué libro entra. No da permisos por sí solo.
     // Propiedades publicadas en la página web: cualquiera las puede ver; solo su dueño las escribe.
+    // Website contact form: anyone may leave a short lead for the site owner; only that owner reads or deletes it.
+    match /publico/{sitio}/leads/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['owner', 'nombre', 'apellido', 'telefono', 'correo', 'asunto', 'mensaje', 'creado', 'pagina'])
+        && request.resource.data.owner is string && request.resource.data.owner.size() < 64
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 80
+        && request.resource.data.telefono is string && request.resource.data.telefono.size() > 5 && request.resource.data.telefono.size() <= 30
+        && request.resource.data.get('apellido', '') is string && request.resource.data.get('apellido', '').size() <= 80
+        && request.resource.data.get('correo', '') is string && request.resource.data.get('correo', '').size() <= 120
+        && request.resource.data.get('asunto', '') is string && request.resource.data.get('asunto', '').size() <= 160
+        && request.resource.data.get('mensaje', '') is string && request.resource.data.get('mensaje', '').size() <= 3000
+        && request.resource.data.get('pagina', '') is string && request.resource.data.get('pagina', '').size() <= 200;
+      allow read, delete: if firmado() && resource.data.owner == request.auth.uid;
+    }
     match /publico/{sitio}/propiedades/{id} {
       allow read: if true;
       allow create: if firmado() && request.resource.data.owner == request.auth.uid;

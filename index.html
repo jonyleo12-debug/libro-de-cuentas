@@ -1072,7 +1072,7 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 .arm-tit { display: grid; gap: 1px; min-width: 0; flex: 1; } .arm-tit b { font-size: 14.5px; } .arm-tit small { font-size: 12px; color: var(--muted); }
 .arm-cab .btn { background: #7a5cf0; border-color: #7a5cf0; color: #fff; } .arm-cab .btn:disabled { opacity: .6; }
 .arm-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
-.arm-p { display: grid; gap: 8px; align-content: start; padding: 11px 12px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); }
+.arm-p { align-self: start; display: grid; gap: 8px; align-content: start; padding: 11px 12px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); }
 .arm-p-cab { display: flex; align-items: center; gap: 7px; } .arm-p-cab b { font-size: 14px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; } .arm-p-cab b:hover { text-decoration: underline; }
 .arm-mot { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 .arm-p textarea, .crm-arm textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: vertical; font: 13.5px/1.45 var(--font-body); padding: 8px 10px; border-radius: 10px; }
@@ -1081,6 +1081,7 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 .arm-x { margin-left: auto; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12.5px; }
 .arm-props { font-size: 12px; color: #7a5cf0; }
 .calif { flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.calif.cierre { background: color-mix(in srgb, #16a34a 16%, transparent); color: #15803d; }
 .calif.caliente { background: color-mix(in srgb, #ef4444 15%, transparent); color: #c0392b; } .calif.tibio { background: color-mix(in srgb, #f59e0b 18%, transparent); color: #a86a05; } .calif.frio { background: color-mix(in srgb, #3b82f6 15%, transparent); color: #2563c9; }
 .arm-reg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .arm-reg label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); } .arm-reg .w { grid-column: 1 / -1; } .arm-reg textarea { min-height: 70px; }
 .arm-aut { display: grid; gap: 7px; font-size: 13.5px; } .arm-aut label { display: flex; gap: 8px; align-items: center; text-transform: none; letter-spacing: normal; font-size: 13.5px; font-weight: 400; color: var(--fg); } .arm-aut input { width: 18px !important; height: 18px; flex: none; margin: 0; }
@@ -1089,6 +1090,28 @@ body.sin-t-casos #sec-casos, body.sin-t-casos .caso-f, body.sin-t-mov section[ar
 .crm-arm textarea { min-height: 60px; }
 .crm-arm-cab { display: flex; align-items: center; gap: 8px; font-size: 13px; } .crm-arm-cab b { flex: 1; }
 @media (max-width: 700px) { .arm-reg { grid-template-columns: 1fr; } }
+.arm-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.arm-tag { flex: none; font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, #7a5cf0 14%, transparent); color: #6a4ddc; text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
+.arm-tag.rojo { background: color-mix(in srgb, #ef4444 15%, transparent); color: #c0392b; }
+.arm-p.arm-esc { border-color: color-mix(in srgb, #ef4444 45%, var(--line)); background: color-mix(in srgb, #ef4444 5%, var(--panel)); }
+.arm-res { margin: 0; font-size: 13px; line-height: 1.45; white-space: pre-wrap; max-height: 160px; overflow: auto; }
+.arm-esc-m { display: grid; gap: 6px; padding: 9px 11px; border-radius: 10px; background: color-mix(in srgb, #ef4444 9%, transparent); font-size: 13px; } .arm-esc-m p { margin: 0; white-space: pre-wrap; } .arm-esc-m button { justify-self: start; }
+.arm-bant { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .arm-bant span { display: grid; gap: 1px; padding: 6px 8px; border-radius: 9px; background: var(--panel); font-size: 12.5px; min-width: 0; } .arm-bant small { color: var(--muted); font-size: 11px; } .arm-bant b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.arm-det summary { cursor: pointer; font-size: 13px; font-weight: 600; padding: 4px 0; } .arm-prop { display: grid; gap: 8px; } .arm-prop textarea { min-height: 220px; }
+.arm-sub { font-size: 13.5px; }
+.arm-hor { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; } .arm-hor label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.arm-dias { display: flex; gap: 4px; } .arm-dias button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--muted); font-weight: 600; cursor: pointer; padding: 0; }
+.arm-dias button[aria-pressed="true"] { background: #7a5cf0; border-color: #7a5cf0; color: #fff; }
+.arm-modos { display: grid; gap: 6px; } .arm-modo { display: flex !important; align-items: center; gap: 10px; text-transform: none !important; letter-spacing: normal !important; font-size: 13.5px !important; color: var(--fg) !important; font-weight: 400 !important; }
+.arm-modo span { flex: 1; } .arm-modo select { width: 150px; flex: none; }
+.arm-chk { display: flex !important; gap: 8px; align-items: center; text-transform: none !important; letter-spacing: normal !important; font-size: 13.5px !important; color: var(--fg) !important; font-weight: 400 !important; } .arm-chk input { width: 18px !important; height: 18px; margin: 0; flex: none; }
+.dlg-arm .arm-reg textarea { height: 70px; min-height: 56px; font: 13.5px/1.45 var(--font-body); padding: 8px 10px; border-radius: 10px; }
+.armlog-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 60vh; overflow: auto; }
+.armlog-l li { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; }
+.armlog-l li small { color: var(--muted); font-size: 11.5px; white-space: nowrap; } .armlog-l li p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 12.5px; }
+.armlog-l li.m-solo .arm-tag { background: color-mix(in srgb, #16a34a 15%, transparent); color: #15803d; } .armlog-l li.m-descartado .arm-tag { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--muted); }
+@media (max-width: 700px) { .arm-bant { grid-template-columns: 1fr 1fr; } .arm-modo { flex-wrap: wrap; } .arm-modo select { width: 100%; } }
+
 .crm-bar { display: flex; gap: 8px; align-items: center; }
 .crm-bar input { flex: 1; min-width: 0; max-width: 360px; }
 .crm-bar .btn, .crm-bar .ghost { white-space: nowrap; } #crm-pegar { margin-left: auto; }
@@ -2530,7 +2553,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
 <script type="module">
 import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, setDoc, updateDoc, deleteDoc, onSnapshot, onSnapshotsInSync, getDoc, getDocFromCache, query, where, arrayUnion, arrayRemove, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, setDoc, updateDoc, deleteDoc, onSnapshot, onSnapshotsInSync, getDoc, getDocs, getDocFromCache, query, where, orderBy, limit, arrayUnion, arrayRemove, deleteField } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 // Firebase Storage loads only when a file is uploaded or deleted, so it does not slow down opening the app.
 
 // ⚙️ Configuración de Firebase (pega aquí la de tu proyecto)
@@ -2636,6 +2659,9 @@ const wrapCol = (c) => ({
   add: async (d) => { const r = doc(c); visto.set(r.path, null); escribir(r, () => setDoc(r, d)); return wrapDoc(r); },
   onSnapshot: (next, err) => onSnapshot(c, (s) => { recordarCol(s); next({ docs: s.docs.map((x) => ({ id: x.id, data: () => x.data() })) }); }, err),
   onSnapshotDonde: (campo, op, valor, next, err) => onSnapshot(query(c, where(campo, op, valor)), (s) => { recordarCol(s); next({ docs: s.docs.map((x) => ({ id: x.id, data: () => x.data() })) }); }, err),
+  get: async () => { const s = await getDocs(c); return { docs: s.docs.map((x) => ({ id: x.id, data: () => x.data() })) }; },
+  getDonde: async (campo, op, valor) => { const s = await getDocs(query(c, where(campo, op, valor))); return { docs: s.docs.map((x) => ({ id: x.id, data: () => x.data() })) }; },
+  getUltimos: async (campo, n) => { const s = await getDocs(query(c, orderBy(campo, 'desc'), limit(n))); return { docs: s.docs.map((x) => ({ id: x.id, data: () => x.data() })) }; },
   onSnapshotDeCasos: (next, err) => onSnapshot(query(c, where('casoId', '>', '')), (s) => { recordarCol(s); next({ docs: s.docs.map((x) => ({ id: x.id, data: () => x.data() })) }); }, err),
 });
 const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
@@ -5503,7 +5529,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     return c;
   }
   // ── Marketing: campaigns, where clients come from, monthly summary and a posting calendar ──
-  const CANALES = ['Facebook', 'Instagram', 'TikTok', 'WhatsApp', 'Google', 'YouTube', 'Volantes', 'Radio o TV', 'Letrero', 'Referidos', 'Otro'];
+  const CANALES = ['Facebook', 'Instagram', 'TikTok', 'WhatsApp', 'Página web', 'Google', 'YouTube', 'Volantes', 'Radio o TV', 'Letrero', 'Referidos', 'Otro'];
   let campanas = [], publicaciones = [], mkTab = 'pizarra', mkPendiente = false;
   try { mkTab = localStorage.getItem('libro-mk-tab') || 'guion'; } catch (e) {} mkTab = 'guion';
   const nomCampana = (id) => { const c = campanas.find((x) => x.id === id); return c ? c.nombre || 'Campaña sin nombre' : ''; };
@@ -5528,7 +5554,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // ── CRM: each contact moves through a short pipeline, with one next step and a notes timeline. Stored in users/{uid}/crm (shared by every business). ──
   const CRM_ET = [['nuevo', 'Nuevo'], ['contactado', 'Contactado'], ['cita', 'Cita'], ['propuesta', 'Propuesta'], ['ganado', 'Ganado']];
   const CRM_NOM = Object.fromEntries([...CRM_ET, ['perdido', 'Perdido']]);
-  const ARM_CAL = { caliente: '🔥 Caliente', tibio: 'Tibio', frio: 'Frío' };
+  const ARM_CAL = { cierre: '✅ Listo para cierre', caliente: '🔥 Caliente', tibio: 'Tibio', frio: 'Frío' };
+  const ARM_ACC = { seguimiento: 'Seguimiento', reactivar: 'Reactivar', recordatorio: 'Recordatorio', postventa: 'Postventa' };
   const ICO_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M9.2 9.3c.3 2.2 2.2 4.2 4.5 4.6"/></svg>';
   const ICO_TEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>';
   const ICO_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17zM3.5 6.5l8.5 6.5 8.5-6.5"/></svg>';
@@ -5547,7 +5574,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function crmEtapa(c, k) {
     if (!c || (c.etapa || 'nuevo') === k) return;
     const notas = [{ t: new Date().toISOString(), txt: 'Pasó a ' + CRM_NOM[k], auto: true }, ...(Array.isArray(c.notas) ? c.notas : [])].slice(0, 200);
-    crmGuardar(c, { etapa: k, notas }); if (dlgC.open && crmAct === c) { crmEtapas(); crmNotas(); }
+    crmGuardar(c, { etapa: k, notas, ...(k === 'ganado' ? { ganadoEn: new Date().toISOString() } : {}) }); if (dlgC.open && crmAct === c) { crmEtapas(); crmNotas(); }
   }
   function crmTarjeta(c) {
     const t = el('div', 'crm-card'); bordePor(t, c); t.draggable = true; t.tabIndex = 0; t.setAttribute('role', 'button');
@@ -5676,107 +5703,232 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       ok.disabled = false;
     });
   }
-  // ARM (agentic relationship management): the connected AI reviews open CRM contacts, rates them, proposes the next step,
-  // drafts messages and suggests appointments. Safe actions run alone per the rules; messages and appointments wait for a tap.
-  { const K = 'libro-arm', KU = 'libro-arm-ultimo', dlgR = $('dlg-arm'), box = $('arm');
-    const BASE = { neg: 'Beltrán Inmobiliaria', firma: '', tono: 'cercano', hor: 'lunes a sábado, de 9:00 a 18:00', ins: '', cal: true, prox: true, et: false, dia: true };
-    let reglas = { ...BASE }; try { reglas = { ...BASE, ...JSON.parse(localStorage.getItem(K) || '{}') }; } catch (e) {}
-    let corriendo = false, avance = '';
-    const guardarReglas = () => { try { localStorage.setItem(K, JSON.stringify(reglas)); } catch (e) {} };
+  // ARM (Agentic Relationship Management) on top of the CRM, run with the user's connected AI.
+  // Guardrails: every action has a mode (solo / aprobar / nunca). Every decision is logged in col('armlog').
+  { const K = 'libro-arm', KU = 'libro-arm-ultimo', dlgR = $('dlg-arm'), dlgL = $('dlg-armlog'), box = $('arm');
+    const ACC = [['calificar', 'Calificar prospectos (frío, tibio, caliente, listo para cierre)', ['solo', 'aprobar']],
+      ['datos', 'Completar la ficha con lo que dice el cliente (interés, presupuesto, BANT)', ['solo', 'aprobar']],
+      ['proximo', 'Poner el próximo paso', ['solo', 'aprobar']],
+      ['etapa', 'Mover de etapa', ['solo', 'aprobar', 'nunca']],
+      ['cita', 'Agendar, recordar y reprogramar citas', ['solo', 'aprobar', 'nunca']],
+      ['mensaje', 'Escribir al cliente (seguimiento, reactivación, postventa)', ['aprobar', 'nunca']],
+      ['propuesta', 'Redactar propuestas y cotizaciones', ['aprobar', 'nunca']],
+      ['captar', 'Crear contactos desde el formulario de la página web', ['solo', 'aprobar']]];
+    const MODO_N = { solo: 'Lo hace solo', aprobar: 'Me pregunta', nunca: 'Nunca' };
+    const BASE = { neg: 'Beltrán Inmobiliaria', firma: '', tono: 'cercano', dias: [1, 2, 3, 4, 5, 6], desde: '09:00', hasta: '18:00', dur: 60, tarifas: '', ins: '',
+      escalar: 'descuentos o rebajas de precio, negociación de precio, compromisos legales o contratos, reclamos o quejas, clientes molestos', reactivar: 7, dia: true,
+      modos: { calificar: 'solo', datos: 'solo', proximo: 'solo', etapa: 'aprobar', cita: 'aprobar', mensaje: 'aprobar', propuesta: 'aprobar', captar: 'solo' } };
+    const norm = (r) => { const x = { ...BASE, ...(r || {}) }; x.modos = { ...BASE.modos, ...((r && r.modos) || {}) }; ACC.forEach(([k, , ops]) => { if (!ops.includes(x.modos[k])) x.modos[k] = BASE.modos[k]; }); if (!Array.isArray(x.dias)) x.dias = BASE.dias; return x; };
+    let reglas = norm(null); try { reglas = norm(JSON.parse(localStorage.getItem(K) || 'null')); } catch (e) {}
+    let corriendo = false, avance = '', estado = '', leads = [];
+    const modo = (k) => reglas.modos[k] || 'aprobar';
+    const guardarReglas = () => { try { localStorage.setItem(K, JSON.stringify(reglas)); } catch (e) {} if (window.__guardarArm) window.__guardarArm(reglas); };
+    window.__armReglas = (r) => { const n = norm(r); if (JSON.stringify(n) === JSON.stringify(reglas)) return; reglas = n; try { localStorage.setItem(K, JSON.stringify(reglas)); } catch (e) {} pintar(); };
     const iaOk = () => !!(window.__iaLista && window.__iaLista());
     const ultimo = () => { try { return localStorage.getItem(KU) || ''; } catch (e) { return ''; } };
     const hace = (iso) => { if (!iso) return 'nunca'; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+    const diasDesde = (iso) => (iso ? Math.floor((Date.now() - new Date(String(iso).length === 10 ? iso + 'T12:00' : iso)) / 86400000) : 999);
     const nota = (txt) => ({ t: new Date().toISOString(), txt: '🤖 ' + txt, auto: true });
-    const conNota = (c, txt) => [nota(txt), ...(Array.isArray(c.notas) ? c.notas : [])].slice(0, 200);
-    const TONO = { cercano: 'cercano, cálido y profesional, con tuteo respetuoso', formal: 'formal, de usted', breve: 'muy breve y directo, de 1 a 2 frases' };
-    const inventario = () => (typeof lugares !== 'undefined' ? lugares : []).filter((x) => x.estado !== 'Vendida' && x.estado !== 'Captación' && !x.archivada).slice(0, 40)
-      .map((x) => [x.nombre || x.tipo, x.tipo, x.precio ? '$' + x.precio : '', x.dir || x.zona || '', x.hab ? x.hab + ' hab' : '', x.area ? x.area + ' m²' : ''].filter(Boolean).join(' · ')).join('\n');
-    const sistema = () => ['Eres el agente comercial de ' + (reglas.neg || 'la empresa') + ' (Ecuador). Trabajas sobre su CRM con supervisión humana.',
-      'Hoy es ' + hoyYmd() + '. Horario para citas: ' + (reglas.hor || 'horario de oficina') + '. Tono de los mensajes: ' + (TONO[reglas.tono] || TONO.cercano) + '.' + (reglas.firma ? ' Firma los mensajes como ' + reglas.firma + '.' : ''),
-      reglas.ins ? 'Instrucciones del dueño: ' + reglas.ins : '',
-      'Propiedades disponibles (úsalas solo si encajan con lo que busca el cliente, nunca inventes otras):\n' + (inventario() || '(no hay propiedades cargadas)'),
-      'Reglas: no inventes datos del cliente; no prometas precios ni descuentos que no estén arriba; mensajes de WhatsApp naturales, sin emojis exagerados, máximo 4 frases, que terminen con una pregunta o propuesta concreta.'].filter(Boolean).join('\n\n');
-    const ficha = (c) => ({ id: c.id, nombre: c.nombre || '', etapa: c.etapa || 'nuevo', interes: c.interes || '', valor: Number(c.valor) || 0, origen: c.origen || '', telefono: c.telefono ? 'sí' : 'no',
-      proximo: c.proximo || '', proxNota: c.proxNota || '', creado: String(c.creado || '').slice(0, 10), actualizado: String(c.actualizado || '').slice(0, 10), calif: c.calif || '',
-      notas: (Array.isArray(c.notas) ? c.notas : []).slice(0, 6).map((n) => String(n.t || '').slice(0, 10) + ' ' + String(n.txt || '').slice(0, 220)) });
-    const leerJson = (r) => { const m = String(r || '').match(/\{[\s\S]*\}/); if (!m) throw new Error('La IA no devolvió datos.'); return JSON.parse(m[0]); };
-    const fecha = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '');
+    const conNota = (c, txt, base) => [nota(txt), ...(Array.isArray(base || c.notas) ? (base || c.notas) : [])].slice(0, 200);
     const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-    async function revisar(manual) {
-      if (corriendo) return; if (!iaOk()) { if (manual) setMsg('Primero conecta tu IA: botón Asistente → Conectar IA.', true); pintar(); return; }
-      const hoy = hoyYmd(), prio = (c) => (c.proximo && c.proximo < hoy ? 0 : !c.proximo ? 1 : c.proximo === hoy ? 2 : 3);
-      const xs = crm.filter((c) => crmAbierto(c) && (c.nombre || c.telefono || c.interes)).sort((a, b) => prio(a) - prio(b)).slice(0, 36);
-      if (!xs.length) { if (manual) setMsg('No hay contactos abiertos para revisar.'); return; }
+    const fecha = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '');
+    const hora = (v) => (/^\d{1,2}:\d{2}$/.test(v || '') ? String(v).padStart(5, '0') : '');
+    const leerJson = (r) => { const m = String(r || '').match(/\{[\s\S]*\}/); if (!m) throw new Error('La IA no devolvió datos.'); return JSON.parse(m[0]); };
+    // Audit trail: what the agent did or proposed, under which rule, and why.
+    function registrar(c, accion, modoR, motivo, detalle) {
+      try { col('armlog').add({ t: new Date().toISOString(), cid: c ? c.id : '', nombre: c ? (c.nombre || 'Sin nombre') : '', accion, modo: modoR, motivo: str(motivo, 300), detalle: str(detalle, 600) }); } catch (e) {}
+    }
+    const TONO = { cercano: 'cercano, cálido y profesional, con tuteo respetuoso', formal: 'formal, de usted', breve: 'muy breve y directo, de 1 a 2 frases' };
+    const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const inventario = () => (typeof lugares !== 'undefined' ? lugares : []).filter((x) => x.estado !== 'Vendida' && x.estado !== 'Captación' && !x.archivada).slice(0, 40)
+      .map((x) => [x.nombre || x.tipo, x.tipo, x.precio ? '$' + x.precio : '', x.estado || '', x.dir || '', x.hab ? x.hab + ' hab' : '', x.area ? x.area + ' m²' : ''].filter(Boolean).join(' · ')).join('\n');
+    // Real availability: office hours minus agenda events, hearings and property visits.
+    async function libres(n) {
+      const hoy = hoyYmd(), ocup = new Set(), dur = Math.max(15, Number(reglas.dur) || 60), mins = (h) => { const [a, b] = String(h).split(':').map(Number); return a * 60 + (b || 0); };
+      const marcar = (f, h) => { if (f && h) ocup.add(f + ' ' + hora(h)); };
+      try { const s = await col('agenda').getDonde('fecha', '>=', hoy); s.docs.forEach((d) => { const x = d.data() || {}; if (!x.hecho) marcar(x.fecha, x.hora); }); } catch (e) {}
+      (typeof auds !== 'undefined' ? auds : []).forEach((a) => marcar(a.fecha, a.hora)); (typeof visitas !== 'undefined' ? visitas : []).forEach((v) => marcar(v.fecha, v.hora));
+      const choca = (f, t) => [...ocup].some((o) => o.slice(0, 10) === f && Math.abs(mins(o.slice(11)) - t) < dur);
+      const out = [], ahora = new Date(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
+      for (let i = 0; i < 21 && out.length < (n || 14); i++) {
+        const d = new Date(d0); d.setDate(d.getDate() + i); if (!reglas.dias.includes(d.getDay())) continue;
+        const f = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        for (let t = mins(reglas.desde || '09:00'); t + dur <= mins(reglas.hasta || '18:00') && out.length < (n || 14); t += dur) {
+          if (i === 0 && t < ahora.getHours() * 60 + ahora.getMinutes() + 120) continue; if (choca(f, t)) continue;
+          out.push(`${f} ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')} (${DIAS[d.getDay()]})`); if (out.filter((x) => x.startsWith(f)).length >= 3) break;
+        }
+      }
+      return out;
+    }
+    const sistema = (huecos) => ['Eres el agente comercial autónomo (ARM) de ' + (reglas.neg || 'la empresa') + ', en Ecuador. Trabajas sobre su CRM con reglas, límites y supervisión humana.',
+      'Hoy es ' + hoyYmd() + ' (' + DIAS[new Date().getDay()] + '). Tono de los mensajes: ' + (TONO[reglas.tono] || TONO.cercano) + '.' + (reglas.firma ? ' Firma como ' + reglas.firma + '.' : ''),
+      huecos && huecos.length ? 'Horarios LIBRES reales para citas (propón solo estos, máximo 2 opciones al cliente):\n' + huecos.join('\n') : 'No hay horarios libres cargados: no propongas horas concretas.',
+      reglas.tarifas ? 'Tarifas y condiciones autorizadas (no ofrezcas nada fuera de esto):\n' + reglas.tarifas : 'No hay tarifas autorizadas: no des precios de servicios ni comisiones.',
+      'Temas que SIEMPRE pasas a un humano (escalar): ' + (reglas.escalar || BASE.escalar) + '. Si aparece uno, no lo resuelvas tú: escala con un resumen ejecutivo.',
+      reglas.ins ? 'Instrucciones del dueño: ' + reglas.ins : '',
+      'Propiedades disponibles (úsalas solo si encajan, nunca inventes otras ni cambies sus precios):\n' + (inventario() || '(no hay propiedades cargadas)'),
+      'Reglas: no inventes datos del cliente; no prometas descuentos; mensajes de WhatsApp naturales, sin plantillas genéricas, personalizados con el historial, máximo 4 frases, que terminen con una pregunta o propuesta concreta.'].filter(Boolean).join('\n\n');
+    const ficha = (c) => ({ id: c.id, nombre: c.nombre || '', etapa: c.etapa || 'nuevo', interes: c.interes || '', valor: Number(c.valor) || 0, origen: c.origen || '', tieneTelefono: !!crmTel(c.telefono),
+      proximo: c.proximo || '', proxNota: c.proxNota || '', diasSinActividad: diasDesde(c.actualizado || c.creado), calif: c.calif || '', bant: c.bant || null,
+      cita: c.cita || null, ganadoHaceDias: c.etapa === 'ganado' ? diasDesde(c.ganadoEn || c.actualizado) : null,
+      notas: (Array.isArray(c.notas) ? c.notas : []).slice(0, 8).map((n) => String(n.t || '').slice(0, 10) + ' ' + String(n.txt || '').slice(0, 220)) });
+    const ESQ = '{"contactos":[{"id":"","calif":"frio|tibio|caliente|cierre","motivo":"por qué, 1 frase","bant":{"presupuesto":"","necesidad":"","autoridad":"","plazo":""},"datos":{"interes":"","valor":0,"correo":""},"proximo":"AAAA-MM-DD","proxNota":"","etapa":"nuevo|contactado|cita|propuesta|ganado|perdido","accion":"seguimiento|reactivar|recordatorio|postventa|esperar","mensaje":"WhatsApp listo o vacío","cita":null,"propuesta":false,"escalar":null,"props":[]}]}';
+    const GUIA = ['calif: frio = sin respuesta o sin datos; tibio = interés sin avance; caliente = presupuesto o necesidad concreta y respuesta reciente; cierre = listo para cerrar (decidió, tiene presupuesto y plazo).',
+      'bant: llena solo lo que se sepa por las notas (presupuesto, necesidad, quién decide, plazo). datos: solo lo que el cliente dijo.',
+      'accion: reactivar si lleva ' + (Number(reglas.reactivar) || 7) + ' días o más sin actividad en contactado/cita/propuesta; postventa si es ganado hace ~30, ~180 o ~365 días (encuesta, referidos, otra propiedad); esperar si no conviene escribir aún (mensaje vacío).',
+      'cita: {"fecha":"AAAA-MM-DD","hora":"HH:MM","texto":"Visita a … con …"} solo si el cliente ya aceptó visitar o reunirse y elige uno de los horarios libres; si no, null y en el mensaje ofrece 2 horarios libres.',
+      'escalar: {"motivo":"","resumen":"resumen ejecutivo: quién es, qué quiere, qué se habló, qué hizo el agente y qué decisión necesita"} si toca un tema que siempre pasa a un humano, si hay objeción crítica o si está fuera de tu autoridad. Si escalas, no envíes mensaje.',
+      'propuesta: true si conviene preparar una propuesta o cotización por escrito.', 'etapa: deja la misma salvo evidencia clara en las notas.'].join('\n');
+    function aplicar(c, p, origen) {
+      const d = {}, prop = { t: new Date().toISOString(), motivo: str(p.motivo, 220), props: (Array.isArray(p.props) ? p.props : []).map((x) => str(x, 80)).filter(Boolean).slice(0, 3), accion: str(p.accion, 20) };
+      let auto = 0; const hoy = hoyYmd(), notas = Array.isArray(c.notas) ? [...c.notas] : [];
+      const cal = ARM_CAL[p.calif] ? p.calif : '';
+      if (cal && cal !== c.calif) { if (modo('calificar') === 'solo') { d.calif = cal; d.califMotivo = prop.motivo; registrar(c, 'Calificó como ' + ARM_CAL[cal], 'solo', prop.motivo); auto++; } else prop.calif = cal; }
+      const b = p.bant && typeof p.bant === 'object' ? Object.fromEntries(['presupuesto', 'necesidad', 'autoridad', 'plazo'].map((k) => [k, str(p.bant[k], 120)]).filter(([, v]) => v)) : {};
+      const dt = p.datos && typeof p.datos === 'object' ? p.datos : {}, dd = {};
+      if (str(dt.interes, 120) && !c.interes) dd.interes = str(dt.interes, 120); if (Number(dt.valor) > 0 && !Number(c.valor)) dd.valor = Number(dt.valor); if (/@/.test(dt.correo || '') && !c.correo) dd.correo = str(dt.correo, 100);
+      const bantN = { ...(c.bant || {}), ...b }; if (JSON.stringify(bantN) !== JSON.stringify(c.bant || {})) dd.bant = bantN;
+      if (Object.keys(dd).length) { if (modo('datos') === 'solo') { Object.assign(d, dd); registrar(c, 'Completó la ficha', 'solo', prop.motivo, Object.keys(dd).join(', ')); auto++; } else prop.datos = dd; }
+      const prox = fecha(p.proximo), pn = str(p.proxNota, 120);
+      if (prox && (prox !== c.proximo || pn !== c.proxNota)) { if (modo('proximo') === 'solo' && (!c.proximo || c.proximo < hoy || origen === 'chat')) { d.proximo = prox; d.proxNota = pn; registrar(c, 'Próximo paso: ' + pn + ' (' + prox + ')', 'solo', prop.motivo); auto++; } else { prop.proximo = prox; prop.proxNota = pn; } }
+      const et = CRM_NOM[p.etapa] && p.etapa !== (c.etapa || 'nuevo') ? p.etapa : '';
+      if (et && modo('etapa') !== 'nunca') { if (modo('etapa') === 'solo') { d.etapa = et; notas.unshift(nota('Pasó a ' + CRM_NOM[et] + (prop.motivo ? ': ' + prop.motivo : ''))); if (et === 'ganado') d.ganadoEn = new Date().toISOString(); registrar(c, 'Movió a ' + CRM_NOM[et], 'solo', prop.motivo); auto++; } else prop.etapa = et; }
+      const ci = p.cita && fecha(p.cita.fecha) ? { fecha: fecha(p.cita.fecha), hora: hora(p.cita.hora), texto: str(p.cita.texto, 140) || 'Cita con ' + (c.nombre || 'cliente'), repro: !!(c.cita && c.cita.agId) } : null;
+      if (ci && modo('cita') !== 'nunca') { if (modo('cita') === 'solo') { Object.assign(d, agendar(c, ci, notas)); registrar(c, (ci.repro ? 'Reprogramó' : 'Agendó') + ' cita ' + ci.fecha + ' ' + ci.hora, 'solo', ci.texto); auto++; } else prop.cita = ci; }
+      if (p.escalar && (p.escalar.resumen || p.escalar.motivo)) { d.escalar = { t: new Date().toISOString(), motivo: str(p.escalar.motivo, 200), resumen: str(p.escalar.resumen, 1500) }; registrar(c, 'Escaló al asesor', 'solo', d.escalar.motivo, d.escalar.resumen); }
+      else if (str(p.mensaje, 10) && modo('mensaje') !== 'nunca') prop.mensaje = str(p.mensaje, 1200);
+      if (p.propuesta && modo('propuesta') !== 'nunca') prop.propuesta = true;
+      if (notas.length !== (Array.isArray(c.notas) ? c.notas.length : 0)) d.notas = notas.slice(0, 200);
+      const pend = prop.mensaje || prop.cita || prop.etapa || prop.proximo || prop.calif || prop.datos || prop.propuesta;
+      d.arm = pend ? prop : null; if (pend) registrar(c, 'Propuso: ' + ['mensaje', 'cita', 'etapa', 'proximo', 'calif', 'datos', 'propuesta'].filter((k) => prop[k]).join(', '), 'aprobar', prop.motivo, prop.mensaje || '');
+      crmGuardar(c, d); return auto;
+    }
+    // Deterministic reminders for appointments today/tomorrow (no AI needed).
+    function recordatorios() {
+      const hoy = hoyYmd(), man = crmMas(1);
+      crm.forEach((c) => { const ci = c.cita; if (!ci || ci.recordado || ![hoy, man].includes(ci.fecha) || !crmAbierto(c) || modo('cita') === 'nunca' || modo('mensaje') === 'nunca') return; if (c.arm && c.arm.recordar) return;
+        const n1 = String(c.nombre || '').split(' ')[0], cuando = ci.fecha === hoy ? 'hoy' : 'mañana';
+        const msg = `Hola ${n1}, te recuerdo nuestra cita ${cuando}${ci.hora ? ' a las ' + ci.hora : ''}: ${ci.texto}. ¿Sigue en pie? Si necesitas cambiar la hora, avísame y la reprogramamos.` + (reglas.firma ? ' ' + reglas.firma + ', ' + reglas.neg + '.' : '');
+        crmGuardar(c, { arm: { ...(c.arm || {}), t: new Date().toISOString(), mensaje: msg, recordar: true, motivo: 'Recordatorio de la cita de ' + cuando } }); registrar(c, 'Preparó recordatorio de cita', 'aprobar', ci.texto, msg); });
+    }
+    async function revisar(manual, solo) {
+      if (corriendo) return; recordatorios();
+      if (!iaOk()) { estado = manual ? 'Primero conecta tu IA: botón Asistente → Conectar IA.' : ''; pintar(); return; }
+      const hoy = hoyYmd(), prio = (c) => (c.escalar ? 9 : c.proximo && c.proximo < hoy ? 0 : !c.proximo ? 1 : c.proximo === hoy ? 2 : 3);
+      const post = (c) => { if (c.etapa !== 'ganado') return false; const dd = diasDesde(c.ganadoEn || c.actualizado); return [[25, 40], [170, 195], [355, 380]].some(([a, b]) => dd >= a && dd <= b) && diasDesde(c.actualizado) > 20; };
+      const xs = (solo || crm.filter((c) => ((crmAbierto(c) && (c.nombre || c.telefono || c.interes)) || post(c)) && !c.escalar).sort((a, b) => prio(a) - prio(b))).slice(0, 40);
+      if (!xs.length) { estado = manual ? 'No hay contactos abiertos para revisar.' : ''; pintar(); return; }
       corriendo = true; let hechos = 0, auto = 0;
       try {
-        for (let i = 0; i < xs.length; i += 12) {
-          const lote = xs.slice(i, i + 12); avance = `Revisando ${Math.min(i + 12, xs.length)} de ${xs.length} contactos…`; pintar();
-          const pedido = ['Revisa estos contactos del CRM y decide la mejor acción para cada uno.',
-            'Responde SOLO con JSON: {"contactos":[{"id":"","calif":"caliente|tibio|frio","motivo":"por qué, 1 frase","proximo":"AAAA-MM-DD","proxNota":"siguiente paso corto","etapa":"misma etapa o nuevo|contactado|cita|propuesta|ganado|perdido si hay evidencia clara en las notas","mensaje":"WhatsApp listo para enviar o vacío si no conviene escribir ahora","cita":{"fecha":"AAAA-MM-DD","hora":"HH:MM","texto":"Visita a … con …"} o null,"props":["nombres de propiedades sugeridas"]}]}',
-            'caliente = presupuesto o interés concreto y respuesta reciente; tibio = interés pero sin avance; frío = sin respuesta o sin datos. Propón una cita solo si el cliente ya mostró interés en visitar o reunirse.',
-            'Contactos:\n' + JSON.stringify(lote.map(ficha))].join('\n');
-          const j = leerJson(await window.__iaTexto(sistema(), pedido, [], 6000)), lista = Array.isArray(j.contactos) ? j.contactos : [];
-          for (const p of lista) {
-            const c = crm.find((x) => x.id === p.id); if (!c) continue; hechos++;
-            const d = {}, cal = ARM_CAL[p.calif] ? p.calif : '', motivo = str(p.motivo, 200), et = CRM_NOM[p.etapa] && p.etapa !== (c.etapa || 'nuevo') ? p.etapa : '';
-            const prox = fecha(p.proximo), proxNota = str(p.proxNota, 120), cita = p.cita && fecha(p.cita.fecha) ? { fecha: fecha(p.cita.fecha), hora: /^\d{1,2}:\d{2}$/.test(p.cita.hora || '') ? p.cita.hora.padStart(5, '0') : '', texto: str(p.cita.texto, 140) || 'Cita con ' + (c.nombre || 'cliente') } : null;
-            const prop = { t: new Date().toISOString(), motivo, mensaje: str(p.mensaje, 1200), cita, props: (Array.isArray(p.props) ? p.props : []).map((x) => str(x, 80)).filter(Boolean).slice(0, 3) };
-            if (cal && reglas.cal) { d.calif = cal; d.califMotivo = motivo; } else if (cal) prop.calif = cal;
-            if (prox && (reglas.prox && (!c.proximo || c.proximo < hoy))) { d.proximo = prox; d.proxNota = proxNota; auto++; } else if (prox && prox !== c.proximo) { prop.proximo = prox; prop.proxNota = proxNota; }
-            if (et && reglas.et) { d.etapa = et; d.notas = conNota(c, 'Pasó a ' + CRM_NOM[et] + (motivo ? ': ' + motivo : '')); auto++; } else if (et) prop.etapa = et;
-            const pend = prop.mensaje || prop.cita || prop.etapa || prop.proximo || prop.calif;
-            d.arm = pend ? prop : null; if (d.calif && !c.calif) auto++;
-            crmGuardar(c, d);
-          }
+        const huecos = await libres(14);
+        for (let i = 0; i < xs.length; i += 8) {
+          const lote = xs.slice(i, i + 8); avance = `Revisando ${Math.min(i + 8, xs.length)} de ${xs.length} contactos…`; pintar();
+          const pedido = ['Revisa estos contactos y decide la mejor acción para cada uno. Responde SOLO con JSON con esta forma:', ESQ, GUIA, 'Contactos:\n' + JSON.stringify(lote.map(ficha))].join('\n\n');
+          const j = leerJson(await window.__iaTexto(sistema(huecos), pedido, [], 7000));
+          for (const p of (Array.isArray(j.contactos) ? j.contactos : [])) { const c = crm.find((x) => x.id === p.id); if (!c) continue; hechos++; auto += aplicar(c, p, 'revision'); }
         }
-        try { localStorage.setItem(KU, new Date().toISOString()); } catch (e) {}
-        if (manual) setMsg(`El agente revisó ${hechos} contactos` + (auto ? ` e hizo ${auto} cambios solo` : '') + '.');
-      } catch (e) { setMsg('El agente no pudo terminar: ' + (e && e.message ? e.message : 'revisa tu IA o tu internet'), true); }
+        if (!solo) { try { localStorage.setItem(KU, new Date().toISOString()); } catch (e) {} }
+        estado = `Revisó ${hechos} contacto${hechos === 1 ? '' : 's'}` + (auto ? ` e hizo ${auto} cambio${auto === 1 ? '' : 's'} solo` : '') + '.';
+      } catch (e) { estado = 'No pudo terminar: ' + (e && e.message ? e.message : 'revisa tu IA o tu internet'); }
       finally { corriendo = false; avance = ''; pintar(); }
     }
-    function quitar(c, txt) { const d = { arm: null }; if (txt) d.notas = conNota(c, txt); crmGuardar(c, d); }
-    function enviarWa(c, texto) {
-      const tel = crmTel(c.telefono); if (!texto) return;
+    window.__armRevisar = revisar;
+    function enviarWa(c, texto, base) {
+      if (!texto) return null; const tel = crmTel(c.telefono);
       if (tel) window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
-      else { try { navigator.clipboard.writeText(texto); } catch (e) {} setMsg('Este contacto no tiene teléfono: copié el mensaje para que lo pegues.'); }
-      const d = { notas: conNota(c, 'Mensaje enviado: ' + texto.slice(0, 300)) }; if ((c.etapa || 'nuevo') === 'nuevo') d.etapa = 'contactado'; return d;
+      else { try { navigator.clipboard.writeText(texto); } catch (e) {} estado = 'Este contacto no tiene teléfono: copié el mensaje para que lo pegues.'; }
+      const d = { notas: conNota(c, 'Mensaje enviado: ' + texto.slice(0, 300), base) }; if ((c.etapa || 'nuevo') === 'nuevo' && modo('etapa') !== 'nunca') d.etapa = 'contactado';
+      registrar(c, 'Mensaje enviado (aprobado)', 'aprobado', '', texto); return d;
     }
-    function agendar(c, ci) {
-      const r = col('agenda').doc(); r.set({ fecha: ci.fecha, hora: ci.hora || '', texto: ci.texto, hecho: false, creado: new Date().toISOString() });
-      const d = { notas: conNota(c, `Cita agendada: ${ci.texto} (${crmCorta(ci.fecha)}${ci.hora ? ' ' + ci.hora : ''})`), proximo: ci.fecha, proxNota: ci.texto };
-      if (['nuevo', 'contactado'].includes(c.etapa || 'nuevo')) d.etapa = 'cita'; return d;
+    function agendar(c, ci, notas) {
+      const ev = { fecha: ci.fecha, hora: ci.hora || '', texto: ci.texto, hecho: false, creado: new Date().toISOString(), crm: c.id };
+      let agId = c.cita && c.cita.agId;
+      if (agId) col('agenda').doc(agId).update({ fecha: ev.fecha, hora: ev.hora, texto: ev.texto }).catch(() => {}); else { const r = col('agenda').doc(); r.set(ev); agId = r.id; }
+      const txt = `${agId && c.cita ? 'Cita reprogramada' : 'Cita agendada'}: ${ci.texto} (${crmCorta(ci.fecha)}${ci.hora ? ' ' + ci.hora : ''})`;
+      const d = { cita: { fecha: ci.fecha, hora: ci.hora || '', texto: ci.texto, agId, recordado: false }, proximo: ci.fecha, proxNota: ci.texto };
+      if (notas) notas.unshift(nota(txt)); else d.notas = conNota(c, txt);
+      if (['nuevo', 'contactado'].includes(c.etapa || 'nuevo') && modo('etapa') !== 'nunca') d.etapa = 'cita'; return d;
+    }
+    // Proposal / quote draft with the authorized rates, downloadable as Word.
+    async function redactarPropuesta(c, extra) {
+      const pedido = ['Redacta una PROPUESTA o COTIZACIÓN por escrito para este cliente, lista para revisar y enviar. Usa solo las tarifas y condiciones autorizadas y las propiedades disponibles. Si falta un dato, escribe [COMPLETAR]. Formato: título, saludo, lo que necesita el cliente, la propuesta (propiedades o servicio, precio autorizado, condiciones), próximos pasos y vigencia de 15 días, despedida con firma.',
+        'Responde solo con el texto de la propuesta, sin JSON.', 'Cliente: ' + JSON.stringify(ficha(c)), extra ? 'Indicaciones: ' + extra : ''].filter(Boolean).join('\n\n');
+      return String(await window.__iaTexto(sistema(await libres(6)), pedido, [], 5000) || '').trim();
+    }
+    function descargarWord(nombre, texto) {
+      const html = '<html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial;font-size:12pt;line-height:1.5">' + texto.split(/\n{2,}/).map((p) => '<p>' + p.replace(/[&<>]/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x])).replace(/\n/g, '<br>') + '</p>').join('') + '</body></html>';
+      const u = URL.createObjectURL(new Blob(['﻿', html], { type: 'application/msword' })), a = el('a'); a.href = u; a.download = 'Propuesta ' + (nombre || 'cliente').replace(/[^\wÀ-ÿ -]+/g, '') + '.doc'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    }
+    function cajaPropuesta(c, dest) {
+      const w = el('div', 'arm-prop'), ind = el('input'); ind.placeholder = 'Indicaciones (opcional): ej. casa de $75.000, pago con BIESS'; ind.maxLength = 300;
+      const ta = el('textarea'); ta.hidden = true; ta.setAttribute('aria-label', 'Propuesta'); const acts = el('div', 'arm-acts'), st = el('small', 'pg-msg', '');
+      const bt = (t, cls, fn, oculto) => { const x = el('button', cls, t); x.type = 'button'; x.hidden = !!oculto; x.addEventListener('click', fn); acts.append(x); return x; };
+      const gen = bt('Redactar propuesta', 'ghost', async () => { if (!iaOk()) { st.textContent = 'Primero conecta tu IA.'; return; } gen.disabled = true; st.textContent = 'Redactando…';
+        try { ta.value = await redactarPropuesta(c, ind.value.trim()); ta.hidden = !ta.value; [bw, bn, be].forEach((x) => { x.hidden = !ta.value; }); st.textContent = 'Revisa antes de enviarla.'; registrar(c, 'Redactó propuesta', 'aprobar', ind.value.trim(), ta.value.slice(0, 500)); }
+        catch (e) { st.textContent = 'No se pudo: ' + (e && e.message ? e.message : 'revisa tu IA'); } gen.disabled = false; });
+      const bw = bt('Descargar Word', 'ghost', () => descargarWord(c.nombre, ta.value), true);
+      const bn = bt('Guardar en notas', 'ghost', () => { crmGuardar(c, { notas: conNota(c, 'Propuesta:\n' + ta.value.slice(0, 1800)), etapa: ['nuevo', 'contactado', 'cita'].includes(c.etapa || 'nuevo') && modo('etapa') !== 'nunca' ? 'propuesta' : c.etapa, arm: c.arm ? { ...c.arm, propuesta: false } : null }); st.textContent = 'Guardada en las notas.'; if (crmAct === c) crmNotas(); }, true);
+      const be = bt(crmTel(c.telefono) ? 'Enviar por WhatsApp' : 'Copiar', 'btn wa', () => { const d = enviarWa(c, ta.value.trim()); if (d) { crmGuardar(c, d); st.textContent = 'Enviada y anotada.'; } }, true);
+      w.append(ind, ta, acts, st); dest.append(w);
     }
     function tarjetaP(c) {
       const p = c.arm, t = el('div', 'arm-p'), cab = el('div', 'arm-p-cab'), n = el('b', '', c.nombre || 'Sin nombre'); n.title = 'Abrir contacto'; n.addEventListener('click', () => crmAbrir(c));
-      cab.append(n); const cal = c.calif || p.calif; if (cal && ARM_CAL[cal]) cab.append(el('span', 'calif ' + cal, ARM_CAL[cal])); t.append(cab);
+      cab.append(n); const cal = c.calif || p.calif; if (cal && ARM_CAL[cal]) cab.append(el('span', 'calif ' + cal, ARM_CAL[cal]));
+      if (p.accion && ARM_ACC[p.accion]) cab.append(el('span', 'arm-tag', ARM_ACC[p.accion])); t.append(cab);
       if (p.motivo) t.append(el('p', 'arm-mot', p.motivo));
       if (p.props && p.props.length) t.append(el('span', 'arm-props', 'Sugerir: ' + p.props.join(', ')));
       let ta = null; if (p.mensaje) { ta = el('textarea'); ta.value = p.mensaje; ta.setAttribute('aria-label', 'Mensaje para ' + (c.nombre || 'el contacto')); t.append(ta); }
       const acts = el('div', 'arm-acts'), b = (txt, cls, fn) => { const x = el('button', cls, txt); x.type = 'button'; x.addEventListener('click', fn); acts.append(x); };
-      const resto = (d, hecho) => { const q = { ...c.arm }; delete q[hecho]; if (hecho === 'proximo') delete q.proxNota; const sigue = q.mensaje || q.cita || q.etapa || q.proximo || q.calif; crmGuardar(c, { ...d, arm: sigue ? q : null }); };
-      if (p.mensaje) b(crmTel(c.telefono) ? 'Enviar por WhatsApp' : 'Copiar mensaje', 'btn wa', () => resto(enviarWa(c, ta.value.trim()), 'mensaje'));
-      if (p.cita) b(`Agendar ${crmCorta(p.cita.fecha)}${p.cita.hora ? ' ' + p.cita.hora : ''}`, 'ghost', () => resto(agendar(c, p.cita), 'cita'));
-      if (p.etapa) b('Mover a ' + CRM_NOM[p.etapa], 'ghost', () => resto({ etapa: p.etapa, notas: conNota(c, 'Pasó a ' + CRM_NOM[p.etapa]) }, 'etapa'));
+      const resto = (d, ...hechos) => { const q = { ...c.arm }; hechos.forEach((h) => { delete q[h]; if (h === 'proximo') delete q.proxNota; if (h === 'mensaje') delete q.recordar; }); const sigue = q.mensaje || q.cita || q.etapa || q.proximo || q.calif || q.datos || q.propuesta; crmGuardar(c, { ...d, arm: sigue ? q : null }); };
+      if (p.mensaje) b(crmTel(c.telefono) ? 'Enviar por WhatsApp' : 'Copiar mensaje', 'btn wa', () => { const d = enviarWa(c, ta.value.trim()); if (!d) return; if (p.recordar && c.cita) d.cita = { ...c.cita, recordado: true }; resto(d, 'mensaje'); });
+      if (p.cita) b(`${p.cita.repro ? 'Reprogramar' : 'Agendar'} ${crmCorta(p.cita.fecha)}${p.cita.hora ? ' ' + p.cita.hora : ''}`, 'ghost', () => { registrar(c, 'Cita aprobada', 'aprobado', p.cita.texto); resto(agendar(c, p.cita), 'cita'); });
+      if (p.etapa) b('Mover a ' + CRM_NOM[p.etapa], 'ghost', () => { registrar(c, 'Movió a ' + CRM_NOM[p.etapa], 'aprobado', p.motivo); resto({ etapa: p.etapa, notas: conNota(c, 'Pasó a ' + CRM_NOM[p.etapa]), ...(p.etapa === 'ganado' ? { ganadoEn: new Date().toISOString() } : {}) }, 'etapa'); });
       if (p.proximo) b(`Próximo paso ${crmCorta(p.proximo)}`, 'ghost', () => resto({ proximo: p.proximo, proxNota: p.proxNota || c.proxNota || '' }, 'proximo'));
       if (p.calif) b('Marcar ' + ARM_CAL[p.calif], 'ghost', () => resto({ calif: p.calif, califMotivo: p.motivo || '' }, 'calif'));
-      const x = el('button', 'arm-x', 'Descartar'); x.type = 'button'; x.addEventListener('click', () => quitar(c)); acts.append(x);
+      if (p.datos) b('Completar ficha', 'ghost', () => resto({ ...p.datos }, 'datos'));
+      if (p.propuesta) b('Redactar propuesta', 'ghost', () => crmAbrir(c));
+      const x = el('button', 'arm-x', 'Descartar'); x.type = 'button'; x.addEventListener('click', () => { registrar(c, 'Propuesta descartada', 'descartado', p.motivo); crmGuardar(c, { arm: null }); }); acts.append(x);
       t.append(acts); return t;
     }
+    function tarjetaE(c) {
+      const e = c.escalar, t = el('div', 'arm-p arm-esc'), cab = el('div', 'arm-p-cab'), n = el('b', '', c.nombre || 'Sin nombre'); n.addEventListener('click', () => crmAbrir(c));
+      cab.append(el('span', 'arm-tag rojo', 'Atención humana'), n); t.append(cab);
+      if (e.motivo) t.append(el('p', 'arm-mot', e.motivo)); if (e.resumen) t.append(el('p', 'arm-res', e.resumen));
+      const acts = el('div', 'arm-acts'), tomo = el('button', 'btn', 'Lo tomo yo'); tomo.type = 'button';
+      tomo.addEventListener('click', () => { registrar(c, 'El asesor tomó el caso', 'humano', e.motivo); crmGuardar(c, { escalar: null, notas: conNota(c, 'Caso tomado por el asesor: ' + (e.motivo || '')) }); crmAbrir(c); });
+      acts.append(tomo); t.append(acts); return t;
+    }
+    function tarjetaL(l) {
+      const t = el('div', 'arm-p'), cab = el('div', 'arm-p-cab'); cab.append(el('span', 'arm-tag', 'Página web'), el('b', '', [l.nombre, l.apellido].filter(Boolean).join(' ') || 'Sin nombre')); t.append(cab);
+      t.append(el('p', 'arm-mot', [l.telefono, l.correo, l.asunto].filter(Boolean).join(' · '))); if (l.mensaje) t.append(el('p', 'arm-res', l.mensaje));
+      const acts = el('div', 'arm-acts'), ok = el('button', 'btn', 'Crear contacto'), no = el('button', 'arm-x', 'Es spam'); ok.type = no.type = 'button';
+      ok.addEventListener('click', () => captar(l, 'aprobado')); no.addEventListener('click', () => { registrar(null, 'Formulario web descartado: ' + (l.nombre || ''), 'descartado', l.mensaje); borrarLead(l); });
+      acts.append(ok, no); t.append(acts); return t;
+    }
+    const contar = (f) => crm.filter((c) => crmAbierto(c) && f(c)).length;
     function pintar() {
-      if (!box) return; const props = crm.filter((c) => c.arm && crmAbierto(c)).sort((a, b) => String(b.arm.t).localeCompare(String(a.arm.t)));
-      const cab = el('div', 'arm-cab'), ico = el('span', 'arm-ico', '🤖'), tit = el('div', 'arm-tit');
-      tit.append(el('b', '', 'Agente ARM'), el('small', '', avance || (!iaOk() ? 'Conecta tu IA (botón Asistente) para activarlo' : `Última revisión ${hace(ultimo())}` + (props.length ? ` · ${props.length} propuesta${props.length === 1 ? '' : 's'} para aprobar` : ' · nada pendiente'))));
-      const go = el('button', 'btn', corriendo ? 'Revisando…' : 'Revisar ahora'); go.type = 'button'; go.disabled = corriendo; go.addEventListener('click', () => revisar(true));
-      const rg = el('button', 'ghost', 'Reglas'); rg.type = 'button'; rg.addEventListener('click', abrirReglas);
-      cab.append(ico, tit, rg, go); const hijos = [cab];
-      if (props.length) { const l = el('div', 'arm-lista'); l.append(...props.map(tarjetaP)); hijos.push(l); }
+      if (!box) return; const props = crm.filter((c) => c.arm && (crmAbierto(c) || c.arm.accion === 'postventa')).sort((a, b) => String(b.arm.t).localeCompare(String(a.arm.t)));
+      const escs = crm.filter((c) => c.escalar), lpend = modo('captar') === 'aprobar' ? leads : [];
+      const cab = el('div', 'arm-cab'), ico = el('span', 'arm-ico', '🤖'), tit = el('div', 'arm-tit'), tot = props.length + escs.length + lpend.length;
+      tit.append(el('b', '', 'Agente ARM'), el('small', '', avance || estado || (!iaOk() ? 'Conecta tu IA (botón Asistente) para activarlo' : `Última revisión ${hace(ultimo())}` + (tot ? ` · ${tot} pendiente${tot === 1 ? '' : 's'}` : ' · nada pendiente'))));
+      const go = el('button', 'btn', corriendo ? 'Revisando…' : 'Revisar ahora'); go.type = 'button'; go.disabled = corriendo; go.addEventListener('click', () => { estado = ''; revisar(true); });
+      const rg = el('button', 'ghost', 'Reglas'), lg = el('button', 'ghost', 'Registro'); rg.type = lg.type = 'button'; rg.addEventListener('click', abrirReglas); lg.addEventListener('click', abrirRegistro);
+      cab.append(ico, tit, lg, rg, go); const hijos = [cab];
+      const st = el('div', 'arm-stats'), stat = (n, t, cls) => { if (n) st.append(el('span', 'calif ' + cls, `${t} ${n}`)); };
+      stat(contar((c) => c.calif === 'cierre'), '✅ Listos para cierre', 'cierre'); stat(contar((c) => c.calif === 'caliente'), '🔥 Calientes', 'caliente'); stat(contar((c) => c.calif === 'tibio'), 'Tibios', 'tibio'); stat(contar((c) => c.calif === 'frio'), 'Fríos', 'frio');
+      stat(contar((c) => diasDesde(c.actualizado || c.creado) >= (Number(reglas.reactivar) || 7) && ['contactado', 'cita', 'propuesta'].includes(c.etapa)), 'Sin respuesta', 'frio');
+      if (st.childNodes.length) hijos.push(st);
+      if (escs.length || props.length || lpend.length) { const l = el('div', 'arm-lista'); l.append(...escs.map(tarjetaE), ...lpend.map(tarjetaL), ...props.map(tarjetaP)); hijos.push(l); }
       box.replaceChildren(...hijos);
     }
     window.__armPintar = pintar;
-    // Per-contact helper inside the contact dialog: paste the client's last message and get a reply draft.
+    // Inside the contact dialog: BANT, escalation, reply with the agent, proposal.
     window.__armContacto = (c) => {
-      const b = $('crm-arm'); if (!b) return; const cab = el('div', 'crm-arm-cab'); cab.append(el('span', '', '🤖'), el('b', '', 'Responder con el agente'));
-      const ent = el('textarea'); ent.placeholder = 'Pega aquí el último mensaje del cliente (opcional)'; ent.maxLength = 4000; ent.setAttribute('aria-label', 'Mensaje del cliente');
+      const b = $('crm-arm'); if (!b) return; const cab = el('div', 'crm-arm-cab'); cab.append(el('span', '', '🤖'), el('b', '', 'Agente'));
+      if (c.calif && ARM_CAL[c.calif]) cab.append(el('span', 'calif ' + c.calif, ARM_CAL[c.calif])); const hijos = [cab];
+      if (c.escalar) { const e = el('div', 'arm-esc-m'); e.append(el('b', '', 'Necesita atención humana: ' + (c.escalar.motivo || '')), el('p', '', c.escalar.resumen || '')); const tomo = el('button', 'ghost', 'Lo tomo yo'); tomo.type = 'button'; tomo.addEventListener('click', () => { registrar(c, 'El asesor tomó el caso', 'humano', c.escalar.motivo); crmGuardar(c, { escalar: null, notas: conNota(c, 'Caso tomado por el asesor') }); window.__armContacto(c); crmNotas(); }); e.append(tomo); hijos.push(e); }
+      if (c.bant && Object.keys(c.bant).length) { const g = el('div', 'arm-bant'); [['presupuesto', 'Presupuesto'], ['necesidad', 'Necesidad'], ['autoridad', 'Decide'], ['plazo', 'Plazo']].forEach(([k, t]) => { const x = el('span', ''); x.append(el('small', '', t), el('b', '', c.bant[k] || '—')); g.append(x); }); hijos.push(g); }
+      const ent = el('textarea'); ent.placeholder = 'Pega aquí lo que te escribió el cliente (opcional)'; ent.maxLength = 4000; ent.setAttribute('aria-label', 'Mensaje del cliente');
       const out = el('textarea'); out.hidden = true; out.setAttribute('aria-label', 'Respuesta sugerida');
       const acts = el('div', 'arm-acts'), sug = el('button', 'ghost', 'Sugerir respuesta'), env = el('button', 'btn wa', crmTel(c.telefono) ? 'Enviar por WhatsApp' : 'Copiar'), st = el('small', 'pg-msg', '');
       sug.type = env.type = 'button'; env.hidden = true;
@@ -5784,29 +5936,63 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         if (!iaOk()) { st.textContent = 'Primero conecta tu IA: botón Asistente → Conectar IA.'; return; }
         sug.disabled = true; st.textContent = 'Pensando…';
         try {
-          const pedido = ['Redacta la respuesta de WhatsApp para este cliente y actualiza su ficha.', 'Responde SOLO con JSON: {"mensaje":"","interes":"qué busca, corto, o vacío","proximo":"AAAA-MM-DD o vacío","proxNota":"","calif":"caliente|tibio|frio","motivo":""}',
-            'Cliente: ' + JSON.stringify(ficha(c)), ent.value.trim() ? 'Último mensaje del cliente:\n' + ent.value.trim() : 'No hay mensaje nuevo: escribe un seguimiento oportuno.'].join('\n');
-          const j = leerJson(await window.__iaTexto(sistema(), pedido, [], 3000)); out.value = str(j.mensaje, 1200); out.hidden = env.hidden = !out.value; st.textContent = out.value ? 'Revisa y edita antes de enviar.' : 'La IA no sugirió mensaje.';
-          const d = {}; if (j.interes && !c.interes) d.interes = str(j.interes, 120); if (ARM_CAL[j.calif] && reglas.cal) { d.calif = j.calif; d.califMotivo = str(j.motivo, 200); }
-          if (fecha(j.proximo) && reglas.prox) { d.proximo = fecha(j.proximo); d.proxNota = str(j.proxNota, 120); }
-          if (ent.value.trim()) d.notas = [{ t: new Date().toISOString(), txt: 'Cliente escribió: ' + ent.value.trim().slice(0, 400) }, ...(Array.isArray(c.notas) ? c.notas : [])].slice(0, 200);
-          if (Object.keys(d).length) { crmGuardar(c, d); CRM_CAMPOS.forEach(([id, k]) => { if (d[k] != null) $(id).value = d[k]; }); crmNotas(); }
+          const msgC = ent.value.trim(), base = msgC ? [{ t: new Date().toISOString(), txt: 'Cliente escribió: ' + msgC.slice(0, 400) }, ...(Array.isArray(c.notas) ? c.notas : [])] : c.notas;
+          const pedido = ['Atiende a este cliente: entiende qué necesita (haz preguntas clave si falta información), califícalo y redacta la respuesta de WhatsApp. Si pide cambiar la cita, propone la nueva en "cita". Responde SOLO con JSON con la forma de un elemento de:', ESQ, GUIA,
+            'Cliente: ' + JSON.stringify(ficha({ ...c, notas: base })), msgC ? 'Último mensaje del cliente:\n' + msgC : 'No hay mensaje nuevo: escribe un seguimiento oportuno.'].join('\n\n');
+          const j = leerJson(await window.__iaTexto(sistema(await libres(8)), pedido, [], 3500)), p = Array.isArray(j.contactos) ? j.contactos[0] || {} : j;
+          if (msgC) crmGuardar(c, { notas: base.slice(0, 200) });
+          const sinMsg = { ...p, mensaje: '' }; aplicar(c, sinMsg, 'chat');
+          out.value = p.escalar && (p.escalar.resumen || p.escalar.motivo) ? '' : str(p.mensaje, 1200); out.hidden = env.hidden = !out.value || modo('mensaje') === 'nunca';
+          st.textContent = p.escalar && (p.escalar.resumen || p.escalar.motivo) ? 'El agente lo pasó a atención humana: ' + str(p.escalar.motivo, 160) : out.value ? 'Revisa y edita antes de enviar.' : 'La IA no sugirió mensaje.';
+          CRM_CAMPOS.forEach(([id, k]) => { if (c[k] != null && document.activeElement !== $(id)) $(id).value = k === 'valor' ? (Number(c.valor) || '') : c[k]; }); crmEtapas(); crmNotas();
         } catch (e) { st.textContent = 'No se pudo: ' + (e && e.message ? e.message : 'revisa tu IA'); }
         sug.disabled = false;
       });
       env.addEventListener('click', () => { const d = enviarWa(c, out.value.trim()); if (d) { crmGuardar(c, d); crmEtapas(); crmNotas(); ent.value = ''; out.hidden = env.hidden = true; st.textContent = 'Enviado y anotado.'; } });
-      acts.append(sug, env); b.replaceChildren(cab, ent, out, acts, st);
+      acts.append(sug, env); hijos.push(ent, out, acts, st);
+      if (modo('propuesta') !== 'nunca') { const pw = el('details', 'arm-det'); pw.append(el('summary', '', 'Propuesta o cotización')); cajaPropuesta(c, pw); if (c.arm && c.arm.propuesta) pw.open = true; hijos.push(pw); }
+      b.replaceChildren(...hijos);
     };
+    // Rules (guardrails) dialog.
     function abrirReglas() {
-      $('arm-neg').value = reglas.neg; $('arm-firma').value = reglas.firma; $('arm-tono').value = reglas.tono; $('arm-hor').value = reglas.hor; $('arm-ins').value = reglas.ins;
-      $('arm-a-cal').checked = reglas.cal; $('arm-a-prox').checked = reglas.prox; $('arm-a-et').checked = reglas.et; $('arm-a-dia').checked = reglas.dia; dlgR.showModal();
+      $('arm-neg').value = reglas.neg; $('arm-firma').value = reglas.firma; $('arm-tono').value = reglas.tono; $('arm-desde').value = reglas.desde; $('arm-hasta').value = reglas.hasta; $('arm-dur').value = String(reglas.dur);
+      $('arm-tar').value = reglas.tarifas; $('arm-esc').value = reglas.escalar; $('arm-ins').value = reglas.ins; $('arm-react').value = String(reglas.reactivar); $('arm-a-dia').checked = reglas.dia;
+      $('arm-dias').replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map((d) => { const x = el('button', '', 'DLMXJVS'[d]); x.type = 'button'; x.title = DIAS[d]; x.setAttribute('aria-pressed', String(reglas.dias.includes(d))); x.addEventListener('click', () => { x.setAttribute('aria-pressed', String(x.getAttribute('aria-pressed') !== 'true')); leerReglas(); }); x.dataset.d = d; return x; }));
+      $('arm-modos').replaceChildren(...ACC.map(([k, t, ops]) => { const r = el('label', 'arm-modo'), s = el('select'); s.dataset.k = k; ops.forEach((o) => s.append(new Option(MODO_N[o], o))); s.value = modo(k); r.append(el('span', '', t), s); return r; }));
+      dlgR.showModal();
     }
-    const leerReglas = () => { reglas = { neg: $('arm-neg').value.trim(), firma: $('arm-firma').value.trim(), tono: $('arm-tono').value, hor: $('arm-hor').value.trim(), ins: $('arm-ins').value.trim(),
-      cal: $('arm-a-cal').checked, prox: $('arm-a-prox').checked, et: $('arm-a-et').checked, dia: $('arm-a-dia').checked }; guardarReglas(); pintar(); };
+    const leerReglas = () => { reglas = norm({ neg: $('arm-neg').value.trim(), firma: $('arm-firma').value.trim(), tono: $('arm-tono').value, desde: $('arm-desde').value || '09:00', hasta: $('arm-hasta').value || '18:00', dur: Number($('arm-dur').value) || 60,
+      dias: [...$('arm-dias').children].filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => Number(x.dataset.d)), tarifas: $('arm-tar').value.trim(), escalar: $('arm-esc').value.trim(), ins: $('arm-ins').value.trim(),
+      reactivar: Number($('arm-react').value) || 7, dia: $('arm-a-dia').checked, modos: Object.fromEntries([...$('arm-modos').querySelectorAll('select')].map((s) => [s.dataset.k, s.value])) }); guardarReglas(); pintar(); };
     dlgR.addEventListener('change', leerReglas); dlgR.addEventListener('close', leerReglas);
     $('arm-cerrar').addEventListener('click', () => dlgR.close()); dlgR.addEventListener('click', (e) => { if (e.target === dlgR) dlgR.close(); });
-    // Daily run: the first time the CRM view is open on a new day (with contacts loaded and an AI connected).
-    const alDia = () => { if (!reglas.dia || corriendo || document.body.dataset.vista !== 'crm' || !crm.length || !iaOk()) return; if (ultimo().slice(0, 10) === hoyYmd()) return; revisar(false); };
+    // Audit log dialog.
+    async function abrirRegistro() {
+      const l = $('armlog-l'); l.replaceChildren(el('li', 'arm-mot', 'Cargando…')); dlgL.showModal();
+      try { const s = await col('armlog').getUltimos('t', 150); const xs = s.docs.map((d) => d.data() || {});
+        l.replaceChildren(...(xs.length ? xs.map((x) => { const li = el('li', 'm-' + (x.modo || '')); li.append(el('small', '', new Date(x.t).toLocaleString('es-EC', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), el('b', '', (x.nombre ? x.nombre + ' · ' : '') + (x.accion || '')), el('span', 'arm-tag', { solo: 'Solo', aprobar: 'Propuesto', aprobado: 'Aprobado', descartado: 'Descartado', humano: 'Humano' }[x.modo] || x.modo || ''));
+          if (x.motivo || x.detalle) li.append(el('p', '', [x.motivo, x.detalle].filter(Boolean).join(' — '))); return li; }) : [el('li', 'arm-mot', 'Todavía no hay decisiones registradas.')]));
+      } catch (e) { l.replaceChildren(el('li', 'arm-mot', 'No se pudo cargar el registro.')); }
+    }
+    $('armlog-cerrar').addEventListener('click', () => dlgL.close()); dlgL.addEventListener('click', (e) => { if (e.target === dlgL) dlgL.close(); });
+    // Leads from the website contact form (publico/beltran/leads, owner = this account).
+    function borrarLead(l) { leads = leads.filter((x) => x.id !== l.id); try { db.doc('publico/beltran/leads/' + l.id).delete(); } catch (e) {} pintar(); }
+    function captar(l, modoR) {
+      const nombre = [l.nombre, l.apellido].map((x) => str(x, 60)).filter(Boolean).join(' '), tel = crmTel(l.telefono), ya = tel ? crm.find((c) => crmTel(c.telefono) === tel) : null;
+      const txt = 'Formulario de la web' + (l.asunto ? ' · ' + str(l.asunto, 120) : '') + (l.mensaje ? ': ' + str(l.mensaje, 800) : '');
+      let c; if (ya) { crmGuardar(ya, { notas: [{ t: new Date().toISOString(), txt }, ...(Array.isArray(ya.notas) ? ya.notas : [])].slice(0, 200), actualizado: new Date().toISOString() }); c = ya; }
+      else { const r = col('crm').doc(), creado = new Date().toISOString(); const d = { nombre, telefono: str(l.telefono, 30), correo: str(l.correo, 100), interes: str(l.asunto, 120), valor: 0, etapa: 'nuevo', origen: 'Página web', proximo: hoyYmd(), proxNota: 'Responder consulta de la web', notas: [{ t: creado, txt }], creado, actualizado: creado }; r.set(d); c = { id: r.id, ...d }; crm.unshift(c); crmPintar(); }
+      registrar(c, ya ? 'Agregó consulta de la web a un contacto existente' : 'Creó contacto desde la web', modoR, str(l.asunto, 120), str(l.mensaje, 400)); borrarLead(l);
+      if (iaOk()) setTimeout(() => revisar(false, [c]), 800);
+    }
+    window.__armLeads = (uid) => {
+      try { db.doc('publico/beltran').collection('leads').onSnapshotDonde('owner', '==', uid, (s) => {
+        leads = s.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => String(a.creado).localeCompare(String(b.creado)));
+        if (modo('captar') === 'solo') [...leads].forEach((l) => captar(l, 'solo')); else pintar();
+      }, () => {}); } catch (e) {}
+    };
+    // Daily run the first time the CRM view is open on a new day.
+    const alDia = () => { if (!reglas.dia || corriendo || document.body.dataset.vista !== 'crm' || !crm.length) return; recordatorios(); if (!iaOk() || ultimo().slice(0, 10) === hoyYmd()) return; revisar(false); };
     new MutationObserver(() => setTimeout(alDia, 1500)).observe(document.body, { attributes: true, attributeFilter: ['data-vista'] });
     window.__armDia = alDia; pintar(); setInterval(() => { if (document.body.dataset.vista === 'crm' && !corriendo) pintar(); }, 60000);
   }
@@ -6564,7 +6750,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   try { aplicarOrden(JSON.parse(localStorage.getItem('libro-orden') || '[]')); } catch (e) {}
   const guardarVista = (campo, valor) => { if (libroRef && !invitado) libroRef.set({ [campo]: valor }).catch(() => {}); };
-  window.__guardarAreas = (a) => guardarVista('areas', a); window.__guardarBarra = (o) => guardarVista('barra', o);
+  window.__guardarAreas = (a) => guardarVista('areas', a); window.__guardarBarra = (o) => guardarVista('barra', o); window.__guardarArm = (r) => guardarVista('arm', r);
   function iniciarArrastre(e, sec, btn) {
     if (e.button !== 0) return;
     const x0 = e.clientX, y0 = e.clientY; let activo = false, raf = 0, py = y0;
@@ -9030,6 +9216,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         if (Array.isArray(dv.negocios)) { const nv = limpiarNegs(dv.negocios); if (JSON.stringify(nv) !== JSON.stringify(negocios)) { negocios = nv; try { localStorage.setItem('libro-negocios', JSON.stringify(negocios)); } catch (e) {} if (editNeg == null) pintarNegocio(); } }
         else { try { if (localStorage.getItem('libro-negocios')) guardarNegs(); } catch (e) {} }
         if (Array.isArray(dv.barra) && window.__ordenBarra) window.__ordenBarra(dv.barra.map(String));
+        if (dv.arm && typeof dv.arm === 'object' && window.__armReglas) window.__armReglas(dv.arm);
         if (Array.isArray(dv.areas) && window.__pintarAreas) window.__pintarAreas(dv.areas.filter((a) => a && a.id && a.nombre).map((a) => ({ id: String(a.id), nombre: String(a.nombre) })));
         if (Array.isArray(dv.orden) && !document.body.classList.contains('moviendo')) { aplicarOrden(dv.orden.map(String)); try { localStorage.setItem('libro-orden', JSON.stringify(dv.orden)); } catch (e) {} }
         if (!Array.isArray(dv.orden)) { try { const lo = JSON.parse(localStorage.getItem('libro-orden') || 'null'); if (Array.isArray(lo) && lo.length) guardarVista('orden', lo); } catch (e) {} }
@@ -9054,7 +9241,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     setTimeout(() => { autoRespaldo(); drawAviso(); }, 8000);
     suscribirFin(lost, pickMonth);
     suscribirCasos(lost);
-    suscribirNotas(lost); suscribirBiblio(); suscribirCats(); suscribirLugares(); suscribirMkt(); suscribirMkt2(); suscribirCrm(); suscribirMensajes();
+    suscribirNotas(lost); suscribirBiblio(); suscribirCats(); suscribirLugares(); suscribirMkt(); suscribirMkt2(); suscribirCrm(); suscribirMensajes(); if (window.__armLeads) window.__armLeads(u.uid);
     col('miembros').onSnapshot((snap) => {
       miembros = snap.docs.map((d) => { const x = d.data() || {}; return { id: d.id, nombre: String(x.nombre || ''), email: String(x.email || ''), rol: String(x.rol || ''), cargo: String(x.cargo || ''), acceso: Array.isArray(x.acceso) && x.acceso.length ? x.acceso : ['casos'], color: String(x.color || ''), ocultarDinero: x.ocultarDinero === true, insignias: Array.isArray(x.insignias) ? x.insignias.filter((k) => INSIG_NOM[k]) : [] }; });
       renderUsuarios(); pintarParaNotas(); renderNotas();
@@ -9660,25 +9847,36 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     <div class="pg-pie"><label class="ghost pg-foto">+ Captura<input type="file" id="pg-file" accept="image/*" multiple></label><button type="button" class="btn" id="pg-ok">Crear contacto</button></div>
   </div>
 </dialog>
-<dialog class="dlg-usr dlg-pegar" id="dlg-arm" aria-labelledby="arm-tit">
+<dialog class="dlg-usr dlg-pegar dlg-arm" id="dlg-arm" aria-labelledby="arm-tit">
   <div class="pg-d">
     <div class="cats-cab"><h3 id="arm-tit">Reglas del agente</h3><button type="button" class="ghost" id="arm-cerrar">Listo</button></div>
-    <p class="sub" style="margin:0">El agente usa tu IA conectada. Revisa tus contactos, los califica, propone el próximo paso, redacta mensajes y sugiere citas. Tú decides qué hace solo y qué te pregunta primero.</p>
+    <p class="sub" style="margin:0">El agente usa tu IA conectada para atender, calificar, agendar y dar seguimiento. Aquí pones sus límites: qué hace solo, qué te pregunta y qué nunca hace.</p>
     <div class="arm-reg">
       <label>Nombre del negocio<input type="text" id="arm-neg" maxlength="80"></label>
       <label>Quién firma los mensajes<input type="text" id="arm-firma" maxlength="60" placeholder="Ej.: Jonathan"></label>
       <label>Tono<select id="arm-tono"><option value="cercano">Cercano y amable</option><option value="formal">Formal</option><option value="breve">Muy breve</option></select></label>
-      <label>Horario para citas<input type="text" id="arm-hor" maxlength="100"></label>
-      <label class="w">Instrucciones extra<textarea id="arm-ins" maxlength="1500" placeholder="Ej.: no des precios por mensaje, ofrece siempre una visita; si preguntan por crédito, menciona el BIESS."></textarea></label>
+      <label>Reactivar si no responde en<select id="arm-react"><option value="3">3 días</option><option value="5">5 días</option><option value="7">7 días</option><option value="14">14 días</option><option value="30">30 días</option></select></label>
     </div>
-    <b style="font-size:13.5px">Qué puede hacer solo</b>
-    <div class="arm-aut">
-      <label><input type="checkbox" id="arm-a-cal"> Calificar prospectos (caliente, tibio, frío)</label>
-      <label><input type="checkbox" id="arm-a-prox"> Poner el próximo paso cuando falta o está atrasado</label>
-      <label><input type="checkbox" id="arm-a-et"> Mover de etapa</label>
-      <label><input type="checkbox" id="arm-a-dia"> Revisar los contactos una vez al día al abrir el CRM</label>
+    <b class="arm-sub">Horario para citas</b>
+    <div class="arm-hor"><div class="arm-dias" id="arm-dias" role="group" aria-label="Días de atención"></div>
+      <label>Desde<input type="time" id="arm-desde"></label><label>Hasta<input type="time" id="arm-hasta"></label>
+      <label>Cada cita<select id="arm-dur"><option value="30">30 min</option><option value="45">45 min</option><option value="60">1 hora</option><option value="90">1 h 30</option><option value="120">2 horas</option></select></label></div>
+    <b class="arm-sub">Qué puede hacer</b>
+    <div class="arm-modos" id="arm-modos"></div>
+    <p class="pg-msg" style="margin:0">Los mensajes se envían con un toque desde tu WhatsApp. Para que conteste solo, sin tu toque, falta conectar la API de WhatsApp (fase 2).</p>
+    <div class="arm-reg">
+      <label class="w">Tarifas y condiciones autorizadas<textarea id="arm-tar" maxlength="2000" placeholder="Ej.: comisión de venta 3 %; avalúo $80; separación con $500; precios de lista sin rebaja."></textarea></label>
+      <label class="w">Siempre pasar a una persona cuando hablen de<textarea id="arm-esc" maxlength="600"></textarea></label>
+      <label class="w">Instrucciones extra<textarea id="arm-ins" maxlength="1500" placeholder="Ej.: ofrece siempre una visita; si preguntan por crédito, menciona el BIESS."></textarea></label>
     </div>
-    <p class="pg-msg" style="margin:0">Las citas y los mensajes siempre te los pregunta primero. Los mensajes se envían con un toque por WhatsApp, desde tu número.</p>
+    <label class="arm-chk"><input type="checkbox" id="arm-a-dia"> Revisar los contactos solo, una vez al día, al abrir el CRM</label>
+  </div>
+</dialog>
+<dialog class="dlg-usr dlg-pegar" id="dlg-armlog" aria-labelledby="armlog-tit">
+  <div class="pg-d">
+    <div class="cats-cab"><h3 id="armlog-tit">Registro del agente</h3><button type="button" class="ghost" id="armlog-cerrar">Cerrar</button></div>
+    <p class="sub" style="margin:0">Cada decisión del agente: qué hizo, si lo hizo solo o con tu aprobación, y por qué.</p>
+    <ul class="armlog-l" id="armlog-l"></ul>
   </div>
 </dialog>
 <dialog class="dlg-usr dlg-crm" id="dlg-crm" aria-label="Contacto">
