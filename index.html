@@ -1945,14 +1945,16 @@ body[data-vista] .fila-nuevo > #sec-notas { border-left: 0; }
 body[data-vista="usuario"] #sec-notas .notas { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important; grid-auto-flow: row; overflow: visible; max-height: none; } body[data-vista="usuario"] #sec-notas, body[data-vista="usuario"] #fila-nuevo { min-width: 0; }
 body[data-vista="usuario"] #nota-form textarea, body[data-vista="usuario"] .nota-form textarea { height: 300px !important; min-height: 0; }
 /* Quick form under the notes: only fecha, tipo, cuenta, categoría, monto, detalle */
-.nf-cara > .fin-nuevo .caso-f, .nf-cara > .fin-nuevo .inv-f, .nf-cara > .fin-nuevo .checks { display: none !important; }
+.nf-cara > .fin-nuevo .caso-f, .nf-cara > .fin-nuevo .inv-f { display: none !important; }
+.nf-cara > .fin-nuevo .checks { grid-column: 3; grid-row: 2; display: grid; gap: 6px; align-content: center; align-self: end; padding-bottom: 2px; font-size: 13px; }
+.nf-cara > .fin-nuevo .checks .check { margin: 0; font-size: 13px; text-transform: none; letter-spacing: 0; }
 .nf-cara > .fin-nuevo h2 { font-size: 18px; margin: 0 0 10px; }
 .nf-cara > .fin-nuevo .form { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px 12px; align-items: start; }
 .nf-cara > .fin-nuevo .form label { font-size: 11px; }
 .nf-cara > .fin-nuevo .form input, .nf-cara > .fin-nuevo .form select { padding-top: 8px; padding-bottom: 8px; font-size: 14px; }
 .nf-cara > .fin-nuevo .form label.wide { grid-column: span 2; }
 .nf-cara > .fin-nuevo #f-btn { grid-column: auto; width: 100%; padding: 10px 14px; }
-@media (max-width: 600px) { .nf-cara > .fin-nuevo .form { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 600px) { .nf-cara > .fin-nuevo .form { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .nf-cara > .fin-nuevo .checks { grid-column: 1 / -1; grid-row: auto; } }
 /* Finanzas open: Nuevo movimiento sits under the note box, taking 40% of its height */
 #sec-notas.fin-izq .nf-cara { grid-template-areas: "cab acc" "form acc" "finm acc" "lista lista"; }
 .nf-cara > .fin-nuevo { grid-area: finm; margin: 0 !important; padding: 16px; box-shadow: none; border: 1px solid var(--line); overflow: auto; min-width: 0; }
@@ -7953,8 +7955,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const base = { tipo: $('f-tipo').value, categoria: $('f-cat').value, descripcion: $('f-desc').value.trim(), monto, creado: new Date().toISOString() };
     const compacto = !!$('f').closest('.fin-nuevo'); // quick form under the notes: only records income / expense / investment, never cases
     if ($('f-amb').value === 'personal') base.ambito = 'personal';
-    const repetir = !compacto && $('f-fijo').checked;
-    const soloReg = !compacto && $('f-reg').checked;
+    const repetir = $('f-fijo').checked;
+    const soloReg = $('f-reg').checked;
     if (soloReg) base.registro = true;
     const esHon = base.tipo === 'Ingreso' && base.categoria === HON;
     const casoNombre = compacto ? '' : $('f-caso').value.trim();
