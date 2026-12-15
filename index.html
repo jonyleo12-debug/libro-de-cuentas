@@ -893,6 +893,12 @@ button.por-chip:hover { background: color-mix(in srgb, var(--pc) 26%, var(--pane
 .pie-leg b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
 .pie { align-content: start; }
 .pie svg { aspect-ratio: 1; }
+.hist-det { margin-top: 12px; }
+.hist-det > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--fg); user-select: none; }
+.hist-det > summary::-webkit-details-marker { display: none; }
+.hist-det > summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+.hist-det[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
+.hist-det[open] > summary { margin-bottom: 8px; }
 .graf-ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .seg-per button { display: inline-flex; align-items: center; gap: 5px; }
 .seg-per svg, .chart-ciclo svg { width: 18px; height: 18px; flex: none; }
@@ -2485,12 +2491,14 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
       </div>
       <div class="legend" id="chart-legend"><span><i class="sw" style="background:#12a07a"></i>Ingresos</span><span><i class="sw" style="background:#ef6a4c"></i>Gastos</span><span class="sub" style="margin:0">Últimos 12 meses</span></div>
       <div class="chart" id="chart"></div>
+      <details class="hist-det"><summary>Ver detalle por mes</summary>
       <div class="tbox">
         <table>
           <thead><tr><th>Mes</th><th class="num">Ingresos</th><th class="num">Honorarios</th><th class="num">Gastos</th><th class="num">Disponible</th></tr></thead>
           <tbody id="hist"><tr><td colspan="5" class="empty">Cargando…</td></tr></tbody>
         </table>
       </div>
+      </details>
     </section>
     </div>
 
