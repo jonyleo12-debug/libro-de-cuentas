@@ -2131,6 +2131,13 @@ textarea.vp-in { resize: vertical; line-height: 1.5; }
 .pz-caja.modo-guion .pz-rt { display: block; position: absolute; inset: 0; overflow-y: auto; padding: 14px 16px; font-size: 14.5px; line-height: 1.6; overflow-wrap: break-word; outline: none; color: var(--fg); }
 .pz-rt > div:first-child { font-size: 22px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
 .pz-fmt { display: none; }
+.pz-rt2 { display: none !important; }
+.pz-caja.modo-guion .pz-gwrap.dividido .pz-rt:not(.pz-rt2) { right: 50%; }
+.pz-caja.modo-guion .pz-gwrap.dividido .pz-rt2 { display: block !important; left: 50%; border-left: 1px solid var(--line); background: var(--bg); }
+.pz-rt2 > div:first-child { font-size: inherit; font-weight: inherit; line-height: inherit; margin-bottom: 0; }
+.pz-rt2:empty::before { content: attr(data-ph); color: var(--muted); pointer-events: none; }
+.pz-fb.pz-fdiv { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; } .pz-fb.pz-fdiv svg { width: 17px; height: 17px; }
+@media (max-width: 700px) { .pz-caja.modo-guion .pz-gwrap.dividido .pz-rt:not(.pz-rt2) { right: 0; bottom: 50%; } .pz-caja.modo-guion .pz-gwrap.dividido .pz-rt2 { left: 0; top: 50%; border-left: 0; border-top: 1px solid var(--line); } }
 .pz-caja.modo-guion .pz-fmt { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .pz-fb { border: 0; background: transparent; box-shadow: none; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px; font: 15px var(--font-body); color: var(--fg); cursor: pointer; } .pz-fb:hover { background: var(--accent-soft); } .pz-fb.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--line); }
 .pz-fb.pz-fsw { min-width: 0; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); } .pz-fb.pz-fsw:hover { transform: scale(1.12); background: var(--c); }
@@ -2596,7 +2603,7 @@ body.pz-vinculando .pz-it.pz-img { cursor: crosshair; outline: 2px dashed #888; 
       </div>
       <p class="pz-estado" id="pz-estado" role="status"></p>
       <div class="pz-vacia" id="pz-vacia">Crea tu primer video: en <b>Guiones</b> escribes lo que se dice y sus escenas, y en <b>Videos</b> armas la pizarra con las tomas e imágenes de referencia.<br><button type="button" class="btn" id="pz-nueva2">+ Crear video</button></div>
-      <div class="pz-area" id="pz-area"><aside class="pz-docs" id="pz-docs"></aside><aside class="pz-guion" id="pz-guion" hidden><div class="pz-gcab"><label for="pz-guion-t">Guion</label><span class="pz-gbtns"><button type="button" class="pz-ia" id="pz-ia" title="Mostrar u ocultar la columna de IA">✨ IA</button><button type="button" class="pz-grabar" id="pz-grabar">● Grabar</button></span></div><div class="pz-fmt" id="pz-fmt" role="toolbar" aria-label="Formato del guion"></div><div class="pz-gwrap"><div class="pz-rt" id="pz-guion-rt" contenteditable="true" spellcheck="true" aria-label="Guion"></div><div class="pz-guion-bg" id="pz-guion-bg" aria-hidden="true"></div><textarea id="pz-guion-t" placeholder="Escribe aquí el guion del video: lo que se dice en cada escena, diálogos, textos en pantalla…"></textarea><button type="button" class="pz-vbtn" id="pz-vbtn" hidden>🔗 Vincular a un plano</button></div><small id="pz-guion-e"></small></aside><aside class="pz-iacol" id="pz-iacol"></aside><div class="pz-zona" id="pz-zona" tabindex="0" aria-label="Pizarra: doble clic crea una nota, Cmd+V pega imágenes" hidden>
+      <div class="pz-area" id="pz-area"><aside class="pz-docs" id="pz-docs"></aside><aside class="pz-guion" id="pz-guion" hidden><div class="pz-gcab"><label for="pz-guion-t">Guion</label><span class="pz-gbtns"><button type="button" class="pz-ia" id="pz-ia" title="Mostrar u ocultar la columna de IA">✨ IA</button><button type="button" class="pz-grabar" id="pz-grabar">● Grabar</button></span></div><div class="pz-fmt" id="pz-fmt" role="toolbar" aria-label="Formato del guion"></div><div class="pz-gwrap"><div class="pz-rt" id="pz-guion-rt" contenteditable="true" spellcheck="true" aria-label="Guion"></div><div class="pz-rt pz-rt2" id="pz-guion-rt2" contenteditable="true" spellcheck="true" aria-label="Correcciones del guion" data-ph="Escribe aquí tus correcciones del guion…"></div><div class="pz-guion-bg" id="pz-guion-bg" aria-hidden="true"></div><textarea id="pz-guion-t" placeholder="Escribe aquí el guion del video: lo que se dice en cada escena, diálogos, textos en pantalla…"></textarea><button type="button" class="pz-vbtn" id="pz-vbtn" hidden>🔗 Vincular a un plano</button></div><small id="pz-guion-e"></small></aside><aside class="pz-iacol" id="pz-iacol"></aside><div class="pz-zona" id="pz-zona" tabindex="0" aria-label="Pizarra: doble clic crea una nota, Cmd+V pega imágenes" hidden>
         <div class="pz-mundo" id="pz-mundo"><svg class="pz-lineas" id="pz-lineas" aria-hidden="true"></svg><div id="pz-items"></div></div>
       </div></div>
       <div class="pz-planos" id="pz-planos" hidden><span class="pz-planos-t">Planos · arrástralos a la pizarra o tócalos</span><div class="pz-planos-l" id="pz-planos-l"></div></div>
@@ -5242,7 +5249,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     window.__pzDocsPintar();
   }
   // ── Guion con formato (negrita, cursiva, subrayado, colores). La primera línea es el título del video. El textarea oculto guarda el texto plano. ──
-  { const rt = $('pz-guion-rt'), t = $('pz-guion-t'), fb = $('pz-fmt'); let desdeRt = false, tn = 0;
+  { const rt = $('pz-guion-rt'), rt2 = $('pz-guion-rt2'), t = $('pz-guion-t'), fb = $('pz-fmt'); let desdeRt = false, tn = 0, act = rt, tc = 0;
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     // Text that is not said on camera ([etiquetas], notas, recomendaciones…) is painted tomato.
     const NO_DICE = /^\s*(notas?|recomendaci[oó]n(es)?|sugerencias?|contexto|indicaci[oó]n(es)?|plano|toma|m[uú]sica|nota de producci[oó]n)\s*:/i;
@@ -5280,7 +5287,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const pAct = () => pizarras.find((q) => q.id === pzId);
     window.__pzRtHtml = () => limpiar(rt.innerHTML);
     window.__pzRtCargar = () => {
-      const p = pAct(); if (!p || document.activeElement === rt) return;
+      const p0 = pAct(); if (p0 && document.activeElement !== rt2) { const h2 = limpiar(p0.correccion || ''); if (rt2.innerHTML !== h2) rt2.innerHTML = h2; }
+      const p = p0; if (!p || document.activeElement === rt) return;
       const g = String(p.guion || ''), nom = String(p.nombre || '').trim();
       let html = p.guionHtml ? limpiar(p.guionHtml) : ''; if (!html || textoDe(html) !== g) html = deTexto(g);
       if (nom && g.split('\n')[0].trim() !== nom) html = `<div>${esc(nom)}</div>` + (g ? html : '<div><br></div>');
@@ -5306,17 +5314,31 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     });
     t.addEventListener('input', () => { if (!desdeRt) rt.innerHTML = deTexto(t.value); });
     rt.addEventListener('keydown', (e) => e.stopPropagation());
+    // Second half: the person's own corrections (saved in pizarras.correccion)
+    rt.addEventListener('focus', () => { act = rt; }); rt2.addEventListener('focus', () => { act = rt2; });
+    rt2.addEventListener('keydown', (e) => e.stopPropagation());
+    rt2.addEventListener('paste', (e) => { const tx = e.clipboardData && e.clipboardData.getData('text/plain'); if (tx == null) return; e.preventDefault(); document.execCommand('insertText', false, tx); });
+    rt2.addEventListener('input', () => {
+      if (!rt2.textContent.trim() && !rt2.querySelector('img')) rt2.innerHTML = '';
+      clearTimeout(tc); const id = pzId; $('pz-guion-e').textContent = 'Guardando…';
+      tc = setTimeout(() => { const p = pizarras.find((q) => q.id === id); const h = limpiar(rt2.innerHTML); if (p) p.correccion = h; col('pizarras').doc(id).update({ correccion: h }).then(() => { $('pz-guion-e').textContent = 'Guardado'; }).catch(() => { $('pz-guion-e').textContent = 'No se pudo guardar'; }); }, 700);
+    });
     rt.addEventListener('paste', (e) => { const tx = e.clipboardData && e.clipboardData.getData('text/plain'); if (tx == null) return; e.preventDefault(); document.execCommand('insertText', false, tx); });
     // Toolbar
     const TXT = [['#1f2328', 'Negro'], ['#e5484d', 'Rojo'], ['#FF8A3D', 'Naranja'], ['#d4a017', 'Amarillo'], ['#16a34a', 'Verde'], ['#3b6fd8', 'Azul'], ['#8b5cf6', 'Morado'], ['#161C35', 'Azul marino']];
     const RES = [['#fff3a3', 'Resaltar amarillo'], ['#c9f2d0', 'Resaltar verde'], ['#cfe3ff', 'Resaltar azul'], ['#ffd6e0', 'Resaltar rosado']];
-    const cmd = (c, v, css) => { rt.focus(); try { document.execCommand('styleWithCSS', false, !!css); } catch (e) {} document.execCommand(c, false, v); rt.dispatchEvent(new Event('input', { bubbles: true })); };
+    const cmd = (c, v, css) => { const ed = act; ed.focus(); try { document.execCommand('styleWithCSS', false, !!css); } catch (e) {} document.execCommand(c, false, v); ed.dispatchEvent(new Event('input', { bubbles: true })); };
     const bt = (html, tit, fn, cls) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'pz-fb' + (cls ? ' ' + cls : ''); x.innerHTML = html; x.title = tit; x.setAttribute('aria-label', tit); x.addEventListener('mousedown', (e) => e.preventDefault()); x.addEventListener('click', fn); return x; };
     const bB = bt('<b>B</b>', 'Negrita (⌘B)', () => cmd('bold')), bI = bt('<i>I</i>', 'Cursiva (⌘I)', () => cmd('italic')), bU = bt('<u>U</u>', 'Subrayado (⌘U)', () => cmd('underline'));
     const sep = () => { const s = document.createElement('span'); s.className = 'pz-fsep'; return s; };
     const sw = (c, tit, fn, cls) => { const x = bt('', tit, fn, 'pz-fsw ' + (cls || '')); x.style.setProperty('--c', c); return x; };
     fb.append(bB, bI, bU, sep(), ...TXT.map(([c, n]) => sw(c, 'Color ' + n.toLowerCase(), () => cmd('foreColor', c, true))), sep(), ...RES.map(([c, n]) => sw(c, n, () => cmd('hiliteColor', c, true), 'res')), sw('transparent', 'Quitar resaltado', () => cmd('hiliteColor', 'transparent', true), 'res nada'), sep(), bt('Tx', 'Quitar formato', () => cmd('removeFormat'), 'pz-fquitar'));
-    function estado() { if (document.activeElement !== rt) return; [[bB, 'bold'], [bI, 'italic'], [bU, 'underline']].forEach(([x, c]) => { let on = false; try { on = document.queryCommandState(c); } catch (e) {} x.classList.toggle('on', on); }); }
+    const gw = rt.parentElement, leerDiv = () => { try { return localStorage.getItem('libro-pz-dividir') === '1'; } catch (e) { return false; } };
+    const bDiv = bt('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/></svg><span>Dividir</span>', 'Dividir: a la derecha escribes tus correcciones', () => {
+      try { localStorage.setItem('libro-pz-dividir', leerDiv() ? '0' : '1'); } catch (e) {} pintarDiv(); if (leerDiv()) rt2.focus(); else act = rt; }, 'pz-fdiv');
+    const pintarDiv = () => { const on = leerDiv(); gw.classList.toggle('dividido', on); bDiv.classList.toggle('on', on); bDiv.querySelector('span').textContent = on ? 'Unir' : 'Dividir'; };
+    fb.append(bDiv); pintarDiv();
+    function estado() { if (document.activeElement !== rt && document.activeElement !== rt2) return; [[bB, 'bold'], [bI, 'italic'], [bU, 'underline']].forEach(([x, c]) => { let on = false; try { on = document.queryCommandState(c); } catch (e) {} x.classList.toggle('on', on); }); }
     document.addEventListener('selectionchange', estado);
   }
   { const gb = document.querySelector('.pz-gbtns'); if (gb && $('pz-bar')) $('pz-bar').append(gb); } // IA y Grabar arriba a la derecha
