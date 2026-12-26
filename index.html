@@ -3806,10 +3806,25 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     d.appendChild(g);
     return d;
   }
+  // A photo saved as HEIC (older uploads) does not show in Chrome: convert it once, show it and replace it in the property.
+  const reparando = new Set();
+  async function repararFoto(x, img) {
+    const ft = (x.fotos || []).find((q) => q.url === img.src); if (!ft || !/\.hei[cf]/i.test(decodeURIComponent(ft.ruta || ft.url))) return;
+    try {
+      const b = await (await fetch(ft.url)).blob(); const j = await heicAJpeg(b, (ft.ruta || 'foto').split('/').pop());
+      img.src = URL.createObjectURL(j);
+      if (!tablaInv('inmo') || reparando.has(ft.url)) return; reparando.add(ft.url);
+      const f2 = await achicar(j), ruta = ft.ruta ? ft.ruta.replace(/\.hei[cf]$/i, '') + '.jpg' : `users/${invitado ? invitado.owner : yoUid}/propiedades/${Date.now()}-foto.jpg`;
+      const t = uploadBytesResumable(sRef(storage, ruta), f2, { contentType: 'image/jpeg' }); await new Promise((ok, mal) => t.on('state_changed', () => {}, mal, ok)); const url = await getDownloadURL(t.snapshot.ref);
+      const fotos = (x.fotos || []).map((q) => q.url === ft.url ? { url, ruta } : q); x.fotos = fotos;
+      await col('lugares').doc(x.id).update({ fotos });
+    } catch (e) {}
+  }
   function fotoEl(x, cls) {
     const f = document.createElement('div'); f.className = cls;
     if (x.fotos[0]) {
       const img = document.createElement('img'); img.src = x.fotos[0].url; img.alt = ''; img.loading = 'lazy'; f.appendChild(img);
+      img.addEventListener('error', () => repararFoto(x, img));
       if (x.fotos.length > 1) {
         // Dots at the bottom switch photos; swiping sideways on the phone does too.
         let i = 0; const dots = document.createElement('div'); dots.className = 'prop-dots';
@@ -6574,6 +6589,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }), ...subiendoVids.map((u) => { const li = document.createElement('li'); li.className = 'subiendo'; li.textContent = `Subiendo ${u.nombre}… ${u.pct}%`; return li; }));
     $('p-fotos').replaceChildren(...draft.fotos.map((f, i) => {
       const li = document.createElement('li'); li.dataset.i = i; li.title = 'Arrastra para cambiar el orden'; const img = document.createElement('img'); img.src = f.url; img.alt = ''; img.draggable = false; li.appendChild(img);
+      img.addEventListener('error', () => { if (/\.hei[cf]/i.test(decodeURIComponent(f.ruta || f.url))) fetch(f.url).then((r) => r.blob()).then((b) => heicAJpeg(b, 'foto')).then((j) => { img.src = URL.createObjectURL(j); }).catch(() => {}); });
       if (i === 0) { const t = document.createElement('span'); t.className = 'portada'; t.textContent = 'Portada'; li.appendChild(t); }
       else { const pt = document.createElement('button'); pt.type = 'button'; pt.className = 'f-portada'; pt.textContent = '★'; pt.title = 'Usar como portada'; pt.addEventListener('click', () => { draft.fotos.unshift(draft.fotos.splice(i, 1)[0]); pintarDraft(); }); li.appendChild(pt); }
       const x = document.createElement('button'); x.type = 'button'; x.className = 'f-quitar'; x.textContent = '✕'; x.setAttribute('aria-label', 'Quitar foto');
@@ -6660,7 +6676,17 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     }
   });
   // Photos are shrunk in the browser before upload so they load fast on the phone.
-  function achicar(f) {
+  // iPhone photos come as HEIC, which Chrome cannot show: convert them to JPEG first (heic2any, loaded on demand).
+  const esHeic = (f) => /^image\/hei[cf]/i.test(f.type || '') || /\.hei[cf]$/i.test(f.name || '');
+  let heicLib = null;
+  const cargarHeic = () => heicLib || (heicLib = new Promise((ok, mal) => { if (window.heic2any) { ok(window.heic2any); return; } const sc = document.createElement('script'); sc.src = 'assets/heic2any.min.js'; sc.onload = () => ok(window.heic2any); sc.onerror = () => { heicLib = null; mal(new Error('heic')); }; document.head.appendChild(sc); }));
+  async function heicAJpeg(b, nombre) {
+    const h = await cargarHeic(); let r = await h({ blob: b, toType: 'image/jpeg', quality: 0.9 }); if (Array.isArray(r)) r = r[0];
+    return new File([r], String(nombre || 'foto').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  window.__heicAJpeg = heicAJpeg;
+  async function achicar(f) {
+    if (esHeic(f)) { try { f = await heicAJpeg(f, f.name); } catch (e) { setMsg('No se pudo convertir la foto HEIC del iPhone. Prueba exportarla como JPG.', true); } }
     return new Promise((ok) => {
       if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { ok(f); return; }
       const img = new Image(), u = URL.createObjectURL(f);
@@ -6693,7 +6719,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const ul = $('p-fotos'); let arr = null;
     // Press and hold (without moving) shows the whole photo until you let go; moving after that drags it.
     let prev = null;
-    const verPrev = () => { if (!arr || arr.ghost) return; const f = draft && draft.fotos[+arr.li.dataset.i]; if (!f) return; prev = document.createElement('div'); prev.className = 'f-prev'; const im = document.createElement('img'); im.src = f.url; im.alt = ''; prev.appendChild(im); (ul.closest('dialog') || document.body).appendChild(prev); arr.prev = true; };
+    const verPrev = () => { if (!arr || arr.ghost) return; const f = draft && draft.fotos[+arr.li.dataset.i]; if (!f) return; prev = document.createElement('div'); prev.className = 'f-prev'; const im = document.createElement('img'); im.src = f.url; im.alt = ''; im.addEventListener('error', () => { if (/\.hei[cf]/i.test(decodeURIComponent(f.ruta || f.url))) fetch(f.url).then((r) => r.blob()).then((b) => heicAJpeg(b, 'foto')).then((j) => { im.src = URL.createObjectURL(j); }).catch(() => {}); }); prev.appendChild(im); (ul.closest('dialog') || document.body).appendChild(prev); arr.prev = true; };
     const cerrarPrev = () => { if (prev) { prev.remove(); prev = null; } };
     const fin = () => { if (!arr) return; clearTimeout(arr.t); clearTimeout(arr.tp); cerrarPrev(); const a = arr; arr = null;
       document.removeEventListener('pointermove', mover); document.removeEventListener('pointerup', soltar); document.removeEventListener('pointercancel', soltar); document.removeEventListener('touchmove', bloquear);
