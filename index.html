@@ -1458,6 +1458,18 @@ body.invitado .ajustes-btn { display: none; }
 .pcd-corr input { min-width: 0; width: 100%; box-sizing: border-box; font: 13px var(--font-body); color: var(--fg); padding: 6px 8px; border-radius: 10px; margin: 0; }
 .pcd-corr-v { font-size: 12.5px; font-weight: 600; color: var(--fg); }
 .pcd-corr-v.alerta { color: #d93a2f; }
+.pcd-seg-ayuda { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.pcd-seg-crear, .pcd-seg-id button, .pcd-seg-nv button { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--accent); color: #fff; font: 600 12px var(--font-body); cursor: pointer; box-shadow: none; justify-self: start; }
+.pcd-seg-id { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pcd-seg-id b { font: 700 14px ui-monospace, Menlo, monospace; letter-spacing: .04em; color: var(--fg); }
+.pcd-seg-id button { padding: 4px 10px; background: var(--panel); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+.pcd-seg-id a { font: 600 12px var(--font-body); color: var(--accent); text-decoration: none; } .pcd-seg-id a:hover { text-decoration: underline; }
+.pcd-seg-nv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; } .pcd-seg-nv input[type=text] { grid-column: 1 / -1; order: -1; }
+.pcd-seg-nv input { min-width: 0; box-sizing: border-box; font: 13px var(--font-body); color: var(--fg); padding: 6px 8px; border-radius: 10px; margin: 0; }
+.pcd-seg-ls { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 180px; overflow-y: auto; }
+.pcd-seg-ls li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px; align-items: start; font-size: 12.5px; padding: 4px 6px; border-radius: 8px; background: var(--panel); }
+.pcd-seg-ls span { color: var(--muted); font-weight: 600; } .pcd-seg-ls p { margin: 0; color: var(--fg); overflow-wrap: anywhere; }
+.pcd-seg-ls button { border: 0; background: none; box-shadow: none; color: var(--muted); cursor: pointer; padding: 0 4px; font-size: 15px; line-height: 1; } .pcd-seg-ls button:hover { color: #d93a2f; }
 @keyframes corrLatido { 0%, 100% { box-shadow: 0 0 0 2px #e5483b; } 50% { box-shadow: 0 0 0 2px #e5483b, 0 0 0 8px rgba(229, 72, 59, .28); } }
 .prop-card.corr-alerta .pc-cara, .prop-card.corr-alerta .pc-dorso { border-color: #e5483b; animation: corrLatido 1.3s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .prop-card.corr-alerta .pc-cara, .prop-card.corr-alerta .pc-dorso { animation: none; box-shadow: 0 0 0 2px #e5483b; } }
@@ -3383,7 +3395,46 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0); return { fecha: v, dias: Math.round((v - hoy) / 864e5) };
   }
   const corrAlerta = (x) => { const v = venceCorretaje(x); return !!v && v.dias <= 7; };
-  const corrAbierto = new Set();
+  const corrAbierto = new Set(), segAbierto = new Set();
+  function panelSeg(x) {
+    const pn = document.createElement('div'); pn.className = 'pcd-corr pcd-seg'; pn.addEventListener('click', (e) => e.stopPropagation());
+    pn.appendChild(Object.assign(document.createElement('div'), { className: 'pcd-corr-t', textContent: 'Seguimiento para el dueño' }));
+    const sg = x.seguimiento;
+    if (!sg) {
+      pn.appendChild(Object.assign(document.createElement('div'), { className: 'pcd-seg-ayuda', textContent: 'Crea un ID para que el dueño vea en la web en qué se ha trabajado con su propiedad. No muestra sus datos ni la comisión.' }));
+      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'pcd-seg-crear', textContent: 'Crear ID de seguimiento' }); b.disabled = !!invitado;
+      b.addEventListener('click', () => { const n = { codigo: nuevoCodigoSeg(), avances: [{ f: hoyYmd(), t: 'Recibimos tu propiedad y empezamos a trabajar en su venta.' }] }; guardarCampo(x, { seguimiento: n }); window.__segSync(); pintarLista(); });
+      pn.appendChild(b); return pn;
+    }
+    const fila = document.createElement('div'); fila.className = 'pcd-seg-id';
+    const cod = Object.assign(document.createElement('b'), { textContent: sg.codigo });
+    const copiar = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copiar' });
+    copiar.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(`${sg.codigo}\n${segUrl(sg.codigo)}`).then(() => setMsg('ID y enlace copiados.')).catch(() => {}); });
+    const tel = String(((x.duenos || [])[0] || {}).telefono || x.contacto || '').replace(/\D/g, '');
+    const wa = Object.assign(document.createElement('a'), { textContent: 'Enviar por WhatsApp', target: '_blank', rel: 'noopener' });
+    const msg = `Hola${((x.duenos || [])[0] || {}).nombre ? ' ' + String(x.duenos[0].nombre).split(' ')[0] : ''}, en este enlace puedes ver cómo va el proceso de venta de tu propiedad:\n${segUrl(sg.codigo)}\nTu ID es: ${sg.codigo}`;
+    wa.href = 'https://wa.me/' + (tel ? (tel.startsWith('0') ? '593' + tel.slice(1) : tel) : '') + '?text=' + encodeURIComponent(msg);
+    const ver = Object.assign(document.createElement('a'), { textContent: 'Ver', href: segUrl(sg.codigo), target: '_blank', rel: 'noopener' });
+    fila.append(cod, copiar, wa, ver); pn.appendChild(fila);
+    const nv = document.createElement('div'); nv.className = 'pcd-seg-nv';
+    const fi = Object.assign(document.createElement('input'), { type: 'date', value: hoyYmd() }); fi.setAttribute('aria-label', 'Fecha del avance');
+    const ti = Object.assign(document.createElement('input'), { type: 'text', maxLength: 300, placeholder: 'Ej.: Publicamos la propiedad en Facebook' }); ti.setAttribute('aria-label', 'Qué se hizo');
+    const ag = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Agregar' });
+    const agregar = () => { const t = ti.value.trim(); if (!t) { ti.focus(); return; } const n = { codigo: sg.codigo, avances: [...sg.avances, { f: fi.value || hoyYmd(), t }] }; guardarCampo(x, { seguimiento: n }); window.__segSync(); pintarLista(); };
+    [fi, ti].forEach((inp) => inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') agregar(); }));
+    ag.addEventListener('click', agregar); [fi, ti, ag].forEach((q) => { q.disabled = !!invitado; }); nv.append(fi, ti, ag); pn.appendChild(nv);
+    const ls = document.createElement('ul'); ls.className = 'pcd-seg-ls';
+    sg.avances.map((a, i) => ({ ...a, i })).sort((a, b) => String(b.f).localeCompare(String(a.f))).forEach((a) => {
+      const li = document.createElement('li'); const f = a.f ? new Date(a.f + 'T12:00').toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }) : '';
+      li.append(Object.assign(document.createElement('span'), { textContent: f }), Object.assign(document.createElement('p'), { textContent: a.t }));
+      const q = Object.assign(document.createElement('button'), { type: 'button', textContent: '×', title: 'Quitar avance' }); q.hidden = !!invitado;
+      q.addEventListener('click', () => { const av = sg.avances.slice(); av.splice(a.i, 1); guardarCampo(x, { seguimiento: { codigo: sg.codigo, avances: av } }); window.__segSync(); pintarLista(); });
+      li.appendChild(q); ls.appendChild(li);
+    });
+    pn.appendChild(ls);
+    pn.appendChild(Object.assign(document.createElement('div'), { className: 'pcd-seg-ayuda', textContent: 'La web también muestra solas las visitas hechas, las próximas y cuántos interesados hubo.' }));
+    return pn;
+  }
   const ICO_CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg>';
   // Ready-to-send WhatsApp text for a property: title, price, rooms, area, services, address and a map link.
   function textoWhatsApp(x) {
@@ -3670,7 +3721,34 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       else if (pubHecho.get(x.id) !== 'no') { pubHecho.set(x.id, 'no'); ref.delete().catch(() => {}); }
     });
     [...pubHecho.keys()].forEach((id) => { if (!lugares.some((x) => x.id === id)) { pubHecho.delete(id); db.doc(`publico/${WEB_SITIO}/propiedades/${id}`).delete().catch(() => {}); } });
+    sincronizarSeg();
   }
+  // ── Seguimiento para dueños: public doc publico/beltran/seguimiento/{código}. Only readable with the exact code (rules: get yes, list no). Never owner data. ──
+  const segHecho = new Map(); let segPrimera = true;
+  const SEG_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const nuevoCodigoSeg = () => { const r = crypto.getRandomValues(new Uint32Array(8)); const c = [...r].map((n) => SEG_ABC[n % SEG_ABC.length]).join(''); return `BT-${c.slice(0, 4)}-${c.slice(4)}`; };
+  const segUrl = (c) => RED_WEB + 'seguimiento.html?id=' + encodeURIComponent(c);
+  function datosSeg(x) {
+    const hoy = hoyYmd(), vs = visitas.filter((v) => v.prop === x.id);
+    const hechas = vs.filter((v) => v.hecha || (v.fecha && v.fecha < hoy)).length, prox = vs.filter((v) => !v.hecha && v.fecha && v.fecha >= hoy).length;
+    const ints = new Set(vs.map((v) => v.interesado).filter(Boolean)).size;
+    return { owner: yoUid, codigo: x.seguimiento.codigo, nombre: x.nombre || x.tipo || 'Propiedad', tipo: x.tipo || '', estado: x.estado || 'Disponible', dir: x.dir || '', foto: ((x.fotos || [])[0] || {}).url || '',
+      web: enWeb(x), webUrl: enWeb(x) ? RED_WEB + '#p/' + x.id : '', visitas: hechas, proximas: prox, interesados: ints,
+      avances: (x.seguimiento.avances || []).slice().sort((a, b) => String(b.f).localeCompare(String(a.f))).slice(0, 200) };
+  }
+  function sincronizarSeg() {
+    if (invitado || !yoUid || !db) return;
+    lugares.forEach((x) => {
+      const c = x.seguimiento && x.seguimiento.codigo; if (!c) return;
+      const ref = db.doc(`publico/${WEB_SITIO}/seguimiento/${c}`);
+      if (x.archivada) { if (segHecho.get(c) !== 'no') { segHecho.set(c, 'no'); ref.delete().catch(() => {}); } return; }
+      const d = datosSeg(x), k = JSON.stringify(d);
+      if (segHecho.get(c) !== k) { segHecho.set(c, k); ref.set({ ...d, actualizado: new Date().toISOString() }).catch(() => { segHecho.delete(c); setMsg('No se pudo publicar el seguimiento. Falta actualizar las reglas de Firestore.', true); }); }
+    });
+    if (!segPrimera) [...segHecho.keys()].forEach((c) => { if (!lugares.some((x) => x.seguimiento && x.seguimiento.codigo === c)) { segHecho.delete(c); db.doc(`publico/${WEB_SITIO}/seguimiento/${c}`).delete().catch(() => {}); } });
+    segPrimera = false;
+  }
+  window.__segSync = () => { try { sincronizarSeg(); } catch (e) {} };
   function datosDorso(x) {
     const d = document.createElement('div');
     const cab = document.createElement('div'); cab.className = 'pcd-cab';
@@ -3680,7 +3758,12 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     cb.title = 'Contrato de corretaje'; cb.setAttribute('aria-label', 'Contrato de corretaje'); cb.setAttribute('aria-expanded', String(corrAbierto.has(x.id)));
     cb.innerHTML = ICO_CAL + (v ? `<span>${v.dias < 0 ? 'Vencido' : v.dias === 0 ? 'Vence hoy' : v.dias <= 7 ? `Vence en ${v.dias} día${v.dias === 1 ? '' : 's'}` : 'Vence ' + fmt(v.fecha)}</span>` : '');
     cb.addEventListener('click', (e) => { e.stopPropagation(); if (corrAbierto.has(x.id)) corrAbierto.delete(x.id); else corrAbierto.add(x.id); pintarLista(); });
+    const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'pcd-cal pcd-segb' + (x.seguimiento ? ' tiene' : ''); sb.title = 'Seguimiento para el dueño (consulta en la web con su ID)'; sb.setAttribute('aria-label', sb.title); sb.setAttribute('aria-expanded', String(segAbierto.has(x.id)));
+    sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 19.5h16M6.5 16V11m5 5V7m5 9v-6.5"/></svg><span>Seguimiento</span>';
+    sb.addEventListener('click', (e) => { e.stopPropagation(); if (segAbierto.has(x.id)) segAbierto.delete(x.id); else segAbierto.add(x.id); pintarLista(); });
+    cab.appendChild(sb);
     cab.appendChild(cb); d.appendChild(cab);
+    if (segAbierto.has(x.id)) d.appendChild(panelSeg(x));
     if (corrAbierto.has(x.id)) {
       const pn = document.createElement('div'); pn.className = 'pcd-corr';
       pn.appendChild(Object.assign(document.createElement('div'), { className: 'pcd-corr-t', textContent: 'Contrato de corretaje' }));
@@ -4723,7 +4806,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       box.appendChild(g);
     });
   }
-  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, por: leerPor(v), lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), juntas: v.juntas && typeof v.juntas === 'object' ? Object.fromEntries(Object.entries(v.juntas).filter(([k, j]) => /^\d+$/.test(k) && (j === 0 || j === 1))) : {}, orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
+  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, por: leerPor(v), lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), juntas: v.juntas && typeof v.juntas === 'object' ? Object.fromEntries(Object.entries(v.juntas).filter(([k, j]) => /^\d+$/.test(k) && (j === 0 || j === 1))) : {}, orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, seguimiento: v.seguimiento && typeof v.seguimiento === 'object' && v.seguimiento.codigo ? { codigo: String(v.seguimiento.codigo), avances: Array.isArray(v.seguimiento.avances) ? v.seguimiento.avances.filter((a) => a && a.t).map((a) => ({ f: String(a.f || ''), t: String(a.t) })) : [] } : null, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
     dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [], recorrido: Array.isArray(v.recorrido) ? v.recorrido.filter((e) => e && e.url && e.id) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
@@ -5504,7 +5587,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       pintarPins(); flRefrescar();
     }, () => {}); } catch (e) {}
     try { col('interesados').onSnapshot((snap) => { try { raw['interesados'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego(); interesados = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).sort((a, b) => String(b.creado || '').localeCompare(String(a.creado || ''))); flRefrescar(); pintarLista(); }, () => {}); } catch (e) {}
-    try { col('visitas').onSnapshot((snap) => { try { raw['visitas'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego(); visitas = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })); flRefrescar(); pintarLista(); }, () => {}); } catch (e) {}
+    try { col('visitas').onSnapshot((snap) => { try { raw['visitas'] = Object.fromEntries(snap.docs.map((d) => [d.id, d.data()])); } catch (e) {} accLuego(); visitas = snap.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })); flRefrescar(); pintarLista(); if (window.__segSync) window.__segSync(); }, () => {}); } catch (e) {}
   }
 
   // Sale workflow after capture: buyers (Interesados), property visits (Visitas) and closing (Cierre: reservation, sale, paperwork, commission into the books).
