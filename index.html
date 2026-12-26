@@ -1459,6 +1459,19 @@ body.invitado .ajustes-btn { display: none; }
 .pcd-corr-v { font-size: 12.5px; font-weight: 600; color: var(--fg); }
 .pcd-corr-v.alerta { color: #d93a2f; }
 .foto-err { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(217,58,47,.92); color: #fff; font: 600 12px/1.35 var(--font-body); z-index: 2; }
+.capt-body { display: grid; gap: 8px; margin: 4px 0 2px; }
+.capt-est { display: flex; flex-wrap: wrap; gap: 5px; }
+.capt-est button { border: 0; border-radius: 999px; padding: 4px 10px; font: 600 11.5px var(--font-body); cursor: pointer; background: color-mix(in srgb, var(--c) 12%, transparent); color: var(--c); box-shadow: none; }
+.capt-est button.on { background: var(--c); color: #fff; }
+.capt-f { display: grid; gap: 2px; margin: 0; font-size: 10.5px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.capt-f > span { padding-left: 6px; }
+.capt-f input, .capt-f textarea { min-width: 0; width: 100%; box-sizing: border-box; font: 13.5px var(--font-body); color: var(--fg); padding: 7px 10px; border-radius: 10px; margin: 0; resize: vertical; }
+.capt-tel input { font-size: 16px; font-weight: 700; letter-spacing: .02em; }
+.capt-tel.falta input { box-shadow: inset 0 0 0 1.5px #e5484d; }
+.capt-tel em { font-style: normal; font-weight: 600; color: #e5484d; padding-left: 6px; }
+.capt-acc { display: flex; gap: 6px; }
+.capt-acc a { flex: 1; text-align: center; padding: 7px 10px; border-radius: 999px; font: 600 12.5px var(--font-body); text-decoration: none; color: #fff; background: var(--accent); }
+.capt-acc .capt-wa { background: #25d366; }
 .pcd-seg-ayuda { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
 .pcd-seg-crear, .pcd-seg-id button, .pcd-seg-nv button { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--accent); color: #fff; font: 600 12px var(--font-body); cursor: pointer; box-shadow: none; justify-self: start; }
 .pcd-seg-id { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -3403,6 +3416,32 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   }
   const corrAlerta = (x) => { const v = venceCorretaje(x); return !!v && v.dias <= 7; };
   const corrAbierto = new Set(), segAbierto = new Set();
+  // Captación card: only what matters to win the listing — status, owner, phone (required), a short note.
+  const CAPT_EST = [['', 'Por captar', '#8a8f9c'], ['captado', 'Captado', '#12a07a'], ['suspendido', 'Suspendido', '#d4a017'], ['no', 'No captado', '#e5484d']];
+  function captBody(x) {
+    const d = document.createElement('div'); d.className = 'capt-body'; d.addEventListener('click', (e) => e.stopPropagation());
+    const ch = document.createElement('div'); ch.className = 'capt-est'; ch.setAttribute('role', 'radiogroup'); ch.setAttribute('aria-label', 'Estado de la captación');
+    CAPT_EST.forEach(([v, t, c]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.setProperty('--c', c); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(x.captEst === v)); if (x.captEst === v) b.classList.add('on'); b.disabled = !!invitado;
+      b.addEventListener('click', () => { if (x.captEst === v) return; guardarCampo(x, { captEst: v }); pintarLista(); }); ch.appendChild(b); });
+    d.appendChild(ch);
+    const du = personasDe(x.duenos, []), d0 = du[0] || PER_VACIA();
+    const guardarDueno = (k, val) => { const lista = du.length ? du.map((q) => ({ ...q })) : [PER_VACIA()]; lista[0][k] = val.trim(); const l = limpiaPer(lista), p0 = l[0] || {}; delete ppCard[x.id];
+      guardarCampo(x, { duenos: l, dueno: p0.nombre || '', contacto: p0.telefono || p0.correo || '', comision: p0.comision || '' }); };
+    const campo = (k, ph, tipo, im, cls) => { const l = document.createElement('label'); l.className = 'capt-f ' + (cls || ''); const sp = document.createElement('span'); sp.textContent = ph; const i = document.createElement('input'); i.type = tipo; i.value = d0[k] || ''; i.placeholder = ph; i.maxLength = k === 'telefono' ? 40 : 80; if (im) i.inputMode = im; i.disabled = !!invitado; i.dataset.k = `${x.id}:capt:${k}`;
+      i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') i.blur(); }); i.addEventListener('change', () => { guardarDueno(k, i.value); pintarLista(); }); l.append(sp, i); return l; };
+    const tel = String(d0.telefono || '').trim(), num = tel.replace(/\D/g, ''), intl = num.startsWith('0') ? '593' + num.slice(1) : num;
+    const ft = campo('telefono', 'Teléfono', 'tel', 'tel', 'capt-tel' + (tel ? '' : ' falta'));
+    if (!tel) ft.appendChild(Object.assign(document.createElement('em'), { textContent: 'Falta el teléfono' }));
+    d.append(campo('nombre', 'Dueño', 'text', '', 'capt-nom'), ft);
+    if (num) { const acc = document.createElement('div'); acc.className = 'capt-acc';
+      acc.append(Object.assign(document.createElement('a'), { href: 'tel:' + tel.replace(/[^\d+]/g, ''), textContent: 'Llamar', className: 'capt-llamar' }), Object.assign(document.createElement('a'), { href: 'https://wa.me/' + intl, target: '_blank', rel: 'noopener', textContent: 'WhatsApp', className: 'capt-wa' }));
+      d.appendChild(acc); }
+    const nl = document.createElement('label'); nl.className = 'capt-f capt-nota'; const ns = document.createElement('span'); ns.textContent = 'Nota';
+    const nt = document.createElement('textarea'); nt.rows = 2; nt.maxLength = 300; nt.value = x.captNota || ''; nt.placeholder = 'Ej.: Llamar el lunes, quiere vender en 3 meses'; nt.disabled = !!invitado; nt.dataset.k = `${x.id}:capt:nota`;
+    nt.addEventListener('keydown', (e) => e.stopPropagation()); nt.addEventListener('change', () => { guardarCampo(x, { captNota: nt.value.trim().slice(0, 300) }); });
+    nl.append(ns, nt); d.appendChild(nl);
+    return d;
+  }
   function panelSeg(x) {
     const pn = document.createElement('div'); pn.className = 'pcd-corr pcd-seg'; pn.addEventListener('click', (e) => e.stopPropagation());
     pn.appendChild(Object.assign(document.createElement('div'), { className: 'pcd-corr-t', textContent: 'Seguimiento para el dueño' }));
@@ -3933,7 +3972,8 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       const cara = document.createElement('div'); cara.className = 'pc-cara'; pin.appendChild(cara);
       if (volteadas.has(x.id)) li.classList.add('vuelta');
       const fe = fotoEl(x, 'prop-foto'); const izq = document.createElement('div'); izq.className = 'prop-izq'; izq.appendChild(fe); cara.appendChild(izq);
-      if (!invitado) try { izq.appendChild(pasosCard(x)); } catch (e) {}
+      const esCapt = x.estado === 'Captacion'; if (esCapt) li.classList.add('capt-card');
+      if (!invitado && !esCapt) try { izq.appendChild(pasosCard(x)); } catch (e) {}
       const info = document.createElement('div'); info.className = 'prop-info';
       const h = document.createElement('b'); h.textContent = x.nombre || 'Sin título'; if (!x.nombre) h.classList.add('sin-tit'); info.appendChild(h);
       if (!invitado) {
@@ -3950,13 +3990,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
         h.addEventListener('click', editarT); h.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); editarT(e); } });
         if (tituloPendiente === x.id) { tituloPendiente = null; requestAnimationFrame(() => { li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); editarT(); }); }
       }
-      info.appendChild(datosEdit(x)); info.appendChild(servEdit(x));
+      if (esCapt) info.appendChild(captBody(x)); else { info.appendChild(datosEdit(x)); info.appendChild(servEdit(x)); }
       const s = document.createElement('small'); s.className = 'prop-tipo-l';
       const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'prop-tipo-b'; tb.innerHTML = icoTipo(x.tipo || 'Casa'); tb.append(x.tipo || 'Casa'); tb.title = 'Cambiar tipo'; tb.disabled = !!invitado;
       tb.setAttribute('aria-haspopup', 'listbox');
       tb.addEventListener('click', (e) => { e.stopPropagation(); menuTipo(tb, x); });
       s.appendChild(tb); if (x.dir) s.append(' · ' + x.dir); info.appendChild(s);
-      if (x.desc) { const ds = document.createElement('p'); ds.className = 'prop-desc'; ds.textContent = x.desc; info.appendChild(ds); }
+      if (x.desc && !esCapt) { const ds = document.createElement('p'); ds.className = 'prop-desc'; ds.textContent = x.desc; info.appendChild(ds); }
       const pie = document.createElement('div'); pie.className = 'prop-pie';
       const u = document.createElement('span'); u.className = 'prop-ubic-t'; u.textContent = tieneUbic(x) ? '' : 'Sin ubicación';
       const pr = document.createElement('strong'); pr.textContent = x.precio ? precioTxt(x) : 'A consultar';
@@ -4831,7 +4871,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
       box.appendChild(g);
     });
   }
-  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, por: leerPor(v), lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), juntas: v.juntas && typeof v.juntas === 'object' ? Object.fromEntries(Object.entries(v.juntas).filter(([k, j]) => /^\d+$/.test(k) && (j === 0 || j === 1))) : {}, orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, seguimiento: v.seguimiento && typeof v.seguimiento === 'object' && v.seguimiento.codigo ? { codigo: String(v.seguimiento.codigo), avances: Array.isArray(v.seguimiento.avances) ? v.seguimiento.avances.filter((a) => a && a.t).map((a) => ({ f: String(a.f || ''), t: String(a.t) })) : [] } : null, archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
+  const leerProp = (d) => { const v = d.data() || {}; return { id: d.id, por: leerPor(v), lat: v.lat == null ? null : Number(v.lat), lng: v.lng == null ? null : Number(v.lng), nombre: String(v.nombre || ''), nota: String(v.nota || ''), dueno: String(v.dueno || v.nota || ''), contacto: String(v.contacto || ''), comision: String(v.comision || ''), duenos: personasDe(v.duenos, v.dueno || v.nota || v.contacto || v.comision ? [{ nombre: v.dueno || v.nota, contacto: v.contacto, comision: v.comision }] : []), compradores: personasDe(v.compradores, []), poligono: Array.isArray(v.poligono) ? v.poligono.map((q) => q && [Number(q.lat), Number(q.lng)]).filter((q) => q && isFinite(q[0]) && isFinite(q[1])).slice(0, 200) : [], lotes: lotesDe(v.lotes), juntas: v.juntas && typeof v.juntas === 'object' ? Object.fromEntries(Object.entries(v.juntas).filter(([k, j]) => /^\d+$/.test(k) && (j === 0 || j === 1))) : {}, orden: v.orden == null || !isFinite(Number(v.orden)) ? null : Number(v.orden), corretaje: v.corretaje && typeof v.corretaje === 'object' ? { fecha: String(v.corretaje.fecha || ''), meses: Number(v.corretaje.meses) || 0 } : { fecha: '', meses: 0 }, seguimiento: v.seguimiento && typeof v.seguimiento === 'object' && v.seguimiento.codigo ? { codigo: String(v.seguimiento.codigo), avances: Array.isArray(v.seguimiento.avances) ? v.seguimiento.avances.filter((a) => a && a.t).map((a) => ({ f: String(a.f || ''), t: String(a.t) })) : [] } : null, captEst: ['captado', 'suspendido', 'no'].includes(v.captEst) ? v.captEst : '', captNota: String(v.captNota || '').slice(0, 300), archivada: !!v.archivada, web: !!v.web, promo: ['oferta', 'descuento'].includes(v.promo) ? v.promo : '', creado: String(v.creado || ''),
     op: 'Venta', tipo: String(v.tipo || ''), precio: Number(v.precio) || 0, hab: Number(v.hab) || 0, banos: Number(v.banos) || 0, area: Number(v.area) || 0, parq: Number(v.parq) || 0,
     dir: String(v.dir || ''), servicios: Array.isArray(v.servicios) ? v.servicios.map(String) : [], desc: String(v.desc || ''), estado: String(v.estado || 'Disponible'), venta: v.venta && typeof v.venta === 'object' ? v.venta : {}, docs: Array.isArray(v.docs) ? v.docs.filter((f) => f && f.url) : [], videos: Array.isArray(v.videos) ? v.videos.filter((f) => f && f.url) : [], redes: v.redes && typeof v.redes === 'object' ? v.redes : {}, requisitos: v.requisitos && typeof v.requisitos === 'object' ? v.requisitos : {}, fotos: Array.isArray(v.fotos) ? v.fotos.filter((f) => f && f.url) : [], recorrido: Array.isArray(v.recorrido) ? v.recorrido.filter((e) => e && e.url && e.id) : [] }; };
   // ── Marketing: free-form board (pizarra) like Freeform: paste images, sticky notes for scripts and dialogues, text, arrows linking steps ──
