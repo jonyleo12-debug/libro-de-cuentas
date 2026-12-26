@@ -3815,17 +3815,18 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     let r = null;
     try { r = await fetch(ft.url); } catch (e) { aviso('La foto no se pudo leer (sin conexión con el almacenamiento).'); return; }
     if (!r.ok) { aviso(r.status === 404 ? 'Esta foto ya no existe en el almacenamiento. Quítala y súbela otra vez.' : r.status === 403 ? 'Sin permiso para ver esta foto (' + r.status + '). Súbela otra vez.' : 'La foto no carga (error ' + r.status + ').'); return; }
-    const tipo = r.headers.get('content-type') || '';
-    if (!/hei[cf]/i.test(tipo) && !/\.hei[cf]/i.test(decodeURIComponent(ft.ruta || ft.url))) { aviso('La foto no se puede mostrar (formato ' + (tipo || 'desconocido') + '). Súbela otra vez como JPG.'); return; }
+    const tipo = r.headers.get('content-type') || '', b = await r.blob();
+    const cab = new TextDecoder().decode(new Uint8Array(await b.slice(4, 12).arrayBuffer()));
+    if (!/hei[cf]/i.test(tipo) && !/^ftyp(hei|hev|mif1|msf1|avif)/.test(cab) && !/\.hei[cf]/i.test(decodeURIComponent(ft.ruta || ft.url))) { aviso('La foto no se puede mostrar (formato ' + (tipo || 'desconocido') + '). Súbela otra vez como JPG.'); return; }
     try {
-      const b = await r.blob(); const j = await heicAJpeg(b, (ft.ruta || 'foto').split('/').pop());
-      img.src = URL.createObjectURL(j);
+      const j = await heicAJpeg(b, (ft.ruta || 'foto').split('/').pop());
+      img.src = URL.createObjectURL(j); img.style.visibility = '';
       if (!tablaInv('inmo') || reparando.has(ft.url)) return; reparando.add(ft.url);
       const f2 = await achicar(j), ruta = ft.ruta ? ft.ruta.replace(/\.hei[cf]$/i, '') + '.jpg' : `users/${invitado ? invitado.owner : yoUid}/propiedades/${Date.now()}-foto.jpg`;
       const t = uploadBytesResumable(sRef(storage, ruta), f2, { contentType: 'image/jpeg' }); await new Promise((ok, mal) => t.on('state_changed', () => {}, mal, ok)); const url = await getDownloadURL(t.snapshot.ref);
       const fotos = (x.fotos || []).map((q) => q.url === ft.url ? { url, ruta } : q); x.fotos = fotos;
       await col('lugares').doc(x.id).update({ fotos });
-    } catch (e) {}
+    } catch (e) { aviso('No se pudo convertir esta foto HEIC. Ábrela en la Mac, expórtala como JPG y súbela otra vez.'); }
   }
   function fotoEl(x, cls) {
     const f = document.createElement('div'); f.className = cls;
@@ -6685,14 +6686,29 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   // Photos are shrunk in the browser before upload so they load fast on the phone.
   // iPhone photos come as HEIC, which Chrome cannot show: convert them to JPEG first (heic2any, loaded on demand).
   const esHeic = (f) => /^image\/hei[cf]/i.test(f.type || '') || /\.hei[cf]$/i.test(f.name || '');
-  let heicLib = null;
-  const cargarHeic = () => heicLib || (heicLib = new Promise((ok, mal) => { if (window.heic2any) { ok(window.heic2any); return; } const sc = document.createElement('script'); sc.src = 'assets/heic2any.min.js'; sc.onload = () => ok(window.heic2any); sc.onerror = () => { heicLib = null; mal(new Error('heic')); }; document.head.appendChild(sc); }));
+  // libheif 1.23 (assets/libheif-bundle.js) reads current iPhone photos; heic2any (older) stays as a fallback.
+  const cargarJs = (src, nombre) => new Promise((ok, mal) => { if (window[nombre]) { ok(window[nombre]); return; } const sc = document.createElement('script'); sc.src = src; sc.onload = () => (window[nombre] ? ok(window[nombre]) : mal(new Error(nombre))); sc.onerror = () => mal(new Error(nombre)); document.head.appendChild(sc); });
+  let heifMod = null;
+  const cargarHeif = () => heifMod || (heifMod = cargarJs('assets/libheif-bundle.js', 'libheif').then((l) => (typeof l === 'function' ? l() : l)).catch((e) => { heifMod = null; throw e; }));
   async function heicAJpeg(b, nombre) {
-    const h = await cargarHeic(); let r = await h({ blob: b, toType: 'image/jpeg', quality: 0.9 }); if (Array.isArray(r)) r = r[0];
-    return new File([r], String(nombre || 'foto').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    const salida = (bl) => new File([bl], String(nombre || 'foto').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    try {
+      const lib = await cargarHeif(); const imgs = new lib.HeifDecoder().decode(new Uint8Array(await b.arrayBuffer()));
+      if (!imgs || !imgs.length) throw new Error('vacío');
+      const im = imgs[0], w = im.get_width(), h = im.get_height();
+      const px = await new Promise((ok, mal) => im.display({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }, (d) => (d ? ok(d) : mal(new Error('heif')))));
+      const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(px.data, w, h), 0, 0);
+      try { imgs.forEach((q) => q.free && q.free()); } catch (e) {}
+      const bl = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9)); if (!bl) throw new Error('jpeg');
+      return salida(bl);
+    } catch (e1) {
+      const h2 = await cargarJs('assets/heic2any.min.js', 'heic2any'); let r = await h2({ blob: b, toType: 'image/jpeg', quality: 0.9 }); if (Array.isArray(r)) r = r[0];
+      return salida(r);
+    }
   }
   window.__heicAJpeg = heicAJpeg;
   async function achicar(f) {
+    if (!esHeic(f) && !/^image\/(jpeg|png|webp|gif)$/.test(f.type || '')) { try { const c = new TextDecoder().decode(new Uint8Array(await f.slice(4, 12).arrayBuffer())); if (/^ftyp(hei|hev|mif1|msf1)/.test(c)) f = new File([f], (f.name || 'foto') + '.heic', { type: 'image/heic' }); } catch (e) {} }
     if (esHeic(f)) { try { f = await heicAJpeg(f, f.name); } catch (e) { setMsg('No se pudo convertir la foto HEIC del iPhone. Prueba exportarla como JPG.', true); } }
     return new Promise((ok) => {
       if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { ok(f); return; }
