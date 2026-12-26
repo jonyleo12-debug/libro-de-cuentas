@@ -3399,13 +3399,9 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   function panelSeg(x) {
     const pn = document.createElement('div'); pn.className = 'pcd-corr pcd-seg'; pn.addEventListener('click', (e) => e.stopPropagation());
     pn.appendChild(Object.assign(document.createElement('div'), { className: 'pcd-corr-t', textContent: 'Seguimiento para el dueño' }));
+    if (!x.seguimiento && !invitado) { x.seguimiento = { codigo: nuevoCodigoSeg(), avances: [{ f: hoyYmd(), t: 'Recibimos tu propiedad y empezamos a trabajar en su venta.' }] }; guardarCampo(x, { seguimiento: x.seguimiento }); setTimeout(window.__segSync, 0); }
     const sg = x.seguimiento;
-    if (!sg) {
-      pn.appendChild(Object.assign(document.createElement('div'), { className: 'pcd-seg-ayuda', textContent: 'Crea un ID para que el dueño vea en la web en qué se ha trabajado con su propiedad. No muestra sus datos ni la comisión.' }));
-      const b = Object.assign(document.createElement('button'), { type: 'button', className: 'pcd-seg-crear', textContent: 'Crear ID de seguimiento' }); b.disabled = !!invitado;
-      b.addEventListener('click', () => { const n = { codigo: nuevoCodigoSeg(), avances: [{ f: hoyYmd(), t: 'Recibimos tu propiedad y empezamos a trabajar en su venta.' }] }; guardarCampo(x, { seguimiento: n }); window.__segSync(); pintarLista(); });
-      pn.appendChild(b); return pn;
-    }
+    if (!sg) { pn.appendChild(Object.assign(document.createElement('div'), { className: 'pcd-seg-ayuda', textContent: 'Esta propiedad aún no tiene ID de seguimiento.' })); return pn; }
     const fila = document.createElement('div'); fila.className = 'pcd-seg-id';
     const cod = Object.assign(document.createElement('b'), { textContent: sg.codigo });
     const copiar = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Copiar' });
