@@ -3235,7 +3235,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     if (x.estado === 'Captacion' && !verCapt() && filtro.estado !== '__arch') return false;
     if (!filtro.cerradas && cerrada(x)) return false;
     if (filtro.op && x.op !== filtro.op) return false;
-    if (filtro.tipo && x.tipo !== filtro.tipo) return false;
+    if (filtro.tipo === '__capt') { if (x.estado !== 'Captacion') return false; } else if (filtro.tipo && x.tipo !== filtro.tipo) return false;
     if (filtro.estado && !arch && (x.estado || 'Disponible') !== filtro.estado) return false;
     if (filtro.hab && (x.hab || 0) < filtro.hab) return false;
     if (filtro.min !== '' && (x.precio || 0) < Number(filtro.min)) return false;
@@ -3258,7 +3258,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   const G_CAPT = 'M9.5 2H18a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5h-6.1A4.6 4.6 0 0 0 8 11.7V3.5A1.5 1.5 0 0 1 9.5 2zm4.25 2.3-4 3.6.8.8.6-.5v3.6h2v-2.1h1.2v2.1h2V8.2l.6.5.8-.8zM14 12.8h4v1.1h-4zm.6 2.1h3.4V16h-3.4zm0 2.1h3.4v1.1h-3.4zM8.6 12.9a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 1 0 0-6.8zm0 1.1a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 1 1 0-4.6zM5.9 18.2l1.2 1.2-3.4 3.4a.85.85 0 0 1-1.2-1.2z';
   const glifoDe = (x) => x.estado === 'Captacion' ? G_CAPT : glifo(x.tipo || 'Casa');
   const icoProp = (x) => `<svg class="ico-tipo${x.estado === 'Captacion' ? ' ico-capt' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${glifoDe(x)}"/></svg>`;
-  const glifo = (t) => GLIFOS[t] != null ? GLIFOS[t] : GLIFOS['Otro'];
+  const glifo = (t) => t === '__capt' ? G_CAPT : GLIFOS[t] != null ? GLIFOS[t] : GLIFOS['Otro'];
   const icoTipo = (t) => `<svg class="ico-tipo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${glifo(t)}"/></svg>`;
   const PROMO = { oferta: { t: 'Oferta especial', c: '#f5c518' }, descuento: { t: 'Descuento', c: '#ff6347' } };
   const promoDe = (x) => (enWeb(x) && PROMO[x.promo]) || null;
@@ -3367,7 +3367,13 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
   window.addEventListener('resize', ubicarMenuTipo);
   function menuTipo(btn, x) {
     const tipos = TIPOS_PROP.includes(x.tipo) || !x.tipo ? TIPOS_PROP : [...TIPOS_PROP, x.tipo];
-    menuOpciones(btn, x, 'tipo', tipos.map((t) => [t, t, icoTipo(t)]), x.tipo || 'Casa');
+    const icoC = `<svg class="ico-tipo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${G_CAPT}"/></svg>`;
+    const capt = x.estado === 'Captacion';
+    menuOpciones(btn, x, 'tipo', [...tipos.map((t) => [t, t, icoTipo(t)]), ['__capt', 'Captación', icoC]], capt ? '__capt' : (x.tipo || 'Casa'), (v) => {
+      if (v === '__capt') guardarCampo(x, { estado: 'Captacion' });
+      else guardarCampo(x, capt ? { tipo: v, estado: 'Disponible' } : { tipo: v });
+      pintarLista(); pintarPins();
+    });
   }
   // Status of a property for sale; stored values stay as before, labels as Jonathan asked.
   const ESTADOS_P = [['Captacion', 'Captación', 'capt'], ['Disponible', 'Disponible', 'disp'], ['Reservada', 'Reservado', 'res'], ['Vendida', 'Vendido', 'vend']];
@@ -3890,7 +3896,7 @@ const fireDb = { doc: (path) => wrapDoc(doc(fs, path)) };
     const vs = visibles();
     $('prop-n').textContent = lugares.length ? `${vs.length} de ${lugares.length} propiedad${lugares.length === 1 ? '' : 'es'} · Puyo, Pastaza` : 'Puyo · Pastaza';
     const tsel = $('prop-f-tipo'); const usados = [...new Set([...TIPOS_PROP, ...lugares.map((x) => x.tipo).filter(Boolean)])];
-    if (tsel.options.length !== usados.length + 1) { const v = tsel.value; tsel.replaceChildren(new Option('Tipo: todos', ''), ...usados.map((t) => new Option(t, t))); tsel.value = v; if (tsel._pintar) tsel._pintar(); }
+    if (tsel.options.length !== usados.length + 2) { const v = tsel.value; tsel.replaceChildren(new Option('Tipo: todos', ''), ...usados.map((t) => new Option(t, t)), new Option('Captación', '__capt')); tsel.value = v; if (tsel._pintar) tsel._pintar(); }
     if (!vs.length) {
       const li = document.createElement('li'); li.className = 'prop-vacio';
       li.textContent = lugares.length ? 'Ninguna propiedad cumple los filtros.' : 'Aún no tienes propiedades. Toca "+ Nueva propiedad" para agregar la primera.';
